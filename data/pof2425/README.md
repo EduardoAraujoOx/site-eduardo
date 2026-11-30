@@ -23,7 +23,14 @@ resultados estão em `data/phi-dest-robusto.json` e, daí, em toda a cadeia (`ba
 
 O que **não** mudou: pesos de tributabilidade (cenário S1 de `teste-base-tributavel-pof.py`), encolhimento regional de 0,5
 na rota C, composto = média simples das três rotas, validação leave-one-UF-out, compras governamentais, cota-parte, Seguro-Receita,
-coeficiente histórico, e a elasticidade do rateio municipal (0,80; ver "Pendências").
+coeficiente histórico e compras. A elasticidade do rateio municipal foi alterada de 0,80 para 0,86 (item 7).
+
+7. **Elasticidade do rateio municipal: 0,80 → 0,86** (decisão de 30/nov/2026). A regra do repositório é o ponto médio de dois limites
+   estimados nos microdados: o domiciliar (viés de atenuação, limite inferior) e o entre estratos (limite superior, a analogia mais
+   próxima de um conjunto de municípios). Na POF 2017-18 (consumo total) eram 0,75 e 0,87, ponto médio 0,80 (arredondado). Na base
+   monetária da POF 2024-25 são 0,79 e 0,93, ponto médio 0,86 (`data/pof-elasticidade-consumo-pof2425.json`). Efeito: a distribuição
+   dentro das UFs muda pouco (no ES, 0,41% em média por município; Vitória +1,7%); o total de cada UF não muda. A curva deixa de ser
+   tão "constante": 0,27 nos 20% mais pobres e 0,96 na faixa de 50% a 80% (2017-18, mesma definição monetária: 0,47 e 0,90).
 
 ## Como reproduzir
 
@@ -77,12 +84,8 @@ A mudança do φ do ES entre as POFs (1,878 → 1,908, com a base monetária nas
 
 ## Pendências e limites
 
-- **Elasticidade do rateio municipal (0,80).** Foi o ponto médio de 0,75 (domiciliar, consumo total) e 0,87 (entre estratos,
-  sem aluguel imputado) em 2017-18. Na base monetária os limites são 0,785 (domiciliar) e 0,93 (entre estratos; 0,97 entre UF×situação)
-  em 2024-25, e 0,788 e 0,91 em 2017-18; a mesma regra do ponto médio daria ~0,86. Não alterado, pois muda a distribuição dos
-  municípios dentro de cada UF (não o total da UF): decisão do autor. Ver `data/pof-elasticidade-consumo-pof2425.json`.
+- **Elasticidade do rateio municipal (0,86).** Limites e regra no item 7. A elasticidade "entre UF×situação" (0,97 em 2024-25) não entra na regra; com ela como limite superior o ponto médio seria 0,88.
 - O estimador por variável instrumental não foi refeito (o layout do registro de moradores da POF 2024-25 não traz anos de estudo).
 - A família 89 de alimentos e o alinhamento da rota B ao Censo são escolhas deste trabalho (itens 3 e 5 acima).
 - A medida de incerteza é só amostral; não inclui o erro do Censo, escolhas de método nem mudanças de questionário entre as POFs.
-- Tabelas do artigo do Paraná (`bash data/rodar-modelo.sh artigo-pr`) e textos explicativos que citam a elasticidade (`municipios-na-reforma/memoria.js`)
-  não foram regenerados nem revisados.
+- O artigo do Paraná em si (documento Word, repositório `privado`) não foi alterado; ver as saídas regeneradas em `data/auditoria-pr-validacao/`.

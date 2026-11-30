@@ -300,17 +300,17 @@ def main():
             "criterio populacional do inciso I (95% populacao + 5% igualitario, na pratica). "
             "propria_m = propria_UF x [(1 - theta_UF) x peso_consumo_m + theta_UF x peso_compras_m]; "
             "peso_consumo_m = pop_m x E[y^e] / soma_UF (y lognormal com a media e a mediana de renda do "
-            "municipio; e = elasticidade-renda do consumo, 0,80: ponto medio dos limites estimados nos microdados da POF 2017-18; ver data/pof-elasticidade-consumo-pof2425.json para a reestimacao 2024-25); peso_compras_m = "
+            "municipio; e = elasticidade-renda do consumo, 0,86: ponto medio dos limites 0,79 (domiciliar) e 0,93 (entre estratos) estimados nos microdados da POF 2024-25, aquisicoes monetarias; ver data/pof-elasticidade-consumo-pof2425.json; ate nov/2026 era 0,80, com a POF 2017-18); peso_compras_m = "
             "compras_m / soma_UF(compras); theta_UF = parte das compras no IBS municipal proprio da UF. "
             "phi_dest_m = cota_parte_m + propria_m. cota_parte_UF e "
             "propria_UF vem da decomposicao de Municipio_UF em build-rateio-destino-municipios.py "
             "(cota_parte_UF = Estado_UF/3; propria_UF = Municipio_UF - cota_parte_UF)."
         ),
         'limitacao_proxy_renda': (
-            "A elasticidade-renda do consumo (e = 0,80) vem dos microdados da POF por familia e e "
+            "A elasticidade-renda do consumo (e = 0,86) vem dos microdados da POF 2024-25 por familia (aquisicoes monetarias) e e "
             "aplicada a distribuicao de renda de cada municipio aproximada por uma lognormal com a "
-            "media e a mediana do Censo 2022; a curva real nao e de elasticidade constante (0,47 nos 20% "
-            "mais pobres a 0,89 na faixa de 50% a 80%). As compras sao uma proxy bruta (DCA I-D, soma de "
+            "media e a mediana do Censo 2022; a curva real nao e de elasticidade constante (0,27 nos 20% "
+            "mais pobres a 0,96 na faixa de 50% a 80%). As compras sao uma proxy bruta (DCA I-D, soma de "
             "elementos de despesa), sem descontar fornecedores do Simples/MEI nem dispensas presenciais, "
             "e limitadas ao percentil 99 nacional por habitante; ver Estudo 17."
         ),
