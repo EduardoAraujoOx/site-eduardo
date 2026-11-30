@@ -300,7 +300,7 @@ def main():
             "criterio populacional do inciso I (95% populacao + 5% igualitario, na pratica). "
             "propria_m = propria_UF x [(1 - theta_UF) x peso_consumo_m + theta_UF x peso_compras_m]; "
             "peso_consumo_m = pop_m x E[y^e] / soma_UF (y lognormal com a media e a mediana de renda do "
-            "municipio; e = elasticidade-renda do consumo, POF 2017-18 microdados); peso_compras_m = "
+            "municipio; e = elasticidade-renda do consumo, 0,80: ponto medio dos limites estimados nos microdados da POF 2017-18; ver data/pof-elasticidade-consumo-pof2425.json para a reestimacao 2024-25); peso_compras_m = "
             "compras_m / soma_UF(compras); theta_UF = parte das compras no IBS municipal proprio da UF. "
             "phi_dest_m = cota_parte_m + propria_m. cota_parte_UF e "
             "propria_UF vem da decomposicao de Municipio_UF em build-rateio-destino-municipios.py "

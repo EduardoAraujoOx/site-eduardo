@@ -47,12 +47,12 @@ METODOS = {
     "phi_robusto": {
         "chave": "phi_fam_pct",
         "rotulo": "φ robusto (adotado)",
-        "nota": "Método adotado nas demais abas do painel: média de três rotas sobre a base tributável (POF 2017–2018 por pessoa × moradores do Censo 2022; a mesma atualizada pela renda relativa da PNAD Contínua; e a distribuição de renda por classe do Censo 2022 × base tributável por classe da POF), com as compras governamentais quando ativas. Ver materiais/phi-destino-robusto.md.",
+        "nota": "Método adotado nas demais abas do painel: média de três rotas sobre a base tributável monetária (POF 2024–2025 por pessoa × moradores do Censo 2022; a mesma alinhada ao ano do Censo pela renda relativa da PNAD Contínua; e a distribuição de renda por classe do Censo 2022 × base tributável por classe da POF), com as compras governamentais quando ativas. Ver data/pof2425/README.md.",
     },
     "pof_censo_bruto": {
         "chave": "pof_censo_bruto_pct",
         "rotulo": "POF/Censo, consumo bruto (método anterior)",
-        "nota": "Método usado até out/2026: despesa de consumo média mensal (POF 2017–2018) × domicílios (Censo 2022), sem ajuste por tributabilidade e sem atualização de renda. Aqui sem compras governamentais, como os demais comparadores.",
+        "nota": "Método usado até out/2026, aqui recalculado com a POF 2024–2025: despesa de consumo média mensal (monetária e não monetária) × domicílios (Censo 2022), sem ajuste por tributabilidade e sem atualização de renda. Aqui sem compras governamentais, como os demais comparadores.",
     },
     "pof_censo_ponderado": {
         "chave": "pof_censo_ponderado_pct",
