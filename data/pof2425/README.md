@@ -76,7 +76,7 @@ python3 data/pof2425/checagem-significancia-pof2425.py            # -> data/pof2
 | coeficiente de destino, estadual (%) | 1,205 | 1,237 |
 | coeficiente de destino, municipal (%) | 0,694 | 0,709 |
 | receita estadual 2033 vs. sem reforma | −7,60% | −7,41% |
-| receita estadual 2077 vs. sem reforma | −20,96% | −20,05% |
+| receita estadual 2077 vs. sem reforma | −20,96% | −19,95% |
 
 A mudança do φ do ES entre as POFs (1,878 → 1,908, com a base monetária nas duas) não é estatisticamente distinguível de zero
 (z = 0,33); 12 das 27 UFs mudam de forma significativa a 95% e 2 (RO e TO) após a correção para 27 testes. Detalhe em
