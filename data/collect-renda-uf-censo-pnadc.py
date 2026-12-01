@@ -3,7 +3,7 @@
 Coleta, por UF, as séries de renda usadas na estimação robusta do coeficiente de destino (estima-phi-destino-robusto.py):
   - Censo 2022 (SIDRA 10295): moradores e rendimento médio domiciliar per capita (variáveis 13604 e 13431);
   - Censo 2022 (SIDRA 10296): moradores por classe de rendimento domiciliar per capita em salários mínimos;
-  - PNAD Contínua anual (SIDRA 7395): rendimento médio mensal real domiciliar per capita (variável 4196), 2018 a 2023.
+  - PNAD Contínua anual (SIDRA 7395): rendimento médio mensal real domiciliar per capita (variável 4196), 2018 a 2025.
 Saída: data/renda-uf-censo-pnadc.json
 """
 import json
@@ -39,7 +39,7 @@ def main():
     for r in d:
         saida["classes_sm"].setdefault(INV[r["D1C"]], {})[r["D4C"]] = num(r["V"])
     saida["pnadc_renda_media_pc"] = {}
-    for ano in range(2018, 2024):
+    for ano in range(2018, 2026):
         try:
             d = sidra(f"https://apisidra.ibge.gov.br/values/t/7395/n3/all/n1/1/v/4196/p/{ano}?formato=json")
         except Exception:

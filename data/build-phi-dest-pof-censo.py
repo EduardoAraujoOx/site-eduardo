@@ -4,9 +4,12 @@ Estimativa independente do coeficiente de destino (phi^dest) do IBS por UF,
 a partir de duas fontes publicas que nao sao Gobetti e Monteiro (IPEA, 2023):
 
   phi_dest_pof_censo_UF = [despesa de consumo media mensal familiar (POF
-  2017-2018, por UF) x domicilios particulares ocupados (Censo 2022, por UF)]
+  2024-2025, por UF) x domicilios particulares ocupados (Censo 2022, por UF)]
   / soma nacional do mesmo produto
 
+[Atualizado em nov/2026: a POF de referencia passou da 2017-2018 para a 2024-2025 (primeiros resultados, 27/11/2026);
+a versao anterior esta em git, e o phi_fam do modelo vem de data/phi-dest-robusto.json, estimado com a base monetaria,
+ver data/pof2425/README.md.]
 A POF fornece a "intensidade" de consumo por familia (nao ha pesquisa mais
 recente); o Censo 2022 fornece o peso demografico atualizado (substitui a
 propria ponderacao amostral da POF, de 2018). E o mesmo raciocinio de usar
@@ -20,7 +23,7 @@ se aplica peso zero (aliquota zero) a Alimentacao: a cesta basica nacional
 de aliquota zero e uma lista especifica e restrita de produtos, nao toda a
 categoria "Alimentacao" da POF (que inclui alimentacao fora do domicilio,
 bebidas alcoolicas e itens fora da cesta basica) -- como a tabela da POF
-usada aqui (1.1.13) nao separa essa fatia por UF, o peso 0,4 (regime geral
+usada aqui (1.3.UF.1) nao separa essa fatia por UF, o peso 0,4 (regime geral
 de alimentos, nao a excecao da cesta basica) e a aproximacao mais
 defensavel disponivel. Ainda assim, e um teste de sensibilidade, nao um
 mapeamento fino da legislacao por categoria.
@@ -167,7 +170,7 @@ def main():
         coeficientes_uf = json.load(f)
     with open(HERE / "gobetti-2023-perdas-ganhos-uf.json") as f:
         gobetti = json.load(f)
-    with open(HERE / "pof-2017-2018-despesa-uf.json") as f:
+    with open(HERE / "pof-2024-2025-despesa-uf.json") as f:
         pof = json.load(f)
     with open(HERE / "censo-2022-domicilios-uf.json") as f:
         censo = json.load(f)
@@ -250,8 +253,8 @@ def main():
     output = {
         "compras_governamentais": compras_meta,
         "metodo": (
-            "phi_dest_UF = despesa de consumo media mensal familiar (POF 2017-2018, "
-            "Tabela 1.1.13) x domicilios particulares ocupados (Censo 2022, tabela SIDRA "
+            "phi_dest_UF = despesa de consumo media mensal familiar (POF 2024-2025, "
+            "Tabelas 1.3.UF.1) x domicilios particulares ocupados (Censo 2022, tabela SIDRA "
             "9922), normalizado pela soma nacional. Versao ponderada: mesma formula, "
             "substituindo a despesa total pela despesa ponderada por tributabilidade "
             "(Alimentacao, Saude e Educacao x 0,4 -- reducao geral de 60%, EC 132/2023 "

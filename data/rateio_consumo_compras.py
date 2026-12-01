@@ -9,7 +9,8 @@ build-rateio-destino-municipios.py e simula-rateio-compras-consumo.py):
     com imputação para municípios sem dado e teto por habitante (Estudo 17).
 
 Parâmetros (podem ser sobrescritos por variável de ambiente, para avaliar etapas):
-  RATEIO_EPS        elasticidade-renda do consumo (padrão 0,80: ponto médio dos limites 0,75 e 0,87)
+  RATEIO_EPS        elasticidade-renda do consumo (padrão 0,86: ponto médio dos limites 0,79, domiciliar, e 0,93, entre estratos,
+                    estimados na POF 2024-25 com aquisições monetárias; até nov/2026, 0,80 = ponto médio de 0,75 e 0,87 na POF 2017-18, consumo total)
   RATEIO_THETA_M    peso das compras no IBS municipal próprio (padrão: calibrado em
                     data/calibra-peso-compras.py; 0 desliga)
   RATEIO_THETA_E    idem, no IBS estadual
@@ -33,7 +34,7 @@ def _calibracao():
 
 
 _TM, _TE = _calibracao()
-EPS = float(os.environ.get("RATEIO_EPS", "0.80"))
+EPS = float(os.environ.get("RATEIO_EPS", "0.86"))
 THETA_M = float(os.environ.get("RATEIO_THETA_M", str(_TM)))
 TETO_P = float(os.environ.get("RATEIO_TETO_P", "0.99"))
 THETA_E = float(os.environ.get("RATEIO_THETA_E", str(_TE if "RATEIO_THETA_M" not in os.environ else round(THETA_M * 0.09, 6))))
