@@ -1,7 +1,10 @@
 """E-mail diário da clipagem (página /na-midia/).
 
-Lê o resumo gravado por buscar.py (--novidades) e manda um e-mail com o que entrou no site e o que
-aguarda revisão, com os ids prontos para publicar ou retirar. Sem novidade, não envia nada.
+Manda um e-mail com as menções ainda não avisadas (marca aviso_pendente em data/midia.json): o
+que entrou no site e o que aguarda revisão, com os ids prontos para publicar ou retirar. A marca só
+sai depois da entrega; se o envio falhar, as mesmas menções voltam no e-mail seguinte. O resumo
+gravado por buscar.py (--novidades) entra só para relatar consultas que falharam. Sem novidade,
+não envia nada.
 Cada destinatário recebe a sua cópia, sem ver o endereço dos outros.
 
 Configuração por variáveis de ambiente (segredos e variáveis do repositório no GitHub; nada disso vai para o código):
@@ -32,7 +35,7 @@ from email.utils import formataddr, formatdate, make_msgid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from comum import TIPOS, ler_midia  # noqa: E402
+from comum import TIPOS, gravar_midia, ler_midia  # noqa: E402
 
 BRASILIA = timezone(timedelta(hours=-3))
 SITE = "https://www.eduardoreisaraujo.com.br/na-midia/"
@@ -163,10 +166,17 @@ def main():
     args = ap.parse_args()
 
     try:
-        nov = json.loads(Path(args.novidades).read_text(encoding="utf-8"))
+        rodada = json.loads(Path(args.novidades).read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        nov = {"publicados": [], "pendentes_novos": [], "falhas": ["a busca não gerou o resumo da rodada"]}
-    itens = ler_midia().get("itens", [])
+        rodada = {"falhas": ["a busca não gerou o resumo da rodada"]}
+    doc = ler_midia()
+    itens = doc.get("itens", [])
+    a_avisar = [i for i in itens if i.get("aviso_pendente") and i.get("status") in ("publicado", "pendente")]
+    nov = {
+        "publicados": [i for i in a_avisar if i["status"] == "publicado"],
+        "pendentes_novos": [i for i in a_avisar if i["status"] == "pendente"],
+        "falhas": rodada.get("falhas", []),
+    }
     pendentes = [i for i in itens if i.get("status") == "pendente"]
     ultimos = [i for i in itens if i.get("status") == "publicado"][:5]
     repo = os.environ.get("GITHUB_REPOSITORY", "EduardoAraujoOx/site-eduardo")
@@ -208,6 +218,10 @@ def main():
         msgs.append(m)
     enviar(msgs, host, porta, usuario, senha)
     print(f"e-mail enviado para {len(msgs)} destinatário(s)")
+    if a_avisar:
+        for i in a_avisar:
+            i.pop("aviso_pendente", None)
+        gravar_midia(doc)
 
 
 if __name__ == "__main__":

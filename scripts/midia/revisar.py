@@ -54,6 +54,8 @@ def main():
                     continue
                 item["tipo"] = tipo
             item["status"] = status
+            if status == "descartado":
+                item.pop("aviso_pendente", None)
             mudou = True
             print(f"{acao}: {item['id']}  {item['titulo']}")
 

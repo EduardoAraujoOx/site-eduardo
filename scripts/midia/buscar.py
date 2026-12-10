@@ -212,6 +212,7 @@ def main():
             "confianca": confianca,
             "consulta": r["consulta"],
             "visto_em": agora.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "aviso_pendente": True,  # sai só depois que o e-mail for entregue
         }
         urls.add(chave_url(r["url"]))
         titulos.add(normalizar(r["titulo"]))
