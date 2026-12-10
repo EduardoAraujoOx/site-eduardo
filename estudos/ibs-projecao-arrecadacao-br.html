@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeção ICMS/IBS por Estado 2029–2033 | Eduardo Reis Araújo</title>
+    <meta name="description" content="Projeção da receita de ICMS/IBS de estados e municípios para os 27 estados e o Distrito Federal durante a transição da Reforma Tributária (2029–2033), sobre a trajetória de receita de referência projetada no Estudo 11, com redistribuição plena pelo critério destino e o repasse do Seguro-Receita (Estudo 12).">
+    <meta name="author" content="Eduardo Reis Araujo">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.eduardoreisaraujo.com.br/estudos/ibs-projecao-arrecadacao-br.html">
+
+    <meta property="og:title" content="Projeção ICMS/IBS por Estado 2029–2033">
+    <meta property="og:description" content="Projeção da receita de ICMS/IBS de estados e municípios durante a transição (2029–2033), sobre a trajetória de receita de referência do Estudo 11, com redistribuição plena pelo critério destino e o repasse do Seguro-Receita.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.eduardoreisaraujo.com.br/estudos/ibs-projecao-arrecadacao-br.html">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="Eduardo Reis Araújo">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '\\(', right: '\\)', display: false}
+            ],
+            throwOnError: false
+        })"></script>
+
+    <link rel="stylesheet" href="/css/notas.css?v=4">
+    <link rel="stylesheet" href="/css/search.css">
+
+    <style>
+        /* ── Page layout ── */
+        .study-hero { max-width: 980px; margin: 0 auto; padding: 3rem 2rem 1.5rem; }
+        .study-hero-meta { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+        .study-hero-tag { font-family: var(--mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); background: var(--accent-light); padding: 0.25rem 0.6rem; border-radius: 4px; }
+        .study-hero-topic { font-family: var(--sans); font-size: 0.73rem; color: var(--text-secondary); background: var(--border-light); padding: 0.2rem 0.55rem; border-radius: 4px; }
+        .study-hero-date { font-family: var(--sans); font-size: 0.73rem; color: var(--text-muted); margin-left: auto; }
+        .study-hero h1 { font-family: var(--display); font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 700; line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 0.8rem; }
+        .study-hero .lead { font-family: var(--serif); font-size: 1rem; line-height: 1.72; color: var(--text-secondary); max-width: 760px; }
+        .study-hero .study-meta { font-family: var(--sans); font-size: 0.8rem; color: var(--text-muted); margin-top: 0.6rem; }
+
+        .study-content { max-width: 980px; margin: 0 auto; padding: 0 2rem 5rem; }
+
+        /* ── Status bar ── */
+        .status-bar { display: flex; align-items: center; gap: 0.5rem; font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #999; flex-shrink: 0; transition: background 0.3s; }
+
+        /* ── Cores pos/neg ── */
+        /* --text/--bg (notas.css) não têm variante escura -- o site é sempre "claro" no texto,
+           então essas cores também ficam fixas no valor claro, para não descasar fundo escuro
+           com texto que continua escuro (deixando a linha ilegível no modo escuro do SO). */
+        :root {
+            --neg:       #b03a2e;
+            --neg-bg:    #fdf3f2;
+            --pos:       #1e8449;
+            --pos-bg:    #f0faf4;
+            --border-es: #d4a017;
+        }
+
+        /* ── Metodologia ── */
+        .methodology { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 2rem; background: var(--surface); }
+        .methodology summary { padding: 0.9rem 1.25rem; cursor: pointer; font-family: var(--sans); font-weight: 600; font-size: 0.9rem; list-style: none; display: flex; align-items: center; gap: 0.5rem; }
+        .methodology summary::before { content: '▶'; font-size: 0.65rem; transition: transform 0.2s; }
+        .methodology[open] summary::before { transform: rotate(90deg); }
+        .methodology-body { padding: 0 1.5rem 1.5rem; }
+
+        .meto-formula-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1.25rem 1.5rem;
+            margin: 0.75rem 0 1.25rem;
+            overflow-x: auto;
+        }
+        .meto-formula-box .katex-display { margin: 0.25rem 0; }
+
+        .param-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin: 0.75rem 0; }
+        .param-table th { background: var(--bg); padding: 0.45rem 0.75rem; text-align: left; border-bottom: 2px solid var(--border); font-family: var(--sans); font-weight: 600; font-size: 0.8rem; }
+        .param-table td { padding: 0.4rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; font-family: var(--sans); font-size: 0.82rem; color: var(--text-secondary); }
+        .param-table td:first-child { font-family: var(--mono); font-weight: 600; font-size: 0.84rem; color: var(--text); white-space: nowrap; }
+        .param-table td:nth-child(3) { font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted); }
+        .param-table tr:last-child td { border-bottom: none; }
+
+        .meto-section-title { font-family: var(--sans); font-size: 0.85rem; font-weight: 600; color: var(--text); margin: 1.25rem 0 0.4rem; }
+        .meto-note { font-family: var(--serif); font-size: 0.82rem; color: var(--text-secondary); line-height: 1.65; margin-top: 0.5rem; }
+
+        /* ── Seletor de esfera ── */
+        .esfera-toggle { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+        .esfera-toggle-label { font-family: var(--mono); font-size: 0.68rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-right: 0.25rem; }
+        .esfera-btn { padding: 0.35rem 0.9rem; border: 1px solid var(--border); border-radius: 999px; background: none; cursor: pointer; font-family: var(--sans); font-size: 0.78rem; font-weight: 500; color: var(--text-muted); transition: all 0.15s; }
+        .esfera-btn:hover { color: var(--text); background: var(--bg); }
+        .esfera-btn.active { color: var(--accent); border-color: var(--accent); background: var(--accent-light); font-weight: 600; }
+
+        /* ── Label de seção ── */
+        .section-label { display: block; font-family: var(--mono); font-size: 0.68rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); margin-bottom: 0.5rem; }
+
+        /* ── Seletor de UF (detalhe) ── */
+        .uf-detalhe-toggle { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+        .uf-detalhe-toggle label { font-family: var(--mono); font-size: 0.68rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+        .uf-detalhe-toggle select { padding: 0.35rem 0.7rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); font-family: var(--sans); font-size: 0.83rem; cursor: pointer; }
+
+        /* ── Gráficos ── */
+        .chart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.5rem; }
+        .chart-panel { background: var(--border-light); border-radius: 8px; padding: 1.25rem 1.25rem 1.5rem; }
+        .chart-panel-title { font-family: var(--mono); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin: 0 0 1rem; }
+        .chart-legend-note { font-family: var(--sans); font-size: 0.75rem; color: var(--text-muted); margin: 0.75rem 0 0; display: flex; gap: 1rem; flex-wrap: wrap; }
+        .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 0.35rem; vertical-align: middle; }
+        @media (max-width: 780px) {
+            .chart-grid-2 { grid-template-columns: 1fr; }
+        }
+
+        /* ── Tabela de dados ── */
+        .table-wrap { overflow-x: auto; margin-bottom: 1.5rem; }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 0.81rem; }
+        .data-table th { background: var(--bg); border: 1px solid var(--border); padding: 0.42rem 0.6rem; text-align: center; font-family: var(--sans); font-weight: 600; font-size: 0.76rem; white-space: nowrap; color: var(--text); }
+        .data-table th.th-left { text-align: left; }
+        .data-table th.col-divider, .data-table td.col-divider { border-left: 2px solid var(--border); }
+        .data-table td { border: 1px solid var(--border); padding: 0.36rem 0.6rem; text-align: right; font-family: var(--mono); font-size: 0.78rem; white-space: nowrap; color: var(--text); }
+        .data-table td.td-uf { text-align: left; font-family: var(--sans); font-weight: 600; font-size: 0.81rem; }
+        .data-table td.td-uf small { font-weight: 400; color: var(--text-muted); }
+        .data-table td.td-ref { color: var(--text-muted); }
+        .data-table .td-neg { color: var(--neg); font-weight: 600; }
+        .data-table .td-pos { color: var(--pos); font-weight: 600; }
+        /* Linha ES: tint âmbar via color-mix — compatível com temas claro e escuro */
+        .data-table tr.row-es { background: color-mix(in srgb, var(--border-es) 12%, transparent); }
+        .data-table tr.row-es td { color: var(--text); }
+        .data-table tr.row-es td.td-ref { color: var(--text-muted); }
+        .data-table tr.row-es td.td-neg { color: var(--neg); }
+        .data-table tr.row-es td.td-pos { color: var(--pos); }
+        .data-table tr.row-es td.td-uf::after { content: ' \2605'; color: var(--border-es); font-size: 0.7em; }
+        .data-table tfoot tr { background: var(--bg); border-top: 2px solid var(--border); }
+        .data-table tfoot td { font-weight: 700; }
+        .data-table tr:hover:not(tfoot tr) { background: var(--accent-bg); }
+        .data-table tr.row-es:hover { background: color-mix(in srgb, var(--border-es) 20%, transparent); }
+        /* Tabela de IDH: linha de grupo (tercil) em destaque, linhas de UF indentadas por baixo */
+        .data-table tr.row-grupo td { background: var(--bg); font-weight: 700; border-top: 2px solid var(--border); }
+        .data-table tr.row-sub td.td-uf { padding-left: 1.75rem; font-weight: 500; }
+        .data-table tr.row-sub td.td-uf small { margin-left: 0.3rem; }
+
+        /* ── Callout ── */
+        .callout { background: var(--accent-bg); border-left: 3px solid var(--accent); border-radius: 0 6px 6px 0; padding: 0.75rem 1rem; font-family: var(--serif); font-size: 0.84rem; color: var(--text); margin: 1rem 0; line-height: 1.6; }
+
+        /* ── Notas de rodapé ── */
+        .footnotes { margin-top: 2.5rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+        .footnotes p { font-family: var(--serif); font-size: 0.78rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 0.4rem; }
+        .footnotes a { color: var(--accent); text-decoration: none; }
+        .footnotes a:hover { text-decoration: underline; }
+
+        @media (max-width: 640px) {
+            .study-hero { padding: 2rem 1.25rem 1rem; }
+            .study-content { padding: 0 1.25rem 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-inner">
+            <a href="/" class="header-logo">Eduardo Reis Araújo</a>
+            <div class="header-right-group">
+                <nav class="header-nav">
+                    <a href="/#publicacoes">Publicações</a>
+                    <a href="/ensino/">Ensino</a>
+                    <a href="/estudos/" class="active">Estudos</a>
+                    <a href="/#contato">Contato</a>
+                </nav>
+                <button class="header-search-btn" id="searchBtn" aria-label="Buscar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="study-hero">
+        <div class="study-hero-meta">
+            <span class="study-hero-tag">Estudo 06</span>
+            <span class="study-hero-topic">Reforma Tributária</span>
+            <span class="study-hero-topic">IBS</span>
+            <span class="study-hero-topic">Estados e municípios</span>
+            <span class="study-hero-date">Agosto de 2026</span>
+        </div>
+        <h1>Projeção ICMS/IBS por Estado 2029–2033</h1>
+        <p class="lead">
+            Estimativa da receita de ICMS/IBS de estados e municípios durante a transição da Reforma
+            Tributária, para os 27 estados, o Distrito Federal e o agregado dos municípios de cada UF.
+            O resultado de cada ente combina quatro peças: o ICMS que ainda resta cobrar, a fatia do
+            IBS que a lei distribui pela participação histórica do ente, a fatia que distribui pelo
+            critério destino (onde o consumo acontece) e o que o ente recebe de volta do
+            Seguro-Receita, o fundo que nivela quem perde participação mais rápido. A base de cada
+            peça cresce com o PIB, projetada no <a href="/estudos/ibs-projecao-nacional.html">Estudo
+            11</a>, e a comparação de cada ano é sempre contra um contrafactual que cresce junto, para
+            isolar o efeito da redistribuição do efeito do crescimento da economia. A base de origem
+            usa a cota-parte municipal do ICMS efetivamente declarada por cada estado (não o teórico
+            de 25%) e inclui o FECOP; o critério destino usa uma estimativa própria (POF 2017-2018 x
+            Censo 2022, <a href="/estudos/ibs-destino-pof-censo.html">Estudo 13</a>) da participação
+            de cada UF no consumo nacional, dividida entre estado e municípios pela proporção das
+            alíquotas de referência estadual e municipal (LC 214/2025 art. 361, aproximada pela razão
+            ICMS/ISS 2025 real); e o repasse do Seguro-Receita vem do
+            <a href="/estudos/seguro-receita-repasses.html">Estudo 12</a>.
+        </p>
+        <aside class="ressalva-editorial" role="note" aria-label="Ressalva" style="max-width:860px;margin:1.25rem 0 0;padding:.85rem 1rem;border:1px solid rgba(212,175,55,.35);border-left:3px solid #d4af37;border-radius:6px;background:rgba(212,175,55,.07);font-size:.86rem;line-height:1.55;color:inherit;text-align:left"><strong>Ressalva.</strong> Os estudos publicados neste site têm caráter técnico e analítico e não representam posicionamentos oficiais das instituições às quais o autor está vinculado. As estimativas apresentadas não constituem projeções oficiais. As fontes de informação, premissas e limitações metodológicas são identificadas em cada estudo.</aside>
+        <p class="study-meta">
+            Dados: SICONFI/STN, DCA Anexo&nbsp;I-C, 2019–2025 (ICMS, ISS, FECOP e cota-parte declarada) &bull;
+            Coeficientes de participação: calculados a partir do DCA/Siconfi &bull;
+            Receita de referência: Estudo&nbsp;11 (BCB/Focus + IFI) &bull;
+            Coeficiente de destino: Estudo&nbsp;13 (POF 2017-2018 x Censo 2022), dividido por esfera pela média 2024-2025 da razão receita de referência/PIB (art.&nbsp;361 LC&nbsp;214/2025) &bull;
+            Repasse do Seguro-Receita: Estudo&nbsp;12 &bull;
+            Base legal: EC&nbsp;132/2023, LC&nbsp;214/2025, LC&nbsp;227/2026
+        </p>
+    </div>
+
+    <div class="study-content">
+
+        <div id="status-main" class="status-bar">
+            <span class="status-dot"></span>
+            <span>Carregando dados...</span>
+        </div>
+
+        <details class="methodology">
+            <summary>Metodologia: como o resultado de cada ente é montado</summary>
+            <div class="methodology-body">
+
+                <p class="meto-note">
+                    A receita projetada de cada ente &mdash; estado, agregado dos municípios de uma
+                    UF, ou o total dos dois &mdash; é a soma de quatro peças, e cada peça segue uma
+                    regra de repartição diferente. Primeiro, a fração da receita de referência que
+                    ainda é cobrada como ICMS/ISS (o "ICMS residual") é dividida entre os entes na
+                    mesma proporção que cada um arrecadava em 2025; essa fração cai a cada ano da
+                    transição, até zerar em 2033 (ADCT art. 128). Segundo, a maior parte do IBS que
+                    substitui essa fração &mdash; entre 80% e 90%, dependendo do ano &mdash; é
+                    distribuída pelo critério histórico: cada ente recebe a mesma participação que
+                    tinha, em média, entre 2019 e 2025 (o Coeficiente de Participação de Transição,
+                    \(\varphi^{CPT}\)). Terceiro, o restante do IBS é distribuído pelo critério
+                    destino, seguindo uma estimativa própria de onde o consumo final de fato acontece
+                    (POF 2017-2018 x Censo 2022, <a href="/estudos/ibs-destino-pof-censo.html">Estudo
+                    13</a>) &mdash; a mesma participação de cada UF no consumo nacional, dividida
+                    entre estado e agregado municipal pela proporção entre as alíquotas de referência
+                    estadual e municipal (LC 214/2025 art. 361), aproximada pela razão real entre
+                    ICMS e ISS nacionais em 2025 &mdash; essa é a parcela que desloca receita da
+                    origem para o consumo, e cresce a cada ano até se tornar 100% da distribuição do
+                    IBS em 2033.
+                    Quarto, 5% da parcela distribuída por destino é retida antes de chegar a qualquer
+                    ente, formando o Seguro-Receita: um fundo que devolve dinheiro aos entes que estão
+                    perdendo participação mais depressa. O <a href="/estudos/seguro-receita-repasses.html">Estudo
+                    12</a> calcula esse repasse ente a ente, e o valor recebido entra de volta na
+                    receita projetada aqui.
+                </p>
+                <p class="meto-note">
+                    As três primeiras peças vêm prontas da receita de referência nacional projetada no
+                    <a href="/estudos/ibs-projecao-nacional.html">Estudo 11</a>, que cresce com o PIB
+                    (Focus/IFI) em vez de ficar travada em termos nominais; a quarta vem pronta do
+                    Estudo 12. O que esta página calcula é só a participação de cada ente dentro de
+                    cada peça &mdash; \(\varphi^{neutro}\), \(\varphi^{CPT}\) e \(\varphi^{dest}\)
+                    &mdash;, mantida constante ao longo da transição.
+                </p>
+
+                <div class="meto-formula-box">
+$$R_{a,\,\text{ente}} \;=\;
+\underbrace{\mathrm{Ref}^{ICMS+ISS}_a\cdot\varphi^{neutro}_{\text{ente}}}_{\text{1. ICMS residual}}
+\;+\;\underbrace{(1-c_a)\cdot\mathrm{Ref}^{IBSt}_a\cdot\varphi^{CPT}_{\text{ente}}}_{\text{2. IBS, histórico líquido}}
+\;+\;\underbrace{\mathrm{Ref}^{IBSd}_a\cdot\varphi^{dest}_{\text{ente}}}_{\text{3. IBS, destino líquido}}
+\;+\;\underbrace{(1-c_a)\cdot SR_{a,\,\text{ente}}}_{\text{4. repasse Seguro-Receita líquido}}$$
+                </div>
+                <p class="meto-note">
+                    O CGIBS (\(c_a\)) incide sobre as peças 2, 3 e 4 (histórico, destino e repasse do
+                    Seguro-Receita) &mdash; não só sobre o destino, que já vem líquido de \(\mathrm{Ref}^{IBSd}_a\).
+                    A dedução sobre a peça 2 e a peça 4 só é possível por ente, por isso aparece aqui
+                    de forma explícita, ao contrário da peça 3, que já vem líquida do Estudo 11 (LC
+                    227/2026, arts. 118, §4º, 122, §1º, e 123, §1º).
+                </p>
+                <p class="meto-note">
+                    A tabela abaixo resume, ano a ano, como a receita de referência nacional se divide
+                    entre as quatro peças &mdash; cada coluna é a fração do total daquele ano (as
+                    colunas somam 100%; os valores em reais estão no Estudo 11 e no Estudo 12):
+                </p>
+                <div class="table-wrap">
+                    <table class="param-table">
+                        <thead>
+                            <tr><th>Ano</th><th>1. ICMS residual</th><th>2. IBS, histórico líquido</th><th>3. IBS, destino líquido</th><th>Seguro-Receita retido<sup>*</sup></th><th>CGIBS retido<sup>**</sup></th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>2029</td><td>90,00%</td><td>7,84%</td><td>1,86%</td><td>0,10%</td><td>0,20%</td></tr>
+                            <tr><td>2030</td><td>80,00%</td><td>15,84%</td><td>3,76%</td><td>0,20%</td><td>0,20%</td></tr>
+                            <tr><td>2031</td><td>70,00%</td><td>23,84%</td><td>5,66%</td><td>0,30%</td><td>0,20%</td></tr>
+                            <tr><td>2032</td><td>60,00%</td><td>31,84%</td><td>7,56%</td><td>0,40%</td><td>0,20%</td></tr>
+                            <tr><td>2033</td><td>0,00%</td><td>89,82%</td><td>9,48%</td><td>0,50%</td><td>0,20%</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="meto-note">
+                    <sup>*</sup>O Seguro-Receita retido não é perdido: é a peça 4 da fórmula acima,
+                    redistribuída ente a ente pelo Estudo 12. O CGIBS retido, ao contrário, financia o
+                    Comitê Gestor e não volta a nenhum ente. Base legal: LC 227/2026, art. 51, II
+                    (percentual até 2032), art. 47, I (percentual permanente, 0,20%, a partir de 2033),
+                    arts. 118, §4º, 122, §1º, e 123, §1º (a dedução ocorre em cada artigo de
+                    distribuição, tanto na receita pelo critério de destino quanto na receita pelo
+                    critério histórico). <sup>**</sup>O CGIBS retido incide sobre a peça 2 e a peça 3
+                    juntas (histórico e destino), não só sobre o destino: as colunas 2 e 3 desta tabela
+                    já mostram os valores líquidos dessa dedução, para que as cinco colunas continuem
+                    somando 100%. A coluna 3 (destino) vem líquida diretamente do campo
+                    <code>ibs_destino_liquido</code> do Estudo 11; a dedução sobre a coluna 2
+                    (histórico) só é calculada por ente, no <a
+                    href="/estudos/resultados-consolidados-ibs.html">Estudo 15</a>, e está refletida
+                    aqui de forma agregada.
+                </p>
+
+                <p class="meto-section-title">O contrafactual: contra o quê medir ganho ou perda</p>
+                <p class="meto-note">
+                    Como a receita de referência cresce com o PIB em vez de ficar travada em 2025,
+                    comparar a receita projetada de cada ente contra o valor fixo de 2025 misturaria
+                    dois efeitos diferentes: o efeito da redistribuição (mudança de regra) e o efeito
+                    puro do crescimento da economia. A coluna \(\Delta\%\) de cada tabela evita essa
+                    mistura comparando, em vez disso, contra um contrafactual que também cresce:
+                </p>
+                <div class="meto-formula-box">
+$$R^{0}_{a,\,\text{ente}} \;=\; \mathrm{Ref}_a\cdot\varphi^{neutro}_{\text{ente}}, \qquad
+\mathrm{Ref}_a = \mathrm{Ref}^{ICMS+ISS}_a + \mathrm{Ref}^{IBS}_a, \qquad
+\Delta\%_{a,\,\text{ente}} = \frac{R_{a,\,\text{ente}} - R^{0}_{a,\,\text{ente}}}{R^{0}_{a,\,\text{ente}}}$$
+                </div>
+                <p class="meto-note">
+                    \(R^{0}_{a,\text{ente}}\) responde à pergunta "quanto esse ente arrecadaria em
+                    ICMS/ISS no ano \(a\) se a reforma não tivesse acontecido, mas a economia tivesse
+                    crescido do mesmo jeito?" &mdash; e não "quanto ele arrecadava em 2025?". Como o
+                    mesmo \(\mathrm{Ref}_a\) entra tanto na receita projetada quanto no contrafactual,
+                    o crescimento se cancela na razão \(\Delta\%\): o que sobra é o efeito puro da
+                    redistribuição. A tabela abaixo mostra a coluna "Sem reforma" ano a ano, lado a
+                    lado com "Com reforma", para que a comparação seja auditável diretamente pelos
+                    dois números, não só pela razão entre eles.
+                </p>
+
+                <p class="meto-section-title">Por que só o cenário de destino pleno</p>
+                <p class="meto-note">
+                    Versões anteriores desta página simulavam três cenários para o critério destino:
+                    pleno (redistribuição integral pela estimativa de consumo), intermediário (média
+                    entre pleno e a participação de origem) e neutro (sem redistribuição nenhuma).
+                    Esta atualização mantém só o pleno, por dois motivos:
+                    primeiro, é o cenário que a legislação de fato desenha &mdash; a distribuição por
+                    destino é integral a partir do momento em que entra em vigor, não parcial; os
+                    outros dois eram bandas de sensibilidade, não alternativas legais igualmente
+                    prováveis. Segundo, o <a href="/estudos/seguro-receita-repasses.html">Estudo
+                    12</a>, que calcula o repasse do Seguro-Receita ente a ente, já usa exclusivamente
+                    o coeficiente pleno como base do numerador de cada ente: manter os três cenários
+                    aqui exigiria também triplicar o Estudo 12, sem ganho real de informação. Quem
+                    quiser comparar contra o cenário neutro ainda encontra essa referência na Tabela 2
+                    (agrupamento por IDHM), que mostra as duas colunas lado a lado.
+                </p>
+
+                <p class="meto-section-title">Variáveis</p>
+                <table class="param-table">
+                    <thead><tr><th>Símbolo</th><th>Definição</th><th>Valores / fonte</th></tr></thead>
+                    <tbody>
+                        <tr>
+                            <td>\(\mathrm{Ref}^{ICMS+ISS}_a\)</td>
+                            <td>Parcela da receita de referência nacional (Estudo 11) alocada ao ICMS residual no ano \(a\): \(\mathrm{Ref}_a\cdot f_a\), onde \(\mathrm{Ref}_a\) é a receita de referência projetada (ICMS+ISS contrafactual, crescendo com o PIB) e \(f_a\) a fração remanescente do ICMS.</td>
+                            <td>R$&nbsp;1.002,8&nbsp;bi (2029) a R$&nbsp;0 (2033)</td>
+                        </tr>
+                        <tr>
+                            <td>\(\mathrm{Ref}^{IBS}_a\)</td>
+                            <td>IBS bruto nacional do ano \(a\): \(\mathrm{Ref}_a\cdot s_a\), com \(s_a=1-f_a\). Usado só para compor o contrafactual \(\mathrm{Ref}_a\) (ver abaixo); a receita projetada usa a divisão em \(\mathrm{Ref}^{IBSt}_a\) e \(\mathrm{Ref}^{IBSd}_a\).</td>
+                            <td>R$&nbsp;111,4&nbsp;bi (2029) a R$&nbsp;1.213,2&nbsp;bi (2033)</td>
+                        </tr>
+                        <tr>
+                            <td>\(\mathrm{Ref}^{IBSt}_a\)</td>
+                            <td>Parcela do IBS bruto distribuída pelo critério histórico: \(\mathrm{Ref}^{IBS}_a\cdot\alpha_a\). Vem pronta do campo <code>ibs_historico</code> do Estudo 11.</td>
+                            <td>ibs-projecao-nacional.json</td>
+                        </tr>
+                        <tr>
+                            <td>\(\mathrm{Ref}^{IBSd}_a\)</td>
+                            <td>Parcela do IBS bruto distribuída pelo critério destino, já líquida do Seguro-Receita (retido primeiro) e do CGIBS (retido depois, sobre a Receita-Base -- LC 227/2026 arts. 109-111 e 118 §§2º-4º): \(\mathrm{Ref}^{IBS}_a\cdot(1-\alpha_a)\cdot(1-\rho)\cdot(1-c_a)\). Vem pronta do campo <code>ibs_destino_liquido</code> do Estudo 11.</td>
+                            <td>ibs-projecao-nacional.json</td>
+                        </tr>
+                        <tr>
+                            <td>\(SR_{a,\text{ente}}\)</td>
+                            <td>Repasse do Seguro-Receita recebido pelo ente no ano \(a\), calculado no Estudo 12 por nivelamento sequencial entre os entes com menor razão entre receita de destino recebida e receita média de referência (ADCT art. 132; LC 227/2026 art. 117). Zero para entes que não são beneficiários naquele ano.</td>
+                            <td>seguro-receita-repasses.json</td>
+                        </tr>
+                        <tr>
+                            <td>\(\varphi^{neutro}_{\text{ente}}\)</td>
+                            <td>Coeficiente de participação pelo critério de origem em 2025. Para o estado: \(\text{ICMS bruto}_{UF,2025} - \text{cota-parte}_{UF,2025} + \text{FECOP}_{UF,2025}\); para os municípios: \(\text{ISS}_{UF,2025} + \text{cota-parte}_{UF,2025}\) &mdash; onde a cota-parte é o valor efetivamente <strong>declarado</strong> pelo estado (não o teórico de 25% do ICMS, salvo quando o dado declarado não existe). Ambos divididos pela soma nacional de ICMS+ISS+FECOP 2025. Mesma base de cálculo do \(\varphi^{CPT}\) validado. É a base do ICMS residual decrescente e do contrafactual crescente (ver abaixo). Para o DF, sem esfera municipal própria: \(\text{ICMS bruto}_{DF,2025} + \text{FECOP}_{DF,2025}\), sem dedução de cota-parte.</td>
+                            <td>DCA 2025, por UF</td>
+                        </tr>
+                        <tr>
+                            <td>\(\varphi^{CPT}_{\text{ente}}\)</td>
+                            <td>Coeficiente de Participação de Transição (participação histórica, 2019&ndash;2025 deflacionado), vem do dataset <code>coeficientes-uf.json</code>, calculado a partir do DCA/Siconfi &mdash; para estado e para o agregado municipal separadamente. Não disponível para a fatia municipal do DF (sem esfera municipal própria).</td>
+                            <td>coeficientes-uf.json</td>
+                        </tr>
+                        <tr>
+                            <td>\(\varphi_{UF}\)</td>
+                            <td>Participação de cada UF no consumo nacional, estimativa própria a partir da despesa de consumo média familiar (POF 2017-2018) x domicílios (Censo 2022), normalizada para somar 100% entre as 27 UFs. Ver <a href="/estudos/ibs-destino-pof-censo.html">Estudo 13</a>. Substitui a estimativa de Gobetti e Monteiro (IPEA, 2023) como insumo do modelo -- essa permanece só como comparação (Estudos 07 e 13).</td>
+                            <td>phi-dest-pof-censo.json</td>
+                        </tr>
+                        <tr>
+                            <td>\(\varphi^{dest}_{\text{estado}}\), \(\varphi^{dest}_{\text{município}}\)</td>
+                            <td>\(\varphi_{UF}\) dividido entre a esfera estadual e o agregado municipal pela proporção entre as alíquotas de referência estadual (\(r_E\)) e municipal (\(r_M\)) do IBS (LC 214/2025 art. 361): \(\varphi^{dest}_{\text{estado}} = \varphi_{UF}\times 0{,}75\,\frac{r_E}{r_E+r_M}\) e \(\varphi^{dest}_{\text{município}} = \varphi_{UF}\times\frac{r_M+0{,}25\,r_E}{r_E+r_M}\) -- o fator 0,75/0,25 é a cota-parte municipal do IBS estadual (CF art. 158, IV, "b"; LC 227/2026 arts. 118, §3º, e 128); \(r_M\) é a fatia própria do IBS municipal, sucessora do ISS (LC 227/2026 art. 106). \(r_E\) e \(r_M\) seguem o próprio texto do art. 361 -- média 2024-2025 da razão entre a receita de referência de cada esfera (Estados = ICMS+FECOP; Municípios = ISS) e o PIB nominal (85,41%/14,59%), nacionais e iguais para todas as UFs. Sem esfera municipal própria no DF (art. 115, LC 227/2026), que fica com \(\varphi^{dest}_{DF}=\varphi_{DF}\) integral.</td>
+                            <td>phi-dest-pof-censo.json + reforma-tributaria.json</td>
+                        </tr>
+                        <tr>
+                            <td>\(f_a\), \(s_a=1-f_a\)</td>
+                            <td>Fração do ICMS residual e do IBS já convertido no ano \(a\) (ADCT art. 128). Aplicadas dentro da série do Estudo 11 &mdash; não recalculadas aqui.</td>
+                            <td>0,9 / 0,8 / 0,7 / 0,6 / 0</td>
+                        </tr>
+                        <tr>
+                            <td>\(\alpha_a\), \(c_a\), \(\rho\)</td>
+                            <td>Fração do IBS pelo critério histórico (\(\alpha_a\), ADCT arts. 131&ndash;132, LC 227/2026 arts. 114&ndash;116); retenção do Seguro-Receita sobre a parcela destino bruta, retida primeiro (\(\rho=5\%\), ADCT art. 132; LC 227/2026 arts. 109&ndash;111); taxa do CGIBS (\(c_a\), art. 51 LC 227/2026 até 2032, art. 47 a partir de 2033), retida depois, sobre a receita já líquida de Seguro-Receita, incidente tanto sobre a receita histórica quanto sobre a destino já atribuída ao ente (arts. 118, §4º, 122, §1º, e 123, §1º), não só sobre o destino. \(\alpha_a\) e a parcela de \(c_a\) sobre o destino vêm prontas do Estudo 11; a parcela de \(c_a\) sobre o histórico e o repasse é aplicada por ente, nesta página.</td>
+                            <td>ver tabela acima</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <p class="meto-section-title">Camada municipal e o seletor Estado / Municípios / Total</p>
+                <p class="meto-note">
+                    Cada UF entra com uma segunda fatia: o agregado dos municípios, tratado como um
+                    único bloco (não há projeção individual por município nesta página, exceto no
+                    repasse do Seguro-Receita, que o Estudo 12 calcula município a município). O
+                    cálculo espelha o do estado, trocando a base de origem 2025
+                    (\(\text{ISS}+\text{cota-parte}\)) e o \(\varphi^{CPT}\) municipal validado. A
+                    cota-parte usada dos dois lados é o valor <strong>declarado</strong> pelo estado
+                    (<code>dca_transf_munis_por_uf</code>), não o teórico de 25% do ICMS bruto &mdash;
+                    os dois valores divergem UF a UF, porque a partilha efetiva não segue exatamente
+                    a fração constitucional em todos os casos. O Distrito Federal não tem esfera
+                    municipal própria (LC 227/2026): nas tabelas, sua linha aparece como "n/a" quando
+                    o seletor está em "Municípios", e o valor de "Estado"/"Total" para o DF soma ICMS
+                    bruto e FECOP, sem dedução de cota-parte, mesmo critério do dataset
+                    <code>coeficientes-uf.json</code> &mdash; o que ainda assim subestima levemente a
+                    receita total do DF por não capturar uma fatia equivalente à municipal, que a
+                    legislação não separa para esse ente.
+                </p>
+
+                <p class="meto-section-title">Simplificações e mecanismos não modelados</p>
+                <p class="meto-note">
+                    Por limitação de dados individualizados, o modelo não incorpora: o Fundo de
+                    Compensação de Benefícios Fiscais ou Financeiro-Fiscais (FCBF, ADCT art. 65 EC
+                    132/2023), relevante para estados com benefícios legados via CONFAZ; a
+                    possibilidade de alíquotas estaduais do IBS divergirem da carga histórica do ICMS;
+                    e o efeito do cashback sobre a receita líquida (ADCT art. 134). O repasse do
+                    Seguro-Receita, que era um mecanismo não modelado em versões anteriores desta
+                    página, passa a entrar diretamente na receita projetada (peça 4 da fórmula acima),
+                    calculado no Estudo 12; as simplificações específicas desse cálculo (apuração
+                    mensal tratada como anual, população 2025 no lugar da média 2019&ndash;2026 exigida
+                    pela lei) estão documentadas na metodologia do Estudo 12.
+                </p>
+
+                <p class="meto-note">
+                    <strong>FECOP na receita de referência:</strong> o Fundo de Combate à Pobreza,
+                    cobrado como adicional ao ICMS em boa parte dos estados (R$&nbsp;14,0&nbsp;bi em
+                    2025), entra na fatia estadual de \(\varphi^{neutro}\) e \(\varphi^{CPT}\) e
+                    também na receita de referência nacional projetada no Estudo 11 &mdash; as duas
+                    páginas usam a mesma base (R$&nbsp;1.043,6&nbsp;bi em 2025). FECOP só está
+                    disponível na DCA a partir de 2019; nos anos anteriores da série histórica do
+                    Estudo 11 é tratado como zero.
+                </p>
+
+                <p class="meto-note">
+                    <strong>Relação com o Estudo 03 (Espírito Santo):</strong> o
+                    <a href="/estudos/ibs-projecao-arrecadacao-es.html">Estudo 03</a> foi atualizado
+                    para consumir a mesma receita de referência crescente do Estudo 11 e os mesmos
+                    coeficientes de participação desta página, incluindo o repasse do Seguro-Receita
+                    (Estudo 12) no seu cenário de destino pleno — os números da esfera estadual do ES
+                    aqui e no Estudo 03 batem exatamente. O Estudo 03 mantém sua própria narrativa (três
+                    cenários, quatro fatores de risco) e não tem esfera municipal separada.
+                </p>
+            </div>
+        </details>
+
+        <div class="esfera-toggle" role="group" aria-label="Esfera de governo">
+            <span class="esfera-toggle-label">Esfera</span>
+            <button class="esfera-btn active" data-esfera="total">Total (estado + municípios)</button>
+            <button class="esfera-btn" data-esfera="estado">Estado</button>
+            <button class="esfera-btn" data-esfera="municipio">Municípios (agregado)</button>
+        </div>
+
+        <span class="section-label">Tabela 1 &middot; Projeção de receita por UF, critério destino pleno (R$ bi)</span>
+        <div class="callout">
+            "Com reforma" já soma as quatro peças da fórmula acima, inclusive o que o ente recebe (ou
+            não) do repasse do Seguro-Receita calculado no Estudo 12. "Sem reforma" é o contrafactual
+            \(R^{0}_{a,\text{ente}}\); \(\Delta\%\) compara os dois em cada ano; "Acumulado do
+            período" soma as cinco colunas de cada lado (2029&ndash;2033) antes de comparar.
+        </div>
+        <div class="table-wrap">
+            <table class="data-table" id="table-sc1">
+                <thead>
+                    <tr>
+                        <th class="th-left" rowspan="2">UF</th>
+                        <th colspan="5">Sem reforma (R$ bi)</th>
+                        <th class="col-divider" colspan="5">Com reforma (R$ bi)</th>
+                        <th class="col-divider" colspan="5">&#916;%</th>
+                        <th class="col-divider" colspan="2">Acumulado do período</th>
+                    </tr>
+                    <tr>
+                        <th>2029</th><th>2030</th><th>2031</th><th>2032</th><th>2033</th>
+                        <th class="col-divider">2029</th><th>2030</th><th>2031</th><th>2032</th><th>2033</th>
+                        <th class="col-divider">2029</th><th>2030</th><th>2031</th><th>2032</th><th>2033</th>
+                        <th class="col-divider">&#916; R$ bi</th><th>&#916;%</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-sc1">
+                    <tr><td colspan="18" style="text-align:center;padding:2rem;color:var(--text-muted);font-family:var(--sans)">Carregando...</td></tr>
+                </tbody>
+                <tfoot id="tfoot-sc1"></tfoot>
+            </table>
+        </div>
+
+        <span class="section-label">Detalhe por UF: trajetória e composição da receita</span>
+        <div class="callout">
+            Escolha uma UF para ver sua trajetória de receita 2029&ndash;2033 (esfera selecionada
+            acima) e como ela se compõe a cada ano: a fração que ainda é ICMS/ISS residual, a
+            fração de IBS que vem do critério histórico, a que vem do critério destino, e o que a
+            UF recebe (ou não) do repasse do Seguro-Receita. É a mesma decomposição da fórmula da
+            metodologia, aplicada a um ente por vez em vez de ao agregado nacional.
+        </div>
+        <div class="uf-detalhe-toggle">
+            <label for="select-uf-detalhe">UF</label>
+            <select id="select-uf-detalhe"></select>
+        </div>
+        <div class="chart-grid-2">
+            <div class="chart-panel">
+                <p class="chart-panel-title" id="chart-uf-total-title">Receita projetada (R$ bi)</p>
+                <canvas id="chart-uf-total" style="max-height:300px"></canvas>
+                <div class="chart-legend-note">
+                    <span><span class="legend-dot" style="background:#2a78d6"></span>Com reforma</span>
+                    <span><span class="legend-dot" style="background:var(--text-muted)"></span>Sem reforma (contrafactual)</span>
+                </div>
+            </div>
+            <div class="chart-panel">
+                <p class="chart-panel-title" id="chart-uf-composicao-title">Composição da receita (R$ bi)</p>
+                <canvas id="chart-uf-composicao" style="max-height:300px"></canvas>
+                <div class="chart-legend-note">
+                    <span><span class="legend-dot" style="background:#b03a2e"></span>ICMS residual</span>
+                    <span><span class="legend-dot" style="background:#1e8449"></span>IBS, histórico</span>
+                    <span><span class="legend-dot" style="background:#4caf76"></span>IBS, destino</span>
+                    <span><span class="legend-dot" style="background:#d4a017"></span>Seguro-Receita</span>
+                </div>
+            </div>
+        </div>
+
+        <span class="section-label">Tabela 2 &middot; Receita acumulada vs. nível de desenvolvimento, por UF (esfera: total)</span>
+        <div class="callout">
+            Ordena as 27 UFs pelo IDHM estadual (PNUD, Radar IDHM 2024) e mostra, para cada uma, a
+            variação percentual acumulada 2029&ndash;2033 no critério destino pleno (Tabela 1) e, para
+            referência, no critério neutro (sem redistribuição por destino, só origem 2025) &mdash;
+            a diferença entre as duas colunas isola o efeito específico da mudança de critério. As
+            UFs também aparecem agrupadas em três tercis de tamanho igual (desenvolvimento alto, médio
+            e baixo), com a média de cada grupo, para avaliar de forma exploratória se estados de
+            maior ou menor desenvolvimento tendem a ganhar ou perder receita na transição. Com apenas
+            27 UFs (e tercis de nove), deve ser lido como indicativo, não como evidência causal.
+        </div>
+        <div class="table-wrap">
+            <table class="data-table" id="table-ineq">
+                <thead>
+                    <tr>
+                        <th class="th-left">Grupo / UF</th>
+                        <th>IDHM</th>
+                        <th>&#916;% acum., destino pleno</th>
+                        <th>&#916;% acum., critério neutro</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-ineq">
+                    <tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--text-muted);font-family:var(--sans)">Carregando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="meto-note">
+            Fonte: PNUD Brasil (com Ipea e FJP), <em>Radar IDHM: evolução do IDHM e de seus
+            componentes &mdash; período de 2012 a 2024</em>, maio de 2026.
+        </p>
+
+        <div class="callout" style="margin-top:1rem">
+            A trajetória nacional de receita de referência (ICMS+ISS contrafactual e IBS) usada como
+            base desta página vem do
+            <a href="/estudos/ibs-projecao-nacional.html">Estudo 11: série histórica e projeção do IBS
+            total (Brasil), 2029&ndash;2033</a>. O repasse do Seguro-Receita, ente a ente, vem do
+            <a href="/estudos/seguro-receita-repasses.html">Estudo 12: repasses do Seguro-Receita por
+            ente, 2029&ndash;2033</a>. O coeficiente CPT do ES é analisado no
+            <a href="/estudos/reforma-tributaria-coeficiente.html">Estudo 02: Coeficiente de
+            Participação de Transição ES</a>. A conversão do ICMS/ISS para IBS termina em 2033, mas a
+            transição do critério histórico para o destino continua até 2078 &mdash; ver
+            <a href="/estudos/ibs-projecao-longo-prazo.html">Projeção IBS por Estado, 2029&ndash;2077:
+            os 50 anos da transição completos</a>, que estende esta mesma metodologia até o fim desse
+            cronograma.
+        </div>
+
+        <div class="footnotes">
+            <p><strong>Fontes e notas metodológicas:</strong></p>
+            <p>1. Receita de referência nacional (\(\mathrm{Ref}_a\), decomposta em \(\mathrm{Ref}^{ICMS+ISS}_a\) e \(\mathrm{Ref}^{IBS}_a\), este último subdividido em \(\mathrm{Ref}^{IBSt}_a\) e \(\mathrm{Ref}^{IBSd}_a\)): Estudo 11, projeção 2029&ndash;2033 sobre PIB real (mediana Focus 2026&ndash;2030, IFI RAF 107 2031&ndash;2033), razão receita/PIB fixada na média 2024&ndash;2026 (LC 214/2025 arts. 361&ndash;365). Valores em R$ constantes de 2025 (o IPCA projetado não é composto na trajetória, para os números permanecerem comparáveis entre anos distantes). A divisão de \(\mathrm{Ref}^{IBS}_a\) em histórico (\(\alpha_a\)) e destino líquido de CGIBS e Seguro-Receita (\(c_a\), \(\rho\)) também é calculada no Estudo 11 e consumida diretamente daqui, sem duplicar essas constantes; a dedução de \(c_a\) sobre a parcela histórica e sobre o repasse do Seguro-Receita, por depender do coeficiente de cada ente, é aplicada nesta página. Ver campos <code>ibs_historico</code> e <code>ibs_destino_liquido</code> de <code>data/ibs-projecao-nacional.json</code>.</p>
+            <p>2. Coeficientes de participação histórica (\(\varphi^{CPT}\)), estado e municípios: <code>data/coeficientes-uf.json</code>, calculado a partir do DCA/Siconfi.</p>
+            <p>3. Coeficiente de destino \(\varphi_{UF}\): estimativa própria, <a href="/estudos/ibs-destino-pof-censo.html">Estudo 13</a> desta série &mdash; despesa de consumo média mensal familiar (IBGE, POF 2017-2018, Tabela 1.1.13) x domicílios particulares ocupados (IBGE, Censo 2022, tabela SIDRA 9922), normalizada para somar 100% entre as 27 UFs. Dividido entre \(\varphi^{dest}_{\text{estado}}\) e \(\varphi^{dest}_{\text{município}}\) pela proporção entre as alíquotas de referência estadual e municipal do IBS (LC 214/2025 art. 361), aproximada pela razão real entre ICMS e ISS nacionais em 2025 (SICONFI/STN, DCA Anexo I-C) e combinada com a cota-parte municipal de 25% do IBS estadual (CF art. 158, IV, "b"; LC 227/2026 arts. 118, §3º, e 128) &mdash; ver fórmula na tabela de variáveis acima. Substitui, como insumo do modelo, a estimativa de Gobetti, S. W.; Monteiro, P. K. <em>Impactos redistributivos da reforma tributária: estimativas atualizadas.</em> Carta de Conjuntura, n. 60, Nota de Conjuntura 18. IPEA, 28 ago. 2023 (disponível em <a href="https://repositorio.ipea.gov.br/bitstreams/079492a6-d88a-42ac-bd75-127454c35f23/download" target="_blank" rel="noopener">repositorio.ipea.gov.br</a>), que permanece como fonte de comparação nos Estudos 07 e 13, não mais como insumo direto. Ver <code>data/legislacao/reforma-tributaria-referencias.md</code>.</p>
+            <p>4. Cota-parte municipal do ICMS: valor declarado pelo estado, SICONFI/STN DCA Anexo I-C (<code>dca_transf_munis_por_uf</code>); sem declaração, usa-se o teórico de 25% do ICMS bruto (art. 158, IV, CF/88). FECOP: SICONFI/STN DCA Anexo I-C (<code>dca_fecop_por_uf</code>), somado à fatia estadual de \(\varphi^{neutro}\) e \(\varphi^{CPT}\), mesma base da receita de referência nacional do Estudo 11.</p>
+            <p>5. Repasse do Seguro-Receita por ente (\(SR_{a,\text{ente}}\)): Estudo 12, <code>data/seguro-receita-repasses.json</code>, calculado por nivelamento sequencial entre os entes de menor razão entre IBS-destino recebido e receita média de referência ajustada (ADCT art. 132; LC 227/2026 art. 117).</p>
+            <p>6. Base legal: EC 132/2023; ADCT arts. 128, 130, 131 e 132; LC 214/2025; LC 227/2026 arts. 51, 114&ndash;117.</p>
+            <p>7. Mecanismos não modelados por simplificação: FCBF (ADCT art. 65), variações de alíquota estadual do IBS e cashback (ADCT art. 134).</p>
+        </div>
+    </div>
+
+    <footer class="footer">
+        Eduardo Reis Araújo · Políticas públicas orientadas por evidências
+    </footer>
+
+    <script src="/js/search.js"></script>
+    <script>
+    const UFS = ['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT',
+                 'PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'];
+
+    const NOMES_UF = {
+        AC:'Acre', AL:'Alagoas', AM:'Amazonas', AP:'Amapá', BA:'Bahia',
+        CE:'Ceará', DF:'Distrito Federal', ES:'Espírito Santo', GO:'Goiás',
+        MA:'Maranhão', MG:'Minas Gerais', MS:'Mato Grosso do Sul',
+        MT:'Mato Grosso', PA:'Pará', PB:'Paraíba', PE:'Pernambuco',
+        PI:'Piauí', PR:'Paraná', RJ:'Rio de Janeiro', RN:'Rio Grande do Norte',
+        RO:'Rondônia', RR:'Roraima', RS:'Rio Grande do Sul', SC:'Santa Catarina',
+        SE:'Sergipe', SP:'São Paulo', TO:'Tocantins'
+    };
+
+    const ANOS = [2029, 2030, 2031, 2032, 2033];
+
+    let PARAMS = null;
+    let NACIONAL_BY_YEAR = null;
+    let REPASSE_INDEX = null;
+    let currentEsfera = 'total';
+
+    const fmtBi   = (v, d=2) => (v/1e9).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+    const fmtPct  = (v, d=1) => (v >= 0 ? '+' : '') + (v*100).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}) + '%';
+    const fmtCoef = v => (v*100).toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4}) + '%';
+    const clsPct  = v => v < -0.0005 ? 'td-neg' : v > 0.0005 ? 'td-pos' : '';
+
+    // params[uf] = { estado: {...}, municipio: {...} | null }
+    // Cada esfera guarda: r0_2025, coefNeutro, coefCPT, coefPleno, lambda
+    function computeParams(dcaIcms2025, dcaIss2025, dcaFecop2025, dcaCotaDeclarada2025, totalBR2025, coeficientesUF, phiDestData, dcaOutrasDeducoes2025) {
+        dcaOutrasDeducoes2025 = dcaOutrasDeducoes2025 || {};
+        const phiByUf = (phiDestData && phiDestData.por_uf) || {};
+
+        // Fração estadual/municipal do IBS-destino combinado de cada UF: 0,75 x rE/(rE+rM) para o
+        // estado e (rM + 0,25 x rE)/(rE+rM) para o agregado municipal, onde rE/rM são as alíquotas
+        // de referência estadual/municipal (LC 214/2025 art. 361: "a média da razão entre a receita
+        // de referência [...] e o PIB" 2024-2026) -- aqui, média 2024-2025 real (DCA/SICONFI; 2026
+        // fica de fora por ainda estar incompleto), Estados = ICMS + FECOP e Municípios = ISS.
+        // Calculado uma única vez em data/build-phi-dest-pof-censo.py e lido do JSON: é fixa e
+        // nacional, não recalculada por UF -- o que varia por UF é só φ_UF (ver abaixo).
+        // Ver data/legislacao/reforma-tributaria-referencias.md.
+        const fracEstado = (phiDestData.frac_estado_pct || 0) / 100;
+        const fracMuni   = (phiDestData.frac_muni_pct || 0) / 100;
+
+        const params = {};
+        for (const uf of UFS) {
+            const icms  = dcaIcms2025[uf]  || 0;
+            const iss   = dcaIss2025[uf]   || 0;
+            const fecop = dcaFecop2025[uf] || 0;
+            const outras = dcaOutrasDeducoes2025[uf] || 0;
+            const cuf   = (coeficientesUF.por_uf && coeficientesUF.por_uf[uf]) || {};
+            const isDf  = !!cuf.is_df;
+
+            // Cota-parte municipal: valor declarado pelo estado (dca_transf_munis_por_uf); sem
+            // dado declarado, cai no teórico de 25% do ICMS bruto (art. 158, IV, CF/88) — mesmo
+            // critério de data/build-coeficientes-uf.py, para ficar na mesma base do φ^CPT validado.
+            // A cota-parte usa o ICMS BRUTO (antes de "Outras Deduções da Receita", ver abaixo),
+            // pois a partilha constitucional de 25% incide sobre o total arrecadado.
+            const cotaDeclarada = dcaCotaDeclarada2025[uf];
+            const cota = isDf ? 0 : (cotaDeclarada != null ? cotaDeclarada : icms * 0.25);
+
+            // "Outras Deduções da Receita" do ICMS (DCA Anexo I-C, SICONFI): dedução oficial,
+            // desprezível na maioria das UFs mas grande (9%-37% do bruto) em MT/TO/MS/RO/GO —
+            // ligada a diferimento/incentivo fiscal do ICMS sobre o agronegócio (ex.: FETHAB/MT,
+            // FUNDERSUL/MS). Ver data/collect-dca-outras-deducoes.py.
+            // DF não tem esfera municipal própria (art. 115, LC 227/2026): todo o ISS que
+            // arrecada (como um município) fica na sua própria receita "estadual".
+            const rEstado = isDf ? (icms - outras + iss + fecop) : (icms - outras - cota + fecop);
+            const rMuni   = isDf ? null : (iss + cota);
+
+            const coefNeutroEstado = totalBR2025 > 0 ? rEstado / totalBR2025 : 0;
+            const coefNeutroMuni   = (rMuni != null && totalBR2025 > 0) ? rMuni / totalBR2025 : null;
+
+            // DF: coeficiente_estado_pct é só ICMS+FECOP (sem o ISS que o DF arrecada como
+            // esfera única) -- usa-se coeficiente_total_pct para o DF.
+            const coefCPTEstado = ((isDf ? cuf.coeficiente_total_pct : cuf.coeficiente_estado_pct) ?? 0) / 100;
+            const coefCPTMuni   = (cuf.coeficiente_municipios_pct != null) ? cuf.coeficiente_municipios_pct / 100 : null;
+
+            // φ^dest: estimativa própria (POF 2017-2018 x Censo 2022, Estudo 13) -- Gobetti e
+            // Monteiro (IPEA, 2023) deixou de ser insumo do modelo e vira só comparação (Estudos 07
+            // e 13). φ_UF já soma 100% nacionalmente; a divisão entre esfera estadual e municipal
+            // usa fracEstado/fracMuni, iguais para todas as UFs.
+            const phiUF = ((phiByUf[uf] && (phiByUf[uf].phi_fam_pct != null ? phiByUf[uf].phi_fam_pct : phiByUf[uf].pof_censo_bruto_pct)) || 0) / 100;
+            // Com compras governamentais (Estudo 17) os coeficientes por esfera vêm prontos de
+            // phi-dest-pof-censo.json (coef_*_compras_pct); senão, a fórmula phi_UF x fração.
+            const entradaPhi = phiByUf[uf] || {};
+            const usaCompras = !!phiDestData.compras_governamentais && entradaPhi.coef_estado_compras_pct != null;
+            const coefPlenoEstado = usaCompras ? entradaPhi.coef_estado_compras_pct / 100 : (isDf ? phiUF : phiUF * fracEstado);
+            const coefPlenoMuni   = isDf ? null : (usaCompras ? entradaPhi.coef_muni_compras_pct / 100 : phiUF * fracMuni);
+
+            params[uf] = {
+                estado: {
+                    r0_2025: rEstado, coefNeutro: coefNeutroEstado, coefCPT: coefCPTEstado,
+                    coefPleno: coefPlenoEstado, lambda: coefNeutroEstado > 0 ? coefCPTEstado / coefNeutroEstado : 1
+                },
+                municipio: (rMuni == null) ? null : {
+                    r0_2025: rMuni, coefNeutro: coefNeutroMuni, coefCPT: coefCPTMuni,
+                    coefPleno: coefPlenoMuni, lambda: coefNeutroMuni > 0 ? coefCPTMuni / coefNeutroMuni : 1
+                }
+            };
+        }
+        return params;
+    }
+
+    function partsFor(uf, esfera, params) {
+        const p = params[uf];
+        const parts = [];
+        if (esfera === 'estado' || esfera === 'total') parts.push(p.estado);
+        if ((esfera === 'municipio' || esfera === 'total') && p.municipio) parts.push(p.municipio);
+        return parts;
+    }
+
+    // Retorna { res: {[ano]: {total, contrafactual, repasse, dpct}}, r0_2025 } ou null se a
+    // esfera não existir para a UF (ex.: DF/municípios).
+    //
+    // O contrafactual não é o valor fixo de 2025: é Ref_a (receita de referência nacional do
+    // ano, Estudo 11) × φ^neutro do ente — ou seja, "quanto esse ente arrecadaria se tivesse
+    // mantido, ano a ano, a mesma participação de 2025 sobre uma base que continua crescendo com
+    // o PIB". Isso isola o efeito da redistribuição (mudança de regra) do efeito do crescimento
+    // da economia: sem essa correção, comparar a receita projetada (que cresce) contra um valor
+    // travado em 2025 misturaria os dois efeitos.
+    //
+    // ibs_historico(a) e ibs_destino_liquido(a) vêm prontos do Estudo 11 (data/ibs-projecao-nacional.json),
+    // que já aplica alpha_a (histórico vs. destino) e o Seguro-Receita (5%) sobre o IBS bruto
+    // nacional — não são recalculados aqui, para as duas páginas usarem sempre a mesma base.
+    // ibs_destino_liquido já sai líquido de CGIBS também (dedução nacional, sobre o destino); o
+    // CGIBS sobre o bloco histórico e sobre o repasse do Seguro-Receita só é possível calcular por
+    // ente, e por isso é aplicado aqui: LC 227/2026, arts. 118 §4º (Receita-Base/destino) e 122
+    // §1º/123 §1º (receita distribuída pelos Capítulos III/IV/histórico) têm cada um sua própria
+    // dedução de CGIBS, em paralelo — a lei não deduz uma vez só na Receita-Base.
+    // O repasse do Seguro-Receita (Estudo 12) é somado de volta a `total`: o ente já perdeu essa
+    // fatia na dedução embutida em ibs_destino_liquido, e ganha de volta aqui se for beneficiário
+    // do nivelamento naquele ano.
+    function project(uf, esfera, params, coefKey, nacionalByYear, repasseIndex) {
+        const parts = partsFor(uf, esfera, params);
+        if (parts.length === 0) return null;
+        const r0_2025 = parts.reduce((s, x) => s + x.r0_2025, 0);
+        const res = {};
+        for (const a of ANOS) {
+            const nac = nacionalByYear[a];
+            const refA = nac.icms_iss_residual + nac.ibs_bruto;
+            const ca = nac.ca || 0;
+            let total = 0, contrafactual = 0;
+            for (const part of parts) {
+                const coefDest = coefKey === 'pleno' ? part.coefPleno : part.coefNeutro;
+                total += nac.icms_iss_residual * part.coefNeutro
+                       + (1 - ca) * nac.ibs_historico * part.coefCPT
+                       + nac.ibs_destino_liquido * coefDest;
+                contrafactual += refA * part.coefNeutro;
+            }
+            let repasse = 0;
+            if (repasseIndex && repasseIndex[uf]) {
+                if (esfera === 'estado' || esfera === 'total') repasse += repasseIndex[uf].estado[a] || 0;
+                if ((esfera === 'municipio' || esfera === 'total') && params[uf].municipio) repasse += repasseIndex[uf].municipio[a] || 0;
+            }
+            total += (1 - ca) * repasse;
+            res[a] = { total, contrafactual, repasse, dpct: contrafactual > 0 ? (total - contrafactual) / contrafactual : 0 };
+        }
+        return { res, r0_2025 };
+    }
+
+    // Índice idx[uf][esfera][ano] = repasse recebido do Seguro-Receita (Estudo 12), agregando
+    // municípios por UF (o Estudo 12 já projeta município a município).
+    function buildRepasseIndex(seguroData) {
+        const idx = {};
+        UFS.forEach(uf => {
+            idx[uf] = { estado: {}, municipio: {} };
+            ANOS.forEach(a => { idx[uf].estado[a] = 0; idx[uf].municipio[a] = 0; });
+        });
+        ANOS.forEach(a => {
+            const ano = seguroData.anos && seguroData.anos[a];
+            if (!ano) return;
+            (ano.entidades || []).forEach(e => {
+                if (!idx[e.uf]) return;
+                if (e.esfera === 'estado') idx[e.uf].estado[a] += e.repasse;
+                else idx[e.uf].municipio[a] += e.repasse;
+            });
+        });
+        return idx;
+    }
+
+    const SCENARIOS = [
+        { id: 'sc1', coefKey: 'pleno' }
+    ];
+
+    // Soma as cinco colunas de cada lado (2029-2033) antes de comparar — "quanto o ente
+    // arrecadou/deixou de arrecadar no acumulado dos cinco anos", não uma média de percentuais.
+    function accumulate(proj) {
+        if (!proj) return null;
+        let sumTotal = 0, sumContra = 0;
+        ANOS.forEach(a => { sumTotal += proj.res[a].total; sumContra += proj.res[a].contrafactual; });
+        return { sumTotal, sumContra, deltaRs: sumTotal - sumContra, dpct: sumContra > 0 ? (sumTotal - sumContra) / sumContra : 0 };
+    }
+
+    function td(content, classes) {
+        const cls = (classes || []).filter(Boolean).join(' ');
+        return `<td${cls ? ` class="${cls}"` : ''}>${content}</td>`;
+    }
+
+    function buildTable(tbodyId, tfootId, params, coefKey, esfera, nacionalByYear, repasseIndex) {
+        const rows = UFS.map(uf => {
+            const proj = project(uf, esfera, params, coefKey, nacionalByYear, repasseIndex);
+            return { uf, proj, acc: accumulate(proj) };
+        }).sort((a, b) => {
+            if (!a.acc && !b.acc) return 0;
+            if (!a.acc) return 1;
+            if (!b.acc) return -1;
+            return a.acc.dpct - b.acc.dpct;
+        });
+
+        const tbody = document.getElementById(tbodyId);
+        tbody.innerHTML = rows.map(({ uf, proj, acc }) => {
+            const isES = uf === 'ES';
+            const rowClass = isES ? ' class="row-es"' : '';
+            if (!proj) {
+                const naGroup = (n, divider) => Array.from({ length: n }, (_, i) =>
+                    td('n/a', ['td-ref', i === 0 && divider ? 'col-divider' : null])
+                ).join('');
+                return `<tr${rowClass} title="Sem esfera municipal separada para o DF (LC 227/2026)">
+                    <td class="td-uf">${uf} <small>${NOMES_UF[uf]}</small></td>
+                    ${naGroup(5, false)}${naGroup(5, true)}${naGroup(5, true)}${naGroup(2, true)}
+                </tr>`;
+            }
+            const semCells = ANOS.map(a => td(fmtBi(proj.res[a].contrafactual, 2))).join('');
+            const comCells = ANOS.map((a, i) => td(fmtBi(proj.res[a].total, 2), [i === 0 ? 'col-divider' : null])).join('');
+            const dpctCells = ANOS.map((a, i) => td(fmtPct(proj.res[a].dpct, 1), [clsPct(proj.res[a].dpct), i === 0 ? 'col-divider' : null])).join('');
+            const accCells = td(fmtBi(acc.deltaRs, 2), ['col-divider', clsPct(acc.dpct)]) + td(fmtPct(acc.dpct, 1), [clsPct(acc.dpct)]);
+            return `<tr${rowClass}>
+                <td class="td-uf">${uf} <small>${NOMES_UF[uf]}</small></td>
+                ${semCells}${comCells}${dpctCells}${accCells}
+            </tr>`;
+        }).join('');
+
+        const sumSem = {}, sumCom = {};
+        ANOS.forEach(a => { sumSem[a] = 0; sumCom[a] = 0; });
+        let sumAccDelta = 0, sumAccContra = 0;
+        for (const uf of UFS) {
+            const proj = project(uf, esfera, params, coefKey, nacionalByYear, repasseIndex);
+            if (!proj) continue;
+            ANOS.forEach(a => { sumSem[a] += proj.res[a].contrafactual; sumCom[a] += proj.res[a].total; });
+            const acc = accumulate(proj);
+            sumAccDelta += acc.deltaRs;
+            sumAccContra += acc.sumContra;
+        }
+        const sumDpct = {};
+        ANOS.forEach(a => { sumDpct[a] = sumSem[a] > 0 ? (sumCom[a] - sumSem[a]) / sumSem[a] : 0; });
+        const sumAccDpct = sumAccContra > 0 ? sumAccDelta / sumAccContra : 0;
+
+        const semFootCells = ANOS.map(a => td(fmtBi(sumSem[a], 1))).join('');
+        const comFootCells = ANOS.map((a, i) => td(fmtBi(sumCom[a], 1), [i === 0 ? 'col-divider' : null])).join('');
+        const dpctFootCells = ANOS.map((a, i) => td(fmtPct(sumDpct[a], 1), [clsPct(sumDpct[a]), i === 0 ? 'col-divider' : null])).join('');
+        const accFootCells = td(fmtBi(sumAccDelta, 1), ['col-divider', clsPct(sumAccDpct)]) + td(fmtPct(sumAccDpct, 1), [clsPct(sumAccDpct)]);
+        const labelBrasil = esfera === 'estado' ? 'Brasil <small>27 estados</small>'
+                           : esfera === 'municipio' ? 'Brasil <small>26 UFs, municípios</small>'
+                           : 'Brasil <small>27 UFs</small>';
+        document.getElementById(tfootId).innerHTML = `<tr>
+            <td class="td-uf"><strong>${labelBrasil}</strong></td>
+            ${semFootCells}${comFootCells}${dpctFootCells}${accFootCells}
+        </tr>`;
+    }
+
+    function renderAllScenarios() {
+        if (!PARAMS || !NACIONAL_BY_YEAR) return;
+        for (const sc of SCENARIOS) {
+            buildTable('tbody-' + sc.id, 'tfoot-' + sc.id, PARAMS, sc.coefKey, currentEsfera, NACIONAL_BY_YEAR, REPASSE_INDEX);
+        }
+    }
+
+    function buildIneqTable(params, giniIdh, nacionalByYear, repasseIndex) {
+        // C1 (destino pleno) inclui o repasse do Seguro-Receita, igual à Tabela 1. C3 (neutro,
+        // sem redistribuição por destino) fica sem repasse: serve de referência "sem nenhuma
+        // redistribuição", e o repasse do Estudo 12 já usa o coeficiente pleno na sua própria base.
+        const rows = UFS.map(uf => {
+            const accC1 = accumulate(project(uf, 'total', params, 'pleno', nacionalByYear, repasseIndex));
+            const accC3 = accumulate(project(uf, 'total', params, 'neutro', nacionalByYear));
+            const ind = giniIdh.ufs[uf] || {};
+            return { uf, dC1: accC1.dpct, dC3: accC3.dpct, idhm: ind.idhm_2024 };
+        }).filter(r => r.idhm != null).sort((a, b) => b.idhm - a.idhm);
+
+        // Tercis de tamanho igual por IDHM estadual (9 UFs cada, com n=27).
+        const terc = Math.ceil(rows.length / 3);
+        const grupos = [
+            { nome: 'Alto desenvolvimento', linhas: rows.slice(0, terc) },
+            { nome: 'Médio desenvolvimento', linhas: rows.slice(terc, 2 * terc) },
+            { nome: 'Baixo desenvolvimento', linhas: rows.slice(2 * terc) },
+        ];
+
+        const media = (arr, key) => arr.reduce((s, r) => s + r[key], 0) / arr.length;
+
+        const tbody = document.getElementById('tbody-ineq');
+        tbody.innerHTML = grupos.map(({ nome, linhas }) => {
+            const avgIdhm = media(linhas, 'idhm');
+            const avgC1 = media(linhas, 'dC1');
+            const avgC3 = media(linhas, 'dC3');
+            const grupoRow = `<tr class="row-grupo">
+                <td class="td-uf">${nome} <small>tercil, n=${linhas.length}</small></td>
+                <td class="td-ref">${avgIdhm.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})}</td>
+                <td class="${clsPct(avgC1)}">${fmtPct(avgC1, 1)}</td>
+                <td class="${clsPct(avgC3)}">${fmtPct(avgC3, 1)}</td>
+            </tr>`;
+            const ufRows = linhas.map(r => {
+                const isES = r.uf === 'ES';
+                return `<tr class="row-sub${isES ? ' row-es' : ''}">
+                    <td class="td-uf">${r.uf} <small>${NOMES_UF[r.uf]}</small></td>
+                    <td class="td-ref">${r.idhm.toLocaleString('pt-BR',{minimumFractionDigits:3,maximumFractionDigits:3})}</td>
+                    <td class="${clsPct(r.dC1)}">${fmtPct(r.dC1, 1)}</td>
+                    <td class="${clsPct(r.dC3)}">${fmtPct(r.dC3, 1)}</td>
+                </tr>`;
+            }).join('');
+            return grupoRow + ufRows;
+        }).join('');
+    }
+
+    // Mesma decomposição de project(), mas mantendo as quatro peças separadas (não somadas em
+    // "total") para o gráfico de composição por UF. ibsHistorico e repasseSR líquidos de CGIBS,
+    // mesmo tratamento de project(), para que os quatro segmentos do gráfico somem exatamente o
+    // "total" mostrado nas tabelas.
+    function projectComponents(uf, esfera, params, nacionalByYear, repasseIndex) {
+        const parts = partsFor(uf, esfera, params);
+        if (parts.length === 0) return null;
+        const res = {};
+        for (const a of ANOS) {
+            const nac = nacionalByYear[a];
+            const ca = nac.ca || 0;
+            let icmsResidual = 0, ibsHistorico = 0, ibsDestino = 0;
+            for (const part of parts) {
+                icmsResidual += nac.icms_iss_residual * part.coefNeutro;
+                ibsHistorico += (1 - ca) * nac.ibs_historico * part.coefCPT;
+                ibsDestino += nac.ibs_destino_liquido * part.coefPleno;
+            }
+            let repasseSR = 0;
+            if (repasseIndex && repasseIndex[uf]) {
+                if (esfera === 'estado' || esfera === 'total') repasseSR += repasseIndex[uf].estado[a] || 0;
+                if ((esfera === 'municipio' || esfera === 'total') && params[uf].municipio) repasseSR += repasseIndex[uf].municipio[a] || 0;
+            }
+            repasseSR *= (1 - ca);
+            res[a] = { icmsResidual, ibsHistorico, ibsDestino, repasseSR };
+        }
+        return res;
+    }
+
+    function themeColors() {
+        const css = getComputedStyle(document.documentElement);
+        return {
+            grid: 'rgba(128,128,128,0.15)',
+            text: css.getPropertyValue('--text-muted').trim() || '#9A9A9A'
+        };
+    }
+
+    let chartUfTotal = null, chartUfComposicao = null;
+
+    function buildChartUfTotal(uf) {
+        const el = document.getElementById('chart-uf-total');
+        const titleEl = document.getElementById('chart-uf-total-title');
+        const proj = project(uf, currentEsfera, PARAMS, 'pleno', NACIONAL_BY_YEAR, REPASSE_INDEX);
+        if (chartUfTotal) { chartUfTotal.destroy(); chartUfTotal = null; }
+        if (!proj) {
+            titleEl.textContent = `Receita projetada (R$ bi): sem esfera municipal própria para ${uf}`;
+            return;
+        }
+        titleEl.textContent = `Receita projetada, ${uf} (R$ bi)`;
+        if (!el || typeof Chart === 'undefined') return;
+        const c = themeColors();
+        const comReforma = ANOS.map(a => proj.res[a].total / 1e9);
+        const semReforma = ANOS.map(a => proj.res[a].contrafactual / 1e9);
+        // Eixo Y recortado perto da faixa dos dados (em vez de começar em zero), para deixar
+        // visível a diferença entre "com reforma" e "sem reforma" — as duas séries costumam
+        // ficar próximas, e um eixo começando em zero achata a diferença entre elas.
+        const allVals = comReforma.concat(semReforma);
+        const dataMin = Math.min(...allVals);
+        const dataMax = Math.max(...allVals);
+        const pad = Math.max((dataMax - dataMin) * 0.35, dataMax * 0.02);
+        const yMin = Math.max(0, dataMin - pad);
+        const yMax = dataMax + pad;
+        chartUfTotal = new Chart(el, {
+            data: {
+                labels: ANOS,
+                datasets: [
+                    { type: 'bar', label: 'Com reforma', data: comReforma,
+                      backgroundColor: '#2a78d6', order: 2 },
+                    { type: 'line', label: 'Sem reforma (contrafactual)', data: semReforma,
+                      borderColor: c.text, backgroundColor: c.text, borderDash: [6, 4], borderWidth: 2,
+                      pointRadius: 3, tension: 0.1, order: 1 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: true, aspectRatio: 1.4,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: R$ ${fmtBi(ctx.raw * 1e9, 2)} bi` } }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: c.text, font: { size: 10 } } },
+                    y: { min: yMin, max: yMax, grid: { color: c.grid }, ticks: { color: c.text, font: { size: 10 } }, title: { display: true, text: 'R$ bi', color: c.text, font: { size: 10 } } }
+                }
+            }
+        });
+    }
+
+    function buildChartUfComposicao(uf) {
+        const el = document.getElementById('chart-uf-composicao');
+        const titleEl = document.getElementById('chart-uf-composicao-title');
+        const comp = projectComponents(uf, currentEsfera, PARAMS, NACIONAL_BY_YEAR, REPASSE_INDEX);
+        if (chartUfComposicao) { chartUfComposicao.destroy(); chartUfComposicao = null; }
+        if (!comp) {
+            titleEl.textContent = `Composição da receita (R$ bi): sem esfera municipal própria para ${uf}`;
+            return;
+        }
+        titleEl.textContent = `Composição da receita, ${uf} (R$ bi)`;
+        if (!el || typeof Chart === 'undefined') return;
+        const c = themeColors();
+        chartUfComposicao = new Chart(el, {
+            type: 'bar',
+            data: {
+                labels: ANOS,
+                datasets: [
+                    { label: 'ICMS residual', data: ANOS.map(a => comp[a].icmsResidual / 1e9), backgroundColor: '#b03a2e', stack: 'total' },
+                    { label: 'IBS, histórico', data: ANOS.map(a => comp[a].ibsHistorico / 1e9), backgroundColor: '#1e8449', stack: 'total' },
+                    { label: 'IBS, destino', data: ANOS.map(a => comp[a].ibsDestino / 1e9), backgroundColor: '#4caf76', stack: 'total' },
+                    { label: 'Seguro-Receita', data: ANOS.map(a => comp[a].repasseSR / 1e9), backgroundColor: '#d4a017', stack: 'total', borderRadius: 2 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: true, aspectRatio: 1.4,
+                interaction: { mode: 'index', intersect: false },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: R$ ${fmtBi(ctx.raw * 1e9, 2)} bi` } }
+                },
+                scales: {
+                    x: { stacked: true, grid: { display: false }, ticks: { color: c.text, font: { size: 10 } } },
+                    y: { stacked: true, grid: { color: c.grid }, ticks: { color: c.text, font: { size: 10 } }, title: { display: true, text: 'R$ bi', color: c.text, font: { size: 10 } } }
+                }
+            }
+        });
+    }
+
+    function populateUfSelect() {
+        const sel = document.getElementById('select-uf-detalhe');
+        sel.innerHTML = UFS.map(uf => `<option value="${uf}"${uf === 'ES' ? ' selected' : ''}>${uf} - ${NOMES_UF[uf]}</option>`).join('');
+    }
+
+    function renderUfDetalhe() {
+        if (!PARAMS || !NACIONAL_BY_YEAR) return;
+        const uf = document.getElementById('select-uf-detalhe').value || 'ES';
+        buildChartUfTotal(uf);
+        buildChartUfComposicao(uf);
+    }
+
+    document.getElementById('select-uf-detalhe').addEventListener('change', renderUfDetalhe);
+
+    document.querySelectorAll('.esfera-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.esfera-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentEsfera = btn.dataset.esfera;
+            renderAllScenarios();
+            renderUfDetalhe();
+        });
+    });
+
+    function foldFundosArt115b(ref) {
+        // Soma ao FECOP o ajuste dos fundos estaduais do art. 115, I, "b" (LC 227/2026), gravado em
+        // ajuste_fundos_art115b por data/build-fundos-art115-b.py. Espelha data/fundos_art115b.py.
+        const aj = ref && ref.ajuste_fundos_art115b;
+        if (!aj || ref._fundosArt115bAplicado) return ref;
+        ref.dca_fecop_por_uf = ref.dca_fecop_por_uf || {};
+        for (const [ano, ufs] of Object.entries(aj.fecop_por_uf || {})) {
+            ref.dca_fecop_por_uf[ano] = ref.dca_fecop_por_uf[ano] || {};
+            for (const [uf, v] of Object.entries(ufs)) ref.dca_fecop_por_uf[ano][uf] = (ref.dca_fecop_por_uf[ano][uf] || 0) + v;
+        }
+        ref.dca_fecop_br = ref.dca_fecop_br || {};
+        for (const [ano, v] of Object.entries(aj.fecop_br || {})) ref.dca_fecop_br[ano] = (ref.dca_fecop_br[ano] || 0) + v;
+        ref._fundosArt115bAplicado = true;
+        return ref;
+    }
+
+    (async function init() {
+        const statusEl = document.getElementById('status-main');
+        try {
+            const [refResp, coefResp, phiDestResp, giniIdhResp, nacResp, seguroResp] = await Promise.all([
+                fetch('/data/reforma-tributaria.json?t=' + Date.now()),
+                fetch('/data/coeficientes-uf.json?t=' + Date.now()),
+                fetch('/data/phi-dest-pof-censo.json?t=' + Date.now()),
+                fetch('/data/gini-idh-uf.json?t=' + Date.now()),
+                fetch('/data/ibs-projecao-nacional.json?t=' + Date.now()),
+                fetch('/data/seguro-receita-repasses.json?t=' + Date.now())
+            ]);
+            if (!refResp.ok || !coefResp.ok || !phiDestResp.ok || !giniIdhResp.ok || !nacResp.ok || !seguroResp.ok) {
+                throw new Error('Erro ao carregar dados');
+            }
+            const refData        = foldFundosArt115b(await refResp.json());
+            const coeficientesUF = await coefResp.json();
+            const phiDestData    = await phiDestResp.json();
+            const giniIdhData    = await giniIdhResp.json();
+            const nacionalData   = await nacResp.json();
+            const seguroData     = await seguroResp.json();
+
+            const dcaIcms2025          = (refData.dca_icms_por_uf         && refData.dca_icms_por_uf['2025'])         || {};
+            const dcaIss2025           = (refData.dca_iss_por_uf          && refData.dca_iss_por_uf['2025'])          || {};
+            const dcaFecop2025         = (refData.dca_fecop_por_uf        && refData.dca_fecop_por_uf['2025'])        || {};
+            const dcaCotaDeclarada2025 = (refData.dca_transf_munis_por_uf && refData.dca_transf_munis_por_uf['2025']) || {};
+            const dcaOutrasDeducoes2025 = (refData.dca_icms_outras_deducoes_por_uf && refData.dca_icms_outras_deducoes_por_uf['2025']) || {};
+            const totalBR2025 = UFS.reduce((s, uf) =>
+                s + (dcaIcms2025[uf] || 0) - (dcaOutrasDeducoes2025[uf] || 0) + (dcaIss2025[uf] || 0) + (dcaFecop2025[uf] || 0), 0);
+
+            NACIONAL_BY_YEAR = {};
+            (nacionalData.projecao || []).forEach(row => { NACIONAL_BY_YEAR[row.ano] = row; });
+
+            PARAMS = computeParams(dcaIcms2025, dcaIss2025, dcaFecop2025, dcaCotaDeclarada2025,
+                                   totalBR2025, coeficientesUF, phiDestData, dcaOutrasDeducoes2025);
+            REPASSE_INDEX = buildRepasseIndex(seguroData);
+
+            renderAllScenarios();
+            buildIneqTable(PARAMS, giniIdhData, NACIONAL_BY_YEAR, REPASSE_INDEX);
+            populateUfSelect();
+            renderUfDetalhe();
+
+            const esP = PARAMS['ES'];
+            const ref29 = NACIONAL_BY_YEAR[2029], ref33 = NACIONAL_BY_YEAR[2033];
+            statusEl.innerHTML =
+                '<span class="status-dot" style="background:#22c55e"></span> ' +
+                `27 UFs &middot; Receita de referência (Estudo 11): 2029 = ${fmtBi(ref29.icms_iss_residual + ref29.ibs_bruto, 1)} bi, 2033 = ${fmtBi(ref33.ibs_bruto, 1)} bi &middot; ` +
+                `ES estado: &phi; neutro = ${fmtCoef(esP.estado.coefNeutro)}, &phi; CPT = ${fmtCoef(esP.estado.coefCPT)} &middot; ` +
+                `ES municípios: &phi; CPT = ${fmtCoef(esP.municipio.coefCPT)}`;
+        } catch (err) {
+            statusEl.innerHTML =
+                '<span class="status-dot" style="background:#ef4444"></span> Erro ao carregar dados: ' + err.message;
+        }
+    })();
+    </script>
+</body>
+</html>

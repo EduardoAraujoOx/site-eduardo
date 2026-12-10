@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Na mídia | Eduardo Reis Araújo</title>
+    <meta name="description" content="Artigos, entrevistas e citações de Eduardo Reis Araújo na imprensa: A Gazeta, A Tribuna, Gazeta do Povo e outros veículos, com busca por tema, veículo e ano.">
+    <meta name="author" content="Eduardo Reis Araujo">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.eduardoreisaraujo.com.br/na-midia/">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Na mídia | Eduardo Reis Araújo">
+    <meta property="og:description" content="Artigos, entrevistas e citações na imprensa, com busca por tema, veículo e ano.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.eduardoreisaraujo.com.br/na-midia/">
+    <meta property="og:image" content="https://www.eduardoreisaraujo.com.br/images/og-share.jpg">
+    <meta property="og:locale" content="pt_BR">
+    <meta property="og:site_name" content="Eduardo Reis Araújo">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Na mídia | Eduardo Reis Araújo">
+    <meta name="twitter:description" content="Artigos, entrevistas e citações na imprensa.">
+    <meta name="twitter:image" content="https://www.eduardoreisaraujo.com.br/images/og-share.jpg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400;1,8..60,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/notas.css?v=4">
+    <link rel="stylesheet" href="/css/search.css">
+
+    <style>
+        .midia-wrap { max-width: 720px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+        .midia-ferramentas {
+            display: flex; flex-direction: column; gap: .85rem;
+            padding: 1rem 1.1rem; margin-bottom: 1.75rem;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+        }
+        .midia-busca {
+            width: 100%; padding: .7rem .9rem; font: inherit; font-size: 1rem;
+            border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);
+        }
+        .midia-busca:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+        .midia-linha { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+        .midia-chip {
+            font: inherit; font-size: .82rem; padding: .35rem .75rem; cursor: pointer;
+            border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--text-secondary);
+        }
+        .midia-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .midia-ano {
+            font: inherit; font-size: .85rem; padding: .35rem .6rem; margin-left: auto;
+            border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);
+        }
+        .midia-contagem { font-size: .85rem; color: var(--text-muted); margin: 0; }
+
+        .midia-ano-titulo {
+            font-family: var(--display); font-size: 1.35rem; margin: 2rem 0 .75rem;
+            padding-bottom: .35rem; border-bottom: 1px solid var(--border);
+        }
+        .midia-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .85rem; }
+        .midia-item {
+            padding: .95rem 1.1rem; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 10px;
+        }
+        .midia-meta { display: flex; flex-wrap: wrap; gap: .4rem .75rem; align-items: center; font-size: .8rem; color: var(--text-secondary); margin-bottom: .35rem; }
+        .midia-veiculo { font-weight: 600; color: var(--text); }
+        .midia-tipo {
+            font-family: var(--mono); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase;
+            padding: .12rem .45rem; border-radius: 4px; background: var(--accent-light); color: var(--accent);
+        }
+        .midia-tipo[data-tipo="artigo"] { background: var(--accent-warm-bg); color: var(--accent-warm); }
+        .midia-tipo[data-tipo="institucional"] { background: var(--callout-bg); color: var(--text-secondary); }
+        .midia-titulo { font-size: 1.05rem; line-height: 1.4; margin: 0; font-weight: 600; }
+        .midia-titulo a { color: var(--text); text-decoration: none; }
+        .midia-titulo a:hover { color: var(--accent); text-decoration: underline; }
+        .midia-resumo { margin: .35rem 0 0; font-size: .92rem; line-height: 1.55; color: var(--text-secondary); }
+        .midia-vazio { padding: 2rem 0; text-align: center; color: var(--text-muted); }
+        .midia-nota { font-size: .82rem; color: var(--text-muted); margin-top: 2.5rem; line-height: 1.55; }
+        [hidden] { display: none !important; }
+        @media (max-width: 640px) {
+            .header-inner { flex-wrap: wrap; row-gap: .35rem; }
+            .header-logo { white-space: nowrap; }
+            .header-right-group { width: 100%; justify-content: space-between; }
+            .header-nav { overflow-x: auto; scrollbar-width: none; }
+            .header-nav { gap: 0; }
+            .header-nav a { white-space: nowrap; padding: .35rem .42rem; }
+        }
+
+        @media (max-width: 640px) {
+            .midia-wrap { padding: 0 1rem 3rem; }
+            .midia-ano { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-inner">
+            <a href="/" class="header-logo">Eduardo Reis Araújo</a>
+            <div class="header-right-group">
+                <nav class="header-nav">
+                    <a href="/#publicacoes">Publicações</a>
+                    <a href="/ensino/">Ensino</a>
+                    <a href="/estudos/">Estudos</a>
+                    <a href="/na-midia/" class="active">Na mídia</a>
+                    <a href="/#contato">Contato</a>
+                </nav>
+                <button class="header-search-btn" id="searchBtn" aria-label="Buscar">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <section class="index-hero">
+        <div class="label">Imprensa</div>
+        <h1>Na mídia</h1>
+        <p class="intro">
+            Artigos de opinião, entrevistas e citações publicados na imprensa e em portais institucionais. A lista é atualizada diariamente por uma busca automática e revisada pelo autor.
+        </p>
+    </section>
+
+    <div class="midia-wrap">
+        <div class="midia-ferramentas" role="search">
+            <label for="midiaBusca" class="midia-contagem">Buscar por título, veículo ou assunto</label>
+            <input type="search" id="midiaBusca" class="midia-busca" placeholder="Ex.: reforma tributária, A Gazeta, Corecon" autocomplete="off">
+            <div class="midia-linha" id="midiaTipos">
+                <button type="button" class="midia-chip" data-tipo="" aria-pressed="true">Tudo</button>
+                <button type="button" class="midia-chip" data-tipo="artigo" aria-pressed="false">Artigos</button>
+                <button type="button" class="midia-chip" data-tipo="entrevista" aria-pressed="false">Entrevistas</button>
+                <button type="button" class="midia-chip" data-tipo="citacao" aria-pressed="false">Citações</button>
+                <button type="button" class="midia-chip" data-tipo="institucional" aria-pressed="false">Institucional</button>
+                <select id="midiaAno" class="midia-ano" aria-label="Filtrar por ano">
+                    <option value="">Todos os anos</option>
+                </select>
+            </div>
+            <p class="midia-contagem" id="midiaContagem" aria-live="polite"></p>
+        </div>
+
+        <div id="midiaConteudo">
+<!-- MIDIA:INICIO -->
+        <section class="midia-bloco" data-ano="2026">
+            <h2 class="midia-ano-titulo">2026</h2>
+            <ol class="midia-lista">
+                <li class="midia-item" data-tipo="artigo" data-ano="2026">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2026-11-19">19 de novembro de 2026</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/disciplina-fiscal-e-justica-social-podem-andar-juntas-1126" target="_blank" rel="noopener">Disciplina fiscal e justiça social podem andar juntas</a></h3>
+                    <p class="midia-resumo">Defende a revisão de despesas de baixo retorno para financiar serviços essenciais e investimento.</p>
+                </li>
+                <li class="midia-item" data-tipo="citacao" data-ano="2026">
+                    <div class="midia-meta"><span class="midia-veiculo">A Tribuna (Tribuna Online)</span><time datetime="2026-08-24">24 de agosto de 2026</time><span class="midia-tipo" data-tipo="citacao">Citação</span></div>
+                    <h3 class="midia-titulo"><a href="https://tribunaonline.com.br/economia/previsao-e-de-novas-industrias-e-25-mil-empregos-no-es-ate-2050-329089" target="_blank" rel="noopener">Previsão é de novas indústrias e 25 mil empregos no ES até 2050</a></h3>
+                    <p class="midia-resumo">Análise sobre como transformar recursos minerais em desenvolvimento, com estratégia de longo prazo e boa governança.</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2026">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2026-03-02">2 de março de 2026</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/ira-petroleo-e-o-investimento-que-e-realmente-mais-barato-0326" target="_blank" rel="noopener">Irã, petróleo e o investimento mais barato</a></h3>
+                    <p class="midia-resumo">A primeira conta de uma guerra é humana. A segunda costuma aparecer nos mercados</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2026">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2026-02-21">21 de fevereiro de 2026</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/futuro-adiado-por-que-o-mundo-tem-medo-da-brasilificacao-0226" target="_blank" rel="noopener">Futuro adiado: por que o mundo tem medo da &quot;brasilificação&quot;?</a></h3>
+                    <p class="midia-resumo">A &quot;brasilificação&quot; que a Economist teme para o mundo desenvolvido já é o nosso cotidiano. A diferença é que, enquanto eles discutem como evitá-la, nós ainda não decidimos enfrentá-la</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2026">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2026-01-26">26 de janeiro de 2026</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/o-que-o-brasil-pode-aprender-com-o-chile-sobre-controle-de-gastos-publicos-0126" target="_blank" rel="noopener">O que o Brasil pode aprender com o Chile sobre controle de gastos públicos</a></h3>
+                    <p class="midia-resumo">O Chile não mostra que a dívida nunca sobe, mas que instituições bem desenhadas ajudam a conter improvisações e antecipar correções</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2026">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2026-01-03">3 de janeiro de 2026</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/como-a-crise-venezuelana-afeta-a-politica-externa-do-brasil-0126" target="_blank" rel="noopener">Como a crise venezuelana afeta a política externa do Brasil?</a></h3>
+                    <p class="midia-resumo">O ponto de atenção é o precedente que esse tipo de ação estabelece para o funcionamento da ordem internacional.</p>
+                </li>
+            </ol>
+        </section>
+        <section class="midia-bloco" data-ano="2025">
+            <h2 class="midia-ano-titulo">2025</h2>
+            <ol class="midia-lista">
+                <li class="midia-item" data-tipo="artigo" data-ano="2025">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2025-12-25">25 de dezembro de 2025</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/taxas-cartoriais-a-quem-servem-nossas-instituicoes-1225" target="_blank" rel="noopener">Taxas cartoriais: a quem servem nossas instituições?</a></h3>
+                    <p class="midia-resumo">O debate sobre as taxas cartoriais no Espírito Santo é uma oportunidade para perguntar a quem servem nossas regras</p>
+                </li>
+                <li class="midia-item" data-tipo="citacao" data-ano="2025">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta (Anuário Espírito Santo 2025)</span><time datetime="2025-11-29">29 de novembro de 2025</time><span class="midia-tipo" data-tipo="citacao">Citação</span></div>
+                    <h3 class="midia-titulo"><a href="https://midias.agazeta.com.br/2025/11/29/anuario-espirito-santo-2025-a-gazeta-3035641.pdf" target="_blank" rel="noopener">Anuário Espírito Santo 2025</a></h3>
+                    <p class="midia-resumo">Comenta a competitividade capixaba, a disciplina fiscal e a capacidade de investimento em infraestrutura.</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2025">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2025-11-25">25 de novembro de 2025</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/o-que-aprendemos-ao-tentar-criar-startups-de-ia-no-espirito-santo-1125" target="_blank" rel="noopener">O que aprendemos ao tentar criar startups de IA no Espírito Santo</a></h3>
+                    <p class="midia-resumo">O resultado chamou atenção. Mesmo sem formação em programação, muitos grupos recorreram ao chamado vibe coding, o uso de modelos prontos de IA para montar aplicações sem escrever código do zero</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2025">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2025-08-26">26 de agosto de 2025</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/como-vitoria-usa-a-disciplina-fiscal-para-investir-em-gente-0825" target="_blank" rel="noopener">Como Vitória usa a disciplina fiscal para investir em gente</a></h3>
+                    <p class="midia-resumo">Examina como a capital capixaba direciona o superávit para capital humano.</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2025">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2025-07-25">25 de julho de 2025</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/emendas-pix-o-que-muda-com-novas-regras-federais-0725" target="_blank" rel="noopener">Emendas Pix: o que muda com novas regras federais</a></h3>
+                    <p class="midia-resumo">As emendas Pix deixam assim de ser um &#x27;cheque em branco&#x27; para se tornarem &#x27;transferências com destino certo&#x27;</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2025">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2025-07-10">10 de julho de 2025</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/o-tarifaco-de-trump-e-o-efeito-sanfona-na-economia-capixaba-0725" target="_blank" rel="noopener">O tarifaço de Trump e o efeito sanfona na economia capixaba</a></h3>
+                    <p class="midia-resumo">Discute a exposição do Espírito Santo ao comércio com os Estados Unidos e as respostas possíveis.</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2025">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2025-06-25">25 de junho de 2025</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/crise-do-iof-e-o-preco-da-pressa-fiscal-0625" target="_blank" rel="noopener">Crise do IOF é o preço da pressa fiscal?</a></h3>
+                    <p class="midia-resumo">O episódio do IOF é sintoma, não doença. Revela nossa adolescência fiscal coletiva, onde cada grupo grita por seus direitos mas sussurra sobre seus deveres</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2025">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2025-04-25">25 de abril de 2025</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/reforma-tributaria-e-o-novo-paradigma-da-gestao-fiscal-das-cidades-0425" target="_blank" rel="noopener">Reforma tributária e o novo paradigma da gestão fiscal das cidades</a></h3>
+                    <p class="midia-resumo">O desafio é inédito: conciliar as urgências do presente com uma transformação profunda no sistema tributário, cuja alíquota-teste já está prevista para 2026</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2025">
+                    <div class="midia-meta"><span class="midia-veiculo">ES Brasil</span><time datetime="2025-04-01">1 de abril de 2025</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://esbrasil.com.br/o-impacto-da-reforma-tributaria-nas-financas-municipais/" target="_blank" rel="noopener">O impacto da reforma tributária nas finanças municipais</a></h3>
+                    <p class="midia-resumo">A reforma tributária em curso representa a maior transformação das finanças públicas brasileiras nas últimas décadas, com impactos significativos no ES</p>
+                </li>
+            </ol>
+        </section>
+        <section class="midia-bloco" data-ano="2024">
+            <h2 class="midia-ano-titulo">2024</h2>
+            <ol class="midia-lista">
+                <li class="midia-item" data-tipo="artigo" data-ano="2024">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2024-11-11">11 de novembro de 2024</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/nota-a-o-que-significa-a-nova-classificacao-fiscal-conquistada-pelo-es-1124" target="_blank" rel="noopener">Nota A+: o que significa a nova classificação fiscal conquistada pelo ES?</a></h3>
+                    <p class="midia-resumo">Explica a nova classificação que combina capacidade de pagamento e qualidade da informação contábil.</p>
+                </li>
+                <li class="midia-item" data-tipo="institucional" data-ano="2024">
+                    <div class="midia-meta"><span class="midia-veiculo">Portal da Sefaz-ES</span><time datetime="2024-09-11">11 de setembro de 2024</time><span class="midia-tipo" data-tipo="institucional">Institucional</span></div>
+                    <h3 class="midia-titulo"><a href="https://sefaz.es.gov.br/Noticia/sefaz-participa-de-debate-sobre-o-uso-de-inteligencia-artificial-para-o-aprimoramento-da-gestao-fiscal" target="_blank" rel="noopener">Sefaz participa de debate sobre o uso de Inteligência Artificial para o aprimoramento da gestão fiscal</a></h3>
+                    <p class="midia-resumo">Apresentação de estudo sobre chatbots e transparência fiscal em evento do Lemann Foundation Programme e do TCU.</p>
+                </li>
+                <li class="midia-item" data-tipo="institucional" data-ano="2024">
+                    <div class="midia-meta"><span class="midia-veiculo">Portal da Sefaz-ES</span><time datetime="2024-08-16">16 de agosto de 2024</time><span class="midia-tipo" data-tipo="institucional">Institucional</span></div>
+                    <h3 class="midia-titulo"><a href="https://sefaz.es.gov.br/Noticia/sefaz-apresenta-regras-para-garantir-eficiencia-e-transparencia-na-execucao-de-transferencias-especiais" target="_blank" rel="noopener">Sefaz apresenta regras para garantir eficiência e transparência na execução de transferências especiais</a></h3>
+                    <p class="midia-resumo">Comenta a criação do Café de Relacionamento do Tesouro Estadual.</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2024">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2024-05-09">9 de maio de 2024</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/reforma-tributaria-e-chance-para-o-es-reinventar-seu-modelo-de-desenvolvimento-0524" target="_blank" rel="noopener">Reforma tributária é chance para o ES reinventar seu modelo de desenvolvimento</a></h3>
+                    <p class="midia-resumo">Avalia perdas e oportunidades da reforma tributária para um estado produtor como o Espírito Santo.</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2024">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2024-03-15">15 de março de 2024</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/acordo-de-r-1-bilhao-para-o-es-o-papel-dos-consultores-do-tesouro-estadual-0324" target="_blank" rel="noopener">Acordo de R$ 1 bilhão para o ES: o papel dos consultores do Tesouro Estadual</a></h3>
+                    <p class="midia-resumo">Relata o trabalho técnico por trás de um acordo bilionário e outros indicadores da gestão fiscal capixaba.</p>
+                </li>
+            </ol>
+        </section>
+        <section class="midia-bloco" data-ano="2022">
+            <h2 class="midia-ano-titulo">2022</h2>
+            <ol class="midia-lista">
+                <li class="midia-item" data-tipo="institucional" data-ano="2022">
+                    <div class="midia-meta"><span class="midia-veiculo">Portal da Sefaz-ES</span><time datetime="2022-02-21">21 de fevereiro de 2022</time><span class="midia-tipo" data-tipo="institucional">Institucional</span></div>
+                    <h3 class="midia-titulo"><a href="https://sefaz.es.gov.br/Not%C3%ADcia/candidatos-realizam-provas-para-consultor-do-tesouro-estadual-da-sefaz" target="_blank" rel="noopener">Candidatos realizam provas para consultor do Tesouro Estadual da Sefaz</a></h3>
+                    <p class="midia-resumo">Comentários como presidente da comissão organizadora do concurso.</p>
+                </li>
+                <li class="midia-item" data-tipo="citacao" data-ano="2022">
+                    <div class="midia-meta"><span class="midia-veiculo">Piauí Hoje</span><time datetime="2022-01-28">28 de janeiro de 2022</time><span class="midia-tipo" data-tipo="citacao">Citação</span></div>
+                    <h3 class="midia-titulo"><a href="https://piauihoje.com/noticias/politica/empossada-a-nova-diretoria-do-cofecon-economista-piauiense-esta-entre-os-empossados-389636.html" target="_blank" rel="noopener">Empossada a nova diretoria do Cofecon; economista piauiense está entre os empossados</a></h3>
+                    <p class="midia-resumo">Listado entre os conselheiros federais empossados no Conselho Federal de Economia para 2022-2024.</p>
+                </li>
+            </ol>
+        </section>
+        <section class="midia-bloco" data-ano="2021">
+            <h2 class="midia-ano-titulo">2021</h2>
+            <ol class="midia-lista">
+                <li class="midia-item" data-tipo="citacao" data-ano="2021">
+                    <div class="midia-meta"><span class="midia-veiculo">Direção Concursos</span><time datetime="2021-12-09">9 de dezembro de 2021</time><span class="midia-tipo" data-tipo="citacao">Citação</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.direcaoconcursos.com.br/noticias/concurso-sefaz-es-inscricoes-prorrogadas" target="_blank" rel="noopener">Concurso Sefaz ES: inscrições prorrogadas para consultor</a></h3>
+                    <p class="midia-resumo">Explica, como presidente da comissão do concurso, a prorrogação das inscrições.</p>
+                </li>
+                <li class="midia-item" data-tipo="institucional" data-ano="2021">
+                    <div class="midia-meta"><span class="midia-veiculo">Portal da Sefaz-ES</span><time datetime="2021-11-22">22 de novembro de 2021</time><span class="midia-tipo" data-tipo="institucional">Institucional</span></div>
+                    <h3 class="midia-titulo"><a href="https://sefaz.es.gov.br/Noticia/consultor-do-tesouro-da-sefaz-e-finalista-em-premio-nacional-de-lideranca-publica" target="_blank" rel="noopener">Consultor do Tesouro da Sefaz é finalista em prêmio nacional de Liderança Pública</a></h3>
+                    <p class="midia-resumo">Finalista do Prêmio de Liderança Pública pela coordenação da Rede de Líderes Públicos.</p>
+                </li>
+                <li class="midia-item" data-tipo="institucional" data-ano="2021">
+                    <div class="midia-meta"><span class="midia-veiculo">Portal da Sefaz-ES</span><time datetime="2021-09-27">27 de setembro de 2021</time><span class="midia-tipo" data-tipo="institucional">Institucional</span></div>
+                    <h3 class="midia-titulo"><a href="https://sefaz.es.gov.br/Not%C3%ADcia/secretaria-da-fazenda-contrata-fgv-para-realizar-concurso-publico" target="_blank" rel="noopener">Secretaria da Fazenda contrata FGV para realizar concurso público</a></h3>
+                    <p class="midia-resumo">Comentários sobre a carreira de consultor do Tesouro Estadual e o novo concurso.</p>
+                </li>
+                <li class="midia-item" data-tipo="institucional" data-ano="2021">
+                    <div class="midia-meta"><span class="midia-veiculo">Portal da Sefaz-ES</span><time datetime="2021-06-10">10 de junho de 2021</time><span class="midia-tipo" data-tipo="institucional">Institucional</span></div>
+                    <h3 class="midia-titulo"><a href="https://sefaz.es.gov.br/Noticia/sefaz-orienta-gestores-municipais-sobre-como-celebrar-convenios-com-estado" target="_blank" rel="noopener">Sefaz orienta gestores municipais sobre como celebrar convênios com Estado</a></h3>
+                    <p class="midia-resumo">Capacitação de gestores municipais sobre propostas, execução e prestação de contas de convênios.</p>
+                </li>
+            </ol>
+        </section>
+        <section class="midia-bloco" data-ano="2019">
+            <h2 class="midia-ano-titulo">2019</h2>
+            <ol class="midia-lista">
+                <li class="midia-item" data-tipo="artigo" data-ano="2019">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2019-09-11">11 de setembro de 2019</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/es-precisara-de-tres-anos-para-retomar-o-nivel-de-emprego-pre-crise-0919" target="_blank" rel="noopener">ES precisará de três anos para retomar o nível de emprego pré-crise</a></h3>
+                    <p class="midia-resumo">Projeta o tempo de recuperação do emprego formal no Espírito Santo.</p>
+                </li>
+            </ol>
+        </section>
+        <section class="midia-bloco" data-ano="2018">
+            <h2 class="midia-ano-titulo">2018</h2>
+            <ol class="midia-lista">
+                <li class="midia-item" data-tipo="artigo" data-ano="2018">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2018-10-20">20 de outubro de 2018</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/artigos/metas-nao-alcancadas-e-o-menor-pib-da-serie-historica-1018" target="_blank" rel="noopener">Metas não alcançadas e o menor PIB da série histórica</a></h3>
+                    <p class="midia-resumo">Defende infraestrutura e produtividade como base de um novo ciclo de crescimento capixaba.</p>
+                </li>
+                <li class="midia-item" data-tipo="artigo" data-ano="2018">
+                    <div class="midia-meta"><span class="midia-veiculo">A Gazeta</span><time datetime="2018-03-15">15 de março de 2018</time><span class="midia-tipo" data-tipo="artigo">Artigo</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.agazeta.com.br/novos-portos-trazem-esperanca-para-economia-capixaba-0318" target="_blank" rel="noopener">Novos portos trazem esperança para economia capixaba</a></h3>
+                    <p class="midia-resumo">Discute os projetos portuários e seu efeito sobre a economia do Espírito Santo.</p>
+                </li>
+            </ol>
+        </section>
+        <section class="midia-bloco" data-ano="2016">
+            <h2 class="midia-ano-titulo">2016</h2>
+            <ol class="midia-lista">
+                <li class="midia-item" data-tipo="entrevista" data-ano="2016">
+                    <div class="midia-meta"><span class="midia-veiculo">Brasil 61</span><time datetime="2016-12-17">17 de dezembro de 2016</time><span class="midia-tipo" data-tipo="entrevista">Entrevista</span></div>
+                    <h3 class="midia-titulo"><a href="https://brasil61.com/noticias/brasil-economia-do-pais-deve-continuar-sob-alerta-em-2017-diz-economista-cofe160084" target="_blank" rel="noopener">Economia do país deve continuar sob alerta em 2017, diz economista</a></h3>
+                    <p class="midia-resumo">Entrevista, como presidente do Corecon-ES, sobre as perspectivas da economia brasileira para 2017.</p>
+                </li>
+                <li class="midia-item" data-tipo="citacao" data-ano="2016">
+                    <div class="midia-meta"><span class="midia-veiculo">Governo do Espírito Santo</span><time datetime="2016-08-12">12 de agosto de 2016</time><span class="midia-tipo" data-tipo="citacao">Citação</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.es.gov.br/Noticia/secretario-da-educacao-e-o-economista-capixaba-do-ano" target="_blank" rel="noopener">Secretário da Educação é o Economista Capixaba do Ano</a></h3>
+                    <p class="midia-resumo">Comenta, como presidente do Corecon-ES, a escolha do Economista Capixaba de Destaque de 2016.</p>
+                </li>
+            </ol>
+        </section>
+        <section class="midia-bloco" data-ano="2015">
+            <h2 class="midia-ano-titulo">2015</h2>
+            <ol class="midia-lista">
+                <li class="midia-item" data-tipo="citacao" data-ano="2015">
+                    <div class="midia-meta"><span class="midia-veiculo">Gazeta do Povo</span><time datetime="2015-05-12">12 de maio de 2015</time><span class="midia-tipo" data-tipo="citacao">Citação</span></div>
+                    <h3 class="midia-titulo"><a href="https://www.gazetadopovo.com.br/economia/financas-pessoais/gestao-ativa-nao-garante-retorno-em-fundos-de-investimento-cf6g6mlnd1x5sdumghzskqg9q/" target="_blank" rel="noopener">Gestão ativa não garante retorno em fundos de investimento</a></h3>
+                    <p class="midia-resumo">Ouvido, como presidente do Corecon-ES, sobre custos e riscos dos fundos de gestão ativa.</p>
+                </li>
+            </ol>
+        </section>
+<!-- MIDIA:FIM -->
+        </div>
+        <p class="midia-vazio" id="midiaVazio" hidden>Nenhum resultado para essa busca.</p>
+
+        <p class="midia-nota">
+            Os textos pertencem aos respectivos veículos; aqui ficam apenas o título, a data, um resumo e o link para a publicação original. Encontrou uma menção que não está na lista ou algum erro? Escreva pela seção de <a href="/#contato">contato</a>.
+        </p>
+    </div>
+
+    <footer class="footer">
+        Eduardo Reis Araújo · Políticas públicas orientadas por evidências
+    </footer>
+
+    <script>
+    (function () {
+        var busca = document.getElementById('midiaBusca');
+        var anoSel = document.getElementById('midiaAno');
+        var chips = Array.prototype.slice.call(document.querySelectorAll('#midiaTipos .midia-chip'));
+        var itens = Array.prototype.slice.call(document.querySelectorAll('.midia-item'));
+        var blocos = Array.prototype.slice.call(document.querySelectorAll('.midia-bloco'));
+        var contagem = document.getElementById('midiaContagem');
+        var vazio = document.getElementById('midiaVazio');
+        var tipo = '';
+
+        function semAcento(s) {
+            return (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        }
+
+        var anos = {};
+        itens.forEach(function (li) { anos[li.getAttribute('data-ano')] = true; });
+        Object.keys(anos).sort().reverse().forEach(function (a) {
+            var o = document.createElement('option');
+            o.value = a; o.textContent = a; anoSel.appendChild(o);
+        });
+
+        function aplicar() {
+            var termos = semAcento(busca.value).split(/\s+/).filter(Boolean);
+            var ano = anoSel.value;
+            var n = 0;
+            itens.forEach(function (li) {
+                var texto = semAcento(li.textContent);
+                var ok = (!tipo || li.getAttribute('data-tipo') === tipo) &&
+                         (!ano || li.getAttribute('data-ano') === ano) &&
+                         termos.every(function (t) { return texto.indexOf(t) !== -1; });
+                li.hidden = !ok;
+                if (ok) n++;
+            });
+            blocos.forEach(function (b) {
+                b.hidden = !b.querySelector('.midia-item:not([hidden])');
+            });
+            contagem.textContent = n === 1 ? '1 publicação' : n + ' publicações';
+            vazio.hidden = n !== 0;
+        }
+
+        chips.forEach(function (c) {
+            c.addEventListener('click', function () {
+                tipo = c.getAttribute('data-tipo');
+                chips.forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); });
+                aplicar();
+            });
+        });
+        busca.addEventListener('input', aplicar);
+        anoSel.addEventListener('change', aplicar);
+        aplicar();
+    })();
+    </script>
+    <script src="/js/search.js"></script>
+</body>
+</html>
