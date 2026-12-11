@@ -1,7 +1,8 @@
 """Busca diária de menções na imprensa para a página /na-midia/.
 
-Consulta a busca dos próprios veículos (feeds WordPress da Tribuna e da ES Brasil) e o Google Notícias
-com as buscas de scripts/midia/config.json, descarta homônimos e o que já está em data/midia.json
+Consulta a busca dos próprios veículos (feeds WordPress da Tribuna, da ES Brasil e do ES Hoje), lê os mapas do
+site d'A Gazeta e do g1 (as matérias novas das seções de economia, política e cotidiano, abertas uma a uma) e
+consulta o Google Notícias com as buscas de scripts/midia/config.json; descarta homônimos e o que já está em data/midia.json
 (publicado, pendente ou descartado) e acrescenta o resto ao arquivo. Sempre que há texto da matéria
 (no feed ou na página do veículo), o robô confere se o nome aparece perto de um termo de contexto
 (economista, Fucape, Tesouro Estadual...): confirmada, a menção entra como "publicado" quando
@@ -14,6 +15,7 @@ Grava em --novidades um JSON com o que entrou nesta rodada, lido depois pelo env
 Uso (sem dependências externas):
   python3 -I scripts/midia/buscar.py                    # janela padrão do config
   python3 -I scripts/midia/buscar.py --dias 365         # varredura mais longa (primeira carga)
+  python3 -I scripts/midia/buscar.py --dias-mapas 10    # lê os mapas do site dos últimos 10 dias (0 desliga)
   python3 -I scripts/midia/buscar.py --feed arquivo.xml # lê um RSS local em vez da rede (teste)
 """
 
@@ -160,13 +162,16 @@ def nome_composto(texto, m):
 
 def conferir(cfg, texto):
     """'confirmado' quando o nome aparece perto de um termo de contexto; 'nome' quando aparece sem contexto;
-    None quando não aparece. Ignora nomes compostos (Carlos Eduardo Araújo)."""
+    None quando não aparece. Ignora nomes compostos (Carlos Eduardo Araújo) e menções cujo entorno indica
+    um homônimo (homonimos_texto: "Revolusolar", "Tax All"...)."""
     achou = False
     for m in NOME.finditer(texto or ""):
         if nome_composto(texto, m):
             continue
-        achou = True
         janela = texto[max(0, m.start() - ANTES):m.end() + DEPOIS]
+        if contem(janela, cfg.get("homonimos_texto", [])):
+            continue
+        achou = True
         if contem(janela, cfg.get("contexto_texto", [])):
             return "confirmado"
     return "nome" if achou else None
@@ -284,6 +289,113 @@ def verificar(cfg, r, indice):
     return {"confirmado": "texto", "nome": "nome"}.get(conferir(cfg, texto), "ausente")
 
 
+def ler_mapa(bruto):
+    """[(endereço, lastmod)] de um mapa do site (sitemap). Lê só <loc> e <lastmod>, sem interpretar o XML."""
+    out = []
+    for bloco in re.findall(r"<url>(.*?)</url>", bruto, re.S):
+        loc = re.search(r"<loc>\s*([^<\s]+)\s*</loc>", bloco)
+        mod = re.search(r"<lastmod>\s*([^<\s]+)\s*</lastmod>", bloco)
+        u = url_segura(htmllib.unescape(loc.group(1))) if loc else ""
+        if u:
+            out.append((u, mod.group(1) if mod else ""))
+    return out
+
+
+def data_iso(s):
+    try:
+        d = datetime.fromisoformat((s or "").strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return d if d.tzinfo else d.replace(tzinfo=BRASILIA)
+
+
+def meta_pagina(pagina):
+    """(título, data de publicação) de uma página de notícia: og:title e datePublished/article:published_time."""
+    t = (re.search(r'<meta[^>]+property="og:title"[^>]+content="([^"]+)"', pagina)
+         or re.search(r'<meta[^>]+content="([^"]+)"[^>]+property="og:title"', pagina)
+         or re.search(r"(?is)<title[^>]*>(.*?)</title>", pagina))
+    d = (re.search(r'"datePublished"\s*:\s*"([^"]+)"', pagina)
+         or re.search(r'<meta[^>]+property="article:published_time"[^>]+content="([^"]+)"', pagina))
+    titulo = re.sub(r"\s+", " ", htmllib.unescape(t.group(1))).strip() if t else ""
+    return titulo, (data_iso(d.group(1)) if d else None)
+
+
+def enderecos_dos_mapas(fonte, dias, agora):
+    """Mapas a ler numa fonte: os mensais (um arquivo por mês) ou os diários (um ou mais arquivos por dia)
+    que cobrem a janela."""
+    hoje = agora.astimezone(BRASILIA).date()
+    datas = [hoje - timedelta(days=n) for n in range(dias + 1)]
+    if "mapa_mensal" in fonte:
+        meses = sorted({(d.year, d.month) for d in datas}, reverse=True)
+        return [([fonte["mapa_mensal"].format(ano=a, mes=f"{m:02d}")], True) for a, m in meses]
+    partes = int(fonte.get("partes_por_dia", 3))
+    # o mapa de hoje pode ainda não existir de manhã: a falta dele não conta como falha
+    return [([fonte["mapa_diario"].format(ano=d.year, mes=f"{d.month:02d}", dia=f"{d.day:02d}", n=n)
+              for n in range(1, partes + 1)], d != hoje) for d in datas]
+
+
+def varrer_mapas(cfg, dias, conhecidas, agora):
+    """Lê os mapas do site de cada fonte em mapas_do_site, escolhe as matérias novas das seções indicadas na
+    janela, baixa cada página e devolve as que trazem o nome (com o texto, para a conferência normal)."""
+    limite = agora - timedelta(days=dias + 1)
+    achados, falhas = [], []
+    # Teto de tempo para a varredura inteira: se um veículo ficar lento, o resto do robô (página, e-mail,
+    # commit) ainda termina dentro do prazo do workflow. Erros seguidos também encerram a fonte.
+    prazo = time.monotonic() + 60 * float(cfg.get("tempo_mapas_minutos", 8))
+    for fonte in cfg.get("mapas_do_site", []):
+        if time.monotonic() > prazo:
+            falhas.append(f'mapa {fonte["veiculo"]}: não lido (tempo da varredura esgotado)')
+            continue
+        candidatos = {}
+        for grupo, obrigatorio in enderecos_dos_mapas(fonte, dias, agora):
+            for n, endereco in enumerate(grupo):
+                try:
+                    bruto = baixar(endereco, tentativas=2 if n == 0 else 1).decode("utf-8", "replace")
+                except RuntimeError as e:
+                    if n == 0 and obrigatorio:  # a primeira parte do dia (ou o mês) tem de existir
+                        falhas.append(f'mapa {fonte["veiculo"]}: {endereco}: {e}')
+                    break
+                if "<urlset" not in bruto:
+                    break
+                for u, mod in ler_mapa(bruto):
+                    p = urllib.parse.urlparse(u).path.lstrip("/")
+                    quando = data_iso(mod)
+                    if fonte.get("secoes") and not any(p.startswith(s) for s in fonte["secoes"]):
+                        continue
+                    if any(x in u for x in fonte.get("excluir", [])) or not all(x in u for x in fonte.get("exigir", [])):
+                        continue
+                    if (quando and quando < limite) or chave_url(u) in conhecidas:
+                        continue
+                    candidatos[u] = quando or agora
+                time.sleep(1)
+        fila = sorted(candidatos, key=candidatos.get, reverse=True)[: int(fonte.get("max_paginas", 300))]
+        erros_seguidos = 0
+        for i, u in enumerate(fila):
+            if time.monotonic() > prazo or erros_seguidos >= 5:
+                motivo = "tempo da varredura esgotado" if erros_seguidos < 5 else "5 páginas seguidas sem resposta"
+                falhas.append(f'mapa {fonte["veiculo"]}: {len(fila) - i} páginas não lidas ({motivo})')
+                break
+            try:
+                pagina = baixar(u, tentativas=1, aceitar="text/html, */*").decode("utf-8", "replace")
+                erros_seguidos = 0
+            except RuntimeError:
+                erros_seguidos += 1
+                continue
+            finally:
+                time.sleep(float(fonte.get("pausa", 0.5)))
+            texto = texto_de(pagina)
+            if not NOME.search(texto):
+                continue
+            titulo, data = meta_pagina(pagina)
+            r = {"titulo": titulo or u, "url": u, "data": data or candidatos[u], "veiculo": fonte["veiculo"],
+                 "site": u, "texto": texto, "categorias": [], "consulta": f'mapa do site: {fonte["veiculo"]}'}
+            autor = re.search(r'"contributor_participation","value":"([^"]*)"', pagina)
+            if autor and NOME.search(autor.group(1)):
+                r["autoria"] = True
+            achados.append(r)
+    return achados, falhas
+
+
 def coletar(cfg, dias, feed_local=None):
     """Roda as buscas diretas e as consultas e devolve os resultados com a consulta que os trouxe
     (sem repetir endereço nem título)."""
@@ -348,6 +460,9 @@ def classificar(cfg, r, verif):
     texto = f'{r["titulo"]} {r["veiculo"]}'
     if verif == "ausente":
         return None
+    if any(x in r["url"] for x in cfg.get("revisar_enderecos", [])):
+        # coluna social: mesmo com a menção confirmada, o título fala de outra coisa; sempre passa por revisão
+        return ("pendente", "alta" if verif == "texto" else "media")
     if verif == "texto":
         return ("publicado" if cfg.get("publicar_confiaveis") else "pendente", "alta")
     if verif == "nome":
@@ -365,10 +480,12 @@ def main():
     ap.add_argument("--dias", type=int, help="janela da busca em dias (padrão: config)")
     ap.add_argument("--feed", help="lê um RSS local em vez de consultar o Google Notícias")
     ap.add_argument("--novidades", help="arquivo JSON onde gravar o que entrou nesta rodada")
+    ap.add_argument("--dias-mapas", type=int, help="janela da leitura dos mapas do site em dias (padrão: config)")
     args = ap.parse_args()
 
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
     dias = max(1, min(args.dias or cfg.get("janela_dias", 14), 3650))
+    dias_mapas = max(0, min(args.dias_mapas if args.dias_mapas is not None else cfg.get("janela_mapas_dias", 3), 62))
     agora = datetime.now(timezone.utc).replace(microsecond=0)
     limite = agora - timedelta(days=dias)
 
@@ -379,6 +496,11 @@ def main():
     titulos = {normalizar(i.get("titulo")) for i in conhecidos}
 
     resultados, falhas = coletar(cfg, dias, args.feed)
+    falhas_mapas = []
+    if not args.feed and dias_mapas:
+        achados, falhas_mapas = varrer_mapas(cfg, dias_mapas, urls, agora)
+        vistos = {chave_url(r["url"]) for r in resultados}
+        resultados += [r for r in achados if chave_url(r["url"]) not in vistos]
     indice = Indice(cfg)
     novos = []
     for r in resultados:
@@ -425,7 +547,7 @@ def main():
         "dias": dias,
         "consultas": len(cfg["consultas"]),
         "resultados": len(resultados),
-        "falhas": falhas,
+        "falhas": falhas + falhas_mapas,
         "publicados": [i for i in novos if i["status"] == "publicado"],
         "pendentes_novos": [i for i in novos if i["status"] == "pendente"],
         "pendentes_total": len(pend),
@@ -434,8 +556,8 @@ def main():
         Path(args.novidades).write_text(json.dumps(resumo, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"{len(resultados)} resultados em {len(cfg['consultas'])} consultas; {len(novos)} novos "
           f"({len(resumo['publicados'])} publicados, {len(resumo['pendentes_novos'])} pendentes); "
-          f"{len(pend)} aguardando revisão; {len(falhas)} falhas")
-    for f in falhas:
+          f"{len(pend)} aguardando revisão; {len(falhas) + len(falhas_mapas)} falhas")
+    for f in falhas + falhas_mapas:
         print("  falha:", f)
     if falhas and len(falhas) >= len(cfg["consultas"]):
         sys.exit(2)  # nenhuma consulta funcionou: o fluxo avisa

@@ -78,6 +78,11 @@ jobs:
             python3 -I scripts/midia/buscar.py --novidades "$RUNNER_TEMP/midia-novidades.json"
           fi
 
+      - name: Miniaturas (foto de capa dos itens novos; falha aqui não impede a página)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python3 -I scripts/midia/imagens.py --max 40 --minutos 3
+
       - name: Gera a página e o sitemap
         run: |
           python3 -I scripts/midia/gerar_pagina.py
@@ -106,7 +111,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/midia.json na-midia/index.html sitemap.xml
+          git add data/midia.json data/midia-imagens.json na-midia/index.html sitemap.xml
           if git diff --cached --quiet; then
             echo "sem mudanças"
             exit 0
