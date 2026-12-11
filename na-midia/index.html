@@ -43,7 +43,10 @@
             border: 1px solid var(--border); border-radius: 8px; background: var(--bg); color: var(--text);
         }
         .midia-busca:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-        .midia-linha { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+        .midia-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+        .midia-hero { padding-bottom: 1.25rem; }
+        .midia-filtros { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+        .midia-chips, .midia-selects { display: contents; }
         .midia-chip {
             font: inherit; font-size: .82rem; padding: .35rem .75rem; cursor: pointer;
             border: 1px solid var(--border); border-radius: 999px; background: var(--bg); color: var(--text-secondary);
@@ -100,8 +103,20 @@
         }
 
         @media (max-width: 640px) {
+            .midia-hero { padding: 1.25rem 1rem .75rem; }
+            .midia-hero .label { display: none; }
+            .midia-hero h1 { font-size: 1.7rem; margin-bottom: .35rem; }
+            .midia-hero .intro { font-size: .95rem; line-height: 1.5; margin: 0; }
             .midia-wrap { padding: 0 1rem 3rem; }
-            .midia-ano { margin-left: 0; }
+            .midia-ferramentas { padding: .7rem; gap: .55rem; margin-bottom: 1rem; }
+            .midia-busca { padding: .6rem .8rem; }
+            .midia-filtros { flex-direction: column; align-items: stretch; gap: .5rem; }
+            .midia-chips { display: flex; flex-wrap: nowrap; gap: .5rem; overflow-x: auto; scrollbar-width: none; margin: 0 -.7rem; padding: 0 .7rem; }
+            .midia-chips::-webkit-scrollbar { display: none; }
+            .midia-chip { flex: none; }
+            .midia-selects { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+            .midia-ano { margin-left: 0; width: 100%; min-width: 0; }
+            .midia-ano-titulo { margin-top: 1.25rem; }
             .midia-item { padding: .85rem .9rem; }
             .midia-item.com-capa { grid-template-columns: minmax(0, 1fr) 96px; gap: .75rem; }
             .midia-capa { aspect-ratio: 1 / 1; }
@@ -145,30 +160,32 @@
         </div>
     </header>
 
-    <section class="index-hero">
+    <section class="index-hero midia-hero">
         <div class="label">Imprensa</div>
         <h1>Na mídia</h1>
-        <p class="intro">
-            Artigos de opinião, entrevistas e citações publicados na imprensa capixaba e nacional e em portais institucionais. A lista é atualizada diariamente por uma busca automática e revisada pelo autor. Cada título leva ao site do veículo, e o botão voltar do navegador traz você de volta a esta lista.
-        </p>
+        <p class="intro">Artigos, entrevistas e citações na imprensa capixaba e nacional.</p>
     </section>
 
     <div class="midia-wrap">
         <div class="midia-ferramentas" role="search">
-            <label for="midiaBusca" class="midia-contagem">Buscar por título, veículo ou assunto</label>
+            <label for="midiaBusca" class="midia-oculto">Buscar por título, veículo ou assunto</label>
             <input type="search" id="midiaBusca" class="midia-busca" placeholder="Ex.: reforma tributária, A Gazeta, Corecon" autocomplete="off">
-            <div class="midia-linha" id="midiaTipos">
-                <button type="button" class="midia-chip" data-tipo="" aria-pressed="true">Tudo</button>
-                <button type="button" class="midia-chip" data-tipo="artigo" aria-pressed="false">Artigos</button>
-                <button type="button" class="midia-chip" data-tipo="entrevista" aria-pressed="false">Entrevistas</button>
-                <button type="button" class="midia-chip" data-tipo="citacao" aria-pressed="false">Citações</button>
-                <button type="button" class="midia-chip" data-tipo="institucional" aria-pressed="false">Institucional</button>
-                <select id="midiaAno" class="midia-ano" aria-label="Filtrar por ano">
-                    <option value="">Todos os anos</option>
-                </select>
-                <select id="midiaVeiculo" class="midia-ano" aria-label="Filtrar por veículo">
-                    <option value="">Todos os veículos</option>
-                </select>
+            <div class="midia-filtros">
+                <div class="midia-chips" id="midiaTipos">
+                    <button type="button" class="midia-chip" data-tipo="" aria-pressed="true">Tudo</button>
+                    <button type="button" class="midia-chip" data-tipo="artigo" aria-pressed="false">Artigos</button>
+                    <button type="button" class="midia-chip" data-tipo="entrevista" aria-pressed="false">Entrevistas</button>
+                    <button type="button" class="midia-chip" data-tipo="citacao" aria-pressed="false">Citações</button>
+                    <button type="button" class="midia-chip" data-tipo="institucional" aria-pressed="false">Institucional</button>
+                </div>
+                <div class="midia-selects">
+                    <select id="midiaAno" class="midia-ano" aria-label="Filtrar por ano">
+                        <option value="">Todos os anos</option>
+                    </select>
+                    <select id="midiaVeiculo" class="midia-ano" aria-label="Filtrar por veículo">
+                        <option value="">Todos os veículos</option>
+                    </select>
+                </div>
             </div>
             <p class="midia-contagem" id="midiaContagem" aria-live="polite"></p>
         </div>
@@ -2750,7 +2767,7 @@
         <p class="midia-vazio" id="midiaVazio" hidden>Nenhum resultado para essa busca.</p>
 
         <p class="midia-nota">
-            Os textos e as fotos pertencem aos respectivos veículos; aqui ficam apenas o título, a data, a miniatura da foto de capa (exibida direto do site do veículo) e o link para a publicação original. Encontrou uma menção que não está na lista ou algum erro? Escreva pela seção de <a href="/#contato">contato</a>.
+            A lista é atualizada diariamente por uma busca automática e revisada pelo autor. Cada título leva ao site do veículo, e o botão voltar do navegador traz você de volta a esta lista. Os textos e as fotos pertencem aos respectivos veículos; aqui ficam apenas o título, a data, a miniatura da foto de capa (exibida direto do site do veículo) e o link para a publicação original. Encontrou uma menção que não está na lista ou algum erro? Escreva pela seção de <a href="/#contato">contato</a>.
         </p>
     </div>
 
