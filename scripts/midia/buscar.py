@@ -339,7 +339,13 @@ def varrer_mapas(cfg, dias, conhecidas, agora):
     janela, baixa cada página e devolve as que trazem o nome (com o texto, para a conferência normal)."""
     limite = agora - timedelta(days=dias + 1)
     achados, falhas = [], []
+    # Teto de tempo para a varredura inteira: se um veículo ficar lento, o resto do robô (página, e-mail,
+    # commit) ainda termina dentro do prazo do workflow. Erros seguidos também encerram a fonte.
+    prazo = time.monotonic() + 60 * float(cfg.get("tempo_mapas_minutos", 8))
     for fonte in cfg.get("mapas_do_site", []):
+        if time.monotonic() > prazo:
+            falhas.append(f'mapa {fonte["veiculo"]}: não lido (tempo da varredura esgotado)')
+            continue
         candidatos = {}
         for grupo, obrigatorio in enderecos_dos_mapas(fonte, dias, agora):
             for n, endereco in enumerate(grupo):
@@ -363,10 +369,17 @@ def varrer_mapas(cfg, dias, conhecidas, agora):
                     candidatos[u] = quando or agora
                 time.sleep(1)
         fila = sorted(candidatos, key=candidatos.get, reverse=True)[: int(fonte.get("max_paginas", 300))]
-        for u in fila:
+        erros_seguidos = 0
+        for i, u in enumerate(fila):
+            if time.monotonic() > prazo or erros_seguidos >= 5:
+                motivo = "tempo da varredura esgotado" if erros_seguidos < 5 else "5 páginas seguidas sem resposta"
+                falhas.append(f'mapa {fonte["veiculo"]}: {len(fila) - i} páginas não lidas ({motivo})')
+                break
             try:
-                pagina = baixar(u, tentativas=2, aceitar="text/html, */*").decode("utf-8", "replace")
+                pagina = baixar(u, tentativas=1, aceitar="text/html, */*").decode("utf-8", "replace")
+                erros_seguidos = 0
             except RuntimeError:
+                erros_seguidos += 1
                 continue
             finally:
                 time.sleep(float(fonte.get("pausa", 0.5)))
@@ -447,8 +460,9 @@ def classificar(cfg, r, verif):
     texto = f'{r["titulo"]} {r["veiculo"]}'
     if verif == "ausente":
         return None
-    if verif == "texto" and any(x in r["url"] for x in cfg.get("revisar_enderecos", [])):
-        return ("pendente", "alta")  # coluna social: a menção é real, mas o título fala de outra coisa
+    if any(x in r["url"] for x in cfg.get("revisar_enderecos", [])):
+        # coluna social: mesmo com a menção confirmada, o título fala de outra coisa; sempre passa por revisão
+        return ("pendente", "alta" if verif == "texto" else "media")
     if verif == "texto":
         return ("publicado" if cfg.get("publicar_confiaveis") else "pendente", "alta")
     if verif == "nome":

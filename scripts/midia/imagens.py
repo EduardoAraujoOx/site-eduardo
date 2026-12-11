@@ -185,13 +185,15 @@ def itens_da_pagina():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--max", type=int, default=80, help="máximo de páginas consultadas nesta rodada")
+    ap.add_argument("--minutos", type=float, default=0, help="teto de tempo da rodada (0 = sem teto)")
     args = ap.parse_args()
 
     dados = ler()
     hoje = date.today()
+    prazo = time.monotonic() + 60 * args.minutos if args.minutos > 0 else None
     feitos = achadas = 0
     for it in itens_da_pagina():
-        if feitos >= args.max:
+        if feitos >= args.max or (prazo and time.monotonic() > prazo):
             break
         k = chave_url(it["url"])
         reg = dados.get(k)
