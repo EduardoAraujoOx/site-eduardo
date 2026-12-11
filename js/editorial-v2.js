@@ -68,7 +68,11 @@
 
         // Find featured article
         featuredArticle = articles.find(a => a.destaque) || articles[0];
-        allArticles = articles.filter(a => a.id !== featuredArticle.id);
+        // Artigos já fixados em blocos próprios da página (ex.: prêmio) não se repetem na lista
+        const fixados = new Set(
+            Array.from(document.querySelectorAll('[data-fixado]')).map(el => el.dataset.fixado)
+        );
+        allArticles = articles.filter(a => a.id !== featuredArticle.id && !fixados.has(a.slug));
     }
 
     /**
