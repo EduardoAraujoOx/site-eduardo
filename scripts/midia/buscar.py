@@ -140,12 +140,30 @@ def texto_de(html):
     return re.sub(r"\s+", " ", htmllib.unescape(re.sub(r"<[^>]+>", " ", html))).strip()
 
 
+# Palavras que abrem a frase antes do nome sem fazer parte dele ("Segundo Eduardo Araújo, ...").
+INTRODUTORAS = {"segundo", "para", "conforme", "diz", "disse", "afirma", "afirmou", "explica", "explicou", "avalia",
+                "avaliou", "observa", "destaca", "ressalta", "lembra", "pontua", "alerta", "acrescenta", "completa",
+                "comenta", "analisa", "economista", "professor", "doutor", "mestre", "consultor", "auditor"}
+
+
+def nome_composto(texto, m):
+    """True quando o nome achado é o fim de outro nome (Carlos Eduardo Araújo): a palavra anterior começa com
+    maiúscula, não é uma palavra introdutória e não abre a frase."""
+    antes = texto[max(0, m.start() - 60):m.start()]
+    w = re.search(r"(^|.)\s*([A-ZÀ-Ý][a-zà-ÿ]+)\s+$", antes, re.S)
+    if not w:
+        return False
+    if normalizar(w.group(2)) in INTRODUTORAS:
+        return False
+    return not (w.group(1) == "" and len(antes) < 60 or w.group(1) in '.!?:;"“(')
+
+
 def conferir(cfg, texto):
     """'confirmado' quando o nome aparece perto de um termo de contexto; 'nome' quando aparece sem contexto;
     None quando não aparece. Ignora nomes compostos (Carlos Eduardo Araújo)."""
     achou = False
     for m in NOME.finditer(texto or ""):
-        if re.search(r"[A-ZÀ-Ý][a-zà-ÿ]+\s+$", texto[max(0, m.start() - 20):m.start()]):
+        if nome_composto(texto, m):
             continue
         achou = True
         janela = texto[max(0, m.start() - ANTES):m.end() + DEPOIS]
