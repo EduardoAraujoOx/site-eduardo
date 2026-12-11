@@ -18,7 +18,36 @@ const artigosData = JSON.parse(fs.readFileSync(artigosPath, 'utf8'));
 
 // Function to generate HTML for tags
 function generateTagsHTML(tags) {
-    return tags.map(tag => `<span class="article-tag">${tag}</span>`).join('\n                    ');
+    return tags.map(tag => `<span class="article-tag">${esc(tag)}</span>`).join('\n                    ');
+}
+
+const SITE = 'https://www.eduardoreisaraujo.com.br';
+const PESSOA = { '@type': 'Person', name: 'Eduardo Reis Araújo', url: SITE + '/' };
+
+// Capa em endereço absoluto (as capas externas já vêm com https://)
+function imagemAbs(img) {
+    return /^https?:\/\//.test(img) ? img : `${SITE}/${img.replace(/^\//, '')}`;
+}
+
+// Dados estruturados (schema.org/Article) para o Google
+function jsonLd(article) {
+    const autores = [PESSOA];
+    article.autor.split(' e ').slice(1).forEach(nome => autores.push({ '@type': 'Person', name: nome.trim() }));
+    const d = {
+        '@context': 'https://schema.org', '@type': 'Article', headline: article.titulo,
+        description: article.resumo, image: [imagemAbs(article.imagem)], datePublished: article.data,
+        author: autores, publisher: PESSOA, inLanguage: 'pt-BR', articleSection: article.categoria,
+        keywords: (article.tags || []).join(', '),
+        mainEntityOfPage: `${SITE}/publicacoes/${article.slug}.html`
+    };
+    if (article.linkExterno) d.isBasedOn = article.linkExterno;
+    return JSON.stringify(d, null, 2).replace(/<\//g, '<\\/').split('\n').map(l => '    ' + l).join('\n');
+}
+
+// Escapa texto para HTML (atributos e corpo); o conteúdo do artigo já vem em HTML
+function esc(v) {
+    return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#x27;');
 }
 
 // Function to replace placeholders in template
@@ -37,6 +66,8 @@ function generateArticlePage(article) {
         '{{DATA_FORMATADA}}': article.dataFormatada,
         '{{CATEGORIA}}': article.categoria,
         '{{TEMPO_LEITURA}}': article.tempoLeitura,
+        '{{IMAGEM_ABS}}': imagemAbs(article.imagem),
+        '{{JSON_LD}}': jsonLd(article),
         '{{IMAGEM}}': article.imagem,
         '{{IMAGEM_ALT}}': article.imagemAlt,
         '{{TAGS}}': article.tags.join(', '),
@@ -45,8 +76,9 @@ function generateArticlePage(article) {
         '{{CONTEUDO}}': article.conteudo || ''
     };
 
+    const semEscape = new Set(['{{CONTEUDO}}', '{{TAGS_HTML}}', '{{JSON_LD}}']);
     for (const [placeholder, value] of Object.entries(replacements)) {
-        html = html.split(placeholder).join(value);
+        html = html.split(placeholder).join(semEscape.has(placeholder) ? value : esc(value));
     }
 
     // Sem link externo, remove o bloco "Leia na publicação original"
