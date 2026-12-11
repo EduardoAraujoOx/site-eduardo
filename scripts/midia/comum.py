@@ -27,6 +27,7 @@ VEICULOS = {
     "es.gov.br": "Governo do Espírito Santo",
     "brasil61.com": "Brasil 61",
     "cofecon.org.br": "Cofecon",
+    "corecon-es.org.br": "Corecon-ES",
     "valor.globo.com": "Valor Econômico",
     "folha.uol.com.br": "Folha de S.Paulo",
     "estadao.com.br": "O Estado de S. Paulo",

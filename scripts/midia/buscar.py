@@ -1,8 +1,8 @@
 """Busca diária de menções na imprensa para a página /na-midia/.
 
 Consulta a busca dos próprios veículos (feeds WordPress da Tribuna, da ES Brasil e do ES Hoje), lê os mapas do
-site d'A Gazeta e do g1 (as matérias novas das seções de economia, política e cotidiano, abertas uma a uma) e
-consulta o Google Notícias com as buscas de scripts/midia/config.json; descarta homônimos e o que já está em data/midia.json
+site d'A Gazeta e do g1 (as matérias novas das seções de economia, política e cotidiano, abertas uma a uma), a lista
+de notícias do Corecon-ES (os posts dos últimos dias, abertos um a um) e consulta o Google Notícias com as buscas de scripts/midia/config.json; descarta homônimos e o que já está em data/midia.json
 (publicado, pendente ou descartado) e acrescenta o resto ao arquivo. Sempre que há texto da matéria
 (no feed ou na página do veículo), o robô confere se o nome aparece perto de um termo de contexto
 (economista, Fucape, Tesouro Estadual...): confirmada, a menção entra como "publicado" quando
@@ -241,7 +241,7 @@ def com_nome(categorias):
 
 def tipo_de(cfg, r):
     d = dominio(r["site"] or r["url"])
-    if d.endswith("gov.br"):
+    if d.endswith("gov.br") or no_dominio(cfg.get("institucionais", []), r["site"] or r["url"]):
         return "institucional"
     if r.get("autoria") or re.search(r"\bpor:\s*Eduardo\s+(?:Reis\s+)?Ara[úu]jo", r.get("texto") or "", re.I):
         return "artigo"  # artigo de opinião (A Gazeta) ou coluna assinada (A Tribuna)
@@ -320,6 +320,40 @@ def meta_pagina(pagina):
     return titulo, (data_iso(d.group(1)) if d else None)
 
 
+MESES = {"jan": 1, "fev": 2, "mar": 3, "abr": 4, "mai": 5, "jun": 6,
+         "jul": 7, "ago": 8, "set": 9, "out": 10, "nov": 11, "dez": 12}
+
+
+def data_por_extenso(s):
+    """'10 de dez. de 2026' ou '10 de dezembro de 2026' -> datetime (meia-noite em Brasília)."""
+    m = re.search(r"(\d{1,2})\s+de\s+([a-zç]{3})[a-zç]*\.?\s+de\s+(\d{4})", normalizar(s or ""))
+    if not m or m.group(2) not in MESES:
+        return None
+    try:
+        return datetime(int(m.group(3)), MESES[m.group(2)], int(m.group(1)), tzinfo=BRASILIA)
+    except ValueError:
+        return None
+
+
+def candidatos_do_indice(fonte, pagina, limite, conhecidas):
+    """{endereço: data} dos posts de uma página-índice em HTML (sem mapa do site nem feed), como a lista de
+    notícias do Corecon-ES. Cada data (classe u-meta-date) vale para o último link de post visto antes dela;
+    só entram os posts da janela que ainda não estão em data/midia.json."""
+    base, ultimo, out = fonte["indice"], None, {}
+    padrao = re.compile(r'href="([^"]*' + re.escape(fonte.get("padrao", "/")) + r'[^"]*)"|u-meta-date[^>]*>([^<]*)<')
+    for m in padrao.finditer(pagina):
+        if m.group(1):
+            u = url_segura(urllib.parse.urljoin(base, urllib.parse.quote(htmllib.unescape(m.group(1)), safe="/:%?=&#")))
+            if u and not any(x in u for x in fonte.get("excluir", [])):
+                ultimo = u
+        elif ultimo:
+            quando = data_por_extenso(m.group(2))
+            if quando and quando >= limite and chave_url(ultimo) not in conhecidas:
+                out[ultimo] = quando
+            ultimo = None
+    return out
+
+
 def enderecos_dos_mapas(fonte, dias, agora):
     """Mapas a ler numa fonte: os mensais (um arquivo por mês) ou os diários (um ou mais arquivos por dia)
     que cobrem a janela."""
@@ -347,7 +381,13 @@ def varrer_mapas(cfg, dias, conhecidas, agora):
             falhas.append(f'mapa {fonte["veiculo"]}: não lido (tempo da varredura esgotado)')
             continue
         candidatos = {}
-        for grupo, obrigatorio in enderecos_dos_mapas(fonte, dias, agora):
+        if "indice" in fonte:
+            try:
+                pagina = baixar(fonte["indice"], tentativas=2, aceitar="text/html, */*").decode("utf-8", "replace")
+                candidatos = candidatos_do_indice(fonte, pagina, limite, conhecidas)
+            except RuntimeError as e:
+                falhas.append(f'índice {fonte["veiculo"]}: {e}')
+        for grupo, obrigatorio in ([] if "indice" in fonte else enderecos_dos_mapas(fonte, dias, agora)):
             for n, endereco in enumerate(grupo):
                 try:
                     bruto = baixar(endereco, tentativas=2 if n == 0 else 1).decode("utf-8", "replace")
