@@ -64,7 +64,7 @@ def render(itens):
             f'                    <div class="midia-meta"><span class="midia-veiculo">{e(it.get("veiculo"))}</span>'
             f'<time datetime="{e(it.get("data"))}">{e(data_br(it.get("data") or ""))}</time>'
             f'<span class="midia-tipo" data-tipo="{tipo}">{TIPOS[tipo]}</span></div>\n'
-            f'                    <h3 class="midia-titulo"><a href="{e(it.get("url"))}" target="_blank" rel="noopener">{e(it.get("titulo"))}</a></h3>'
+            f'                    <h3 class="midia-titulo"><a href="{e(it.get("url"))}" rel="noopener">{e(it.get("titulo"))}</a></h3>'
             f'{resumo}\n'
             f'                </li>')
     if ano_atual is not None:
