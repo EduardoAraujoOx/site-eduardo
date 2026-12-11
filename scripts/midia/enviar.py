@@ -69,6 +69,13 @@ def destinatarios(bruto):
     return out
 
 
+VERIF = {
+    "texto": "nome conferido no texto",
+    "nome": "nome no texto, sem contexto que confirme",
+    "titulo": "não foi possível ler o texto",
+}
+
+
 def bloco_html(titulo, itens, rotulo_id, vazio=""):
     if not itens:
         return f'<p style="color:#666;margin:0 0 18px">{e(vazio)}</p>' if vazio else ""
@@ -77,7 +84,8 @@ def bloco_html(titulo, itens, rotulo_id, vazio=""):
         url = link_seguro(i.get("url"))
         tit = f'<a href="{e(url)}" style="color:{COR};text-decoration:none;font-weight:600">{e(i.get("titulo"))}</a>' if url else e(i.get("titulo"))
         conf = {"alta": "confiança alta", "media": "confiança média", "baixa": "confiança baixa"}.get(i.get("confianca"), "")
-        meta = " · ".join(x for x in (e(i.get("veiculo")), data_curta(i.get("data") or ""), TIPOS.get(i.get("tipo"), ""), conf) if x)
+        verif = VERIF.get(i.get("verificacao"), "")
+        meta = " · ".join(x for x in (e(i.get("veiculo")), data_curta(i.get("data") or ""), TIPOS.get(i.get("tipo"), ""), conf, verif) if x)
         linhas.append(
             f'<tr><td style="padding:10px 0;border-bottom:1px solid #eee">'
             f'<div style="font-size:15px;line-height:1.4">{tit}</div>'
@@ -93,7 +101,9 @@ def bloco_texto(titulo, itens, rotulo_id):
         return ""
     out = [f"{titulo} ({len(itens)})", "-" * len(titulo)]
     for i in itens:
-        out.append(f'* {i.get("titulo")}\n  {i.get("veiculo")} · {data_curta(i.get("data") or "")}\n  {i.get("url")}\n  {rotulo_id}: {i.get("id")}')
+        verif = VERIF.get(i.get("verificacao"), "")
+        meta = " · ".join(x for x in (i.get("veiculo"), data_curta(i.get("data") or ""), verif) if x)
+        out.append(f'* {i.get("titulo")}\n  {meta}\n  {i.get("url")}\n  {rotulo_id}: {i.get("id")}')
     return "\n".join(out) + "\n"
 
 
