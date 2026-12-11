@@ -1,5 +1,5 @@
 {
-  "_leia_me": "Configuração da busca diária da página Na mídia. 'consultas' vão ao Google Notícias; 'buscas_diretas' usam a busca dos próprios veículos (feeds de sites WordPress), que já trazem o texto da matéria; 'mapas_do_site' lista os veículos cujos mapas do site (sitemaps) o robô lê para abrir, uma a uma, as matérias novas das seções indicadas em 'secoes' (dos últimos 'janela_mapas_dias' dias), respeitando o robots.txt de cada um; 'conferir_texto' lista os sites cujas páginas o robô abre para conferir a menção, e 'indice_slug' diz onde achar o endereço direto de uma matéria vista no Google Notícias. Uma menção é confirmada quando o nome aparece no texto perto de um termo de 'contexto_texto' (e longe dos de 'homonimos_texto'), e com 'publicar_confiaveis' em true ela entra direto no site, salvo nos endereços de 'revisar_enderecos' (colunas sociais), que ficam pendentes. Sem texto para conferir, menções com o nome completo em veículo conhecido entram direto e as demais ficam pendentes até a revisão. 'homonimos' são termos que, no título, indicam outra pessoa (o item é ignorado).",
+  "_leia_me": "Configuração da busca diária da página Na mídia. 'consultas' vão ao Google Notícias; 'buscas_diretas' usam a busca dos próprios veículos (feeds de sites WordPress), que já trazem o texto da matéria; 'mapas_do_site' lista os veículos cujos mapas do site (sitemaps) o robô lê para abrir, uma a uma, as matérias novas das seções indicadas em 'secoes' (dos últimos 'janela_mapas_dias' dias), respeitando o robots.txt de cada um; 'conferir_texto' lista os sites cujas páginas o robô abre para conferir a menção, e 'indice_slug' diz onde achar o endereço direto de uma matéria vista no Google Notícias. Uma menção é confirmada quando o nome aparece no texto perto de um termo de 'contexto_texto' (e longe dos de 'homonimos_texto'), e com 'publicar_confiaveis' em true ela entra direto no site, salvo nos endereços de 'revisar_enderecos' (colunas sociais), que ficam pendentes. Sem texto para conferir, menções com o nome completo em veículo conhecido entram direto e as demais ficam pendentes até a revisão. 'homonimos' são termos que, no título, indicam outra pessoa (o item é ignorado). Uma fonte de 'mapas_do_site' com 'indice' (em vez de mapa) é uma página-índice em HTML, como a lista de notícias do Corecon-ES: o robô abre os posts dos últimos 'janela_mapas_dias' dias cujo endereço contém 'padrao'. 'institucionais' lista os sites cujas menções entram como Institucional.",
   "janela_dias": 14,
   "janela_mapas_dias": 3,
   "tempo_mapas_minutos": 8,
@@ -18,7 +18,9 @@
     "\"Eduardo Araújo\" site:folhavitoria.com.br",
     "\"Eduardo Araújo\" site:g1.globo.com economista",
     "\"Eduardo Araújo\" site:esbrasil.com.br",
-    "\"eduardoreisaraujo.com.br\""
+    "\"eduardoreisaraujo.com.br\"",
+    "\"Eduardo Araújo\" Corecon",
+    "\"Eduardo Reis Araújo\" Cofecon"
   ],
   "buscas_diretas": [
     {
@@ -88,6 +90,16 @@
       ],
       "max_paginas": 150,
       "pausa": 0.5
+    },
+    {
+      "veiculo": "Corecon-ES",
+      "indice": "https://corecon-es.org.br/blog/blog.html",
+      "padrao": "/blog/",
+      "excluir": [
+        "/blog/blog.html"
+      ],
+      "max_paginas": 20,
+      "pausa": 1
     }
   ],
   "termos_diretos": [
@@ -181,7 +193,8 @@
     "sefaz.es.gov.br",
     "es.gov.br",
     "cofecon.org.br",
-    "fucape.br"
+    "fucape.br",
+    "corecon-es.org.br"
   ],
   "homonimos_texto": [
     "revolusolar",
@@ -199,5 +212,9 @@
     "eshoje.com.br/nodegravata/",
     "folhavitoria.com.br/social/",
     "agazeta.com.br/colunas/leonel-ximenes/"
+  ],
+  "institucionais": [
+    "corecon-es.org.br",
+    "cofecon.org.br"
   ]
 }
