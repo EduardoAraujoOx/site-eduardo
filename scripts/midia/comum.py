@@ -16,7 +16,9 @@ DOMINIO_PROPRIO = "eduardoreisaraujo.com.br"
 VEICULOS = {
     "agazeta.com.br": "A Gazeta",
     "tribunaonline.com.br": "A Tribuna (Tribuna Online)",
-    "folhavitoria.com.br": "Folha Vitória",
+    "folhavitoria.com.br": "Folha Vitória (TV Vitória)",
+    "g1.globo.com": "g1",
+    "diariodorio.com": "Diário do Rio",
     "eshoje.com.br": "ES Hoje",
     "esbrasil.com.br": "ES Brasil",
     "seculodiario.com.br": "Século Diário",

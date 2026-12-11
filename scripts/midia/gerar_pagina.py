@@ -40,6 +40,11 @@ def publicados():
     return itens
 
 
+def veiculo_base(v):
+    """Nome do veículo para o filtro, sem o complemento entre parênteses (A Tribuna (Tribuna Online) -> A Tribuna)."""
+    return (v or "").split(" (")[0].strip()
+
+
 def render(itens):
     e = lambda s: html.escape(s or "", quote=True)  # noqa: E731
     linhas, ano_atual = [], None
@@ -55,7 +60,7 @@ def render(itens):
         tipo = it.get("tipo") if it.get("tipo") in TIPOS else "citacao"
         resumo = f'\n                    <p class="midia-resumo">{e(it.get("resumo"))}</p>' if it.get("resumo") else ""
         linhas.append(
-            f'                <li class="midia-item" data-tipo="{tipo}" data-ano="{e(ano)}">\n'
+            f'                <li class="midia-item" data-tipo="{tipo}" data-ano="{e(ano)}" data-veiculo="{e(veiculo_base(it.get("veiculo")))}">\n'
             f'                    <div class="midia-meta"><span class="midia-veiculo">{e(it.get("veiculo"))}</span>'
             f'<time datetime="{e(it.get("data"))}">{e(data_br(it.get("data") or ""))}</time>'
             f'<span class="midia-tipo" data-tipo="{tipo}">{TIPOS[tipo]}</span></div>\n'
