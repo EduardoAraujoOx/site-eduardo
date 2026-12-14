@@ -183,7 +183,7 @@ def main():
                 context.close()
 
         # Desligar o ID continua removendo Google e banner sem afetar o painel.
-        for nome, width, height in [('desktop', 1512, 1100), ('celular', 390, 844)]:
+        for nome, width, height in [('desktop', 1512, 1100), ('tablet', 768, 1024), ('celular', 390, 844), ('compacto', 360, 800)]:
             with cenario('', width=width, height=height) as (page, ga):
                 page.goto(f'https://{PRODUCAO}/', wait_until='domcontentloaded')
                 expect(page.locator('#busca')).to_be_enabled(timeout=20000)
@@ -194,11 +194,38 @@ def main():
                 assert not ga and not fila(page)
                 assert page.evaluate('document.documentElement.scrollWidth') <= width
                 page.screenshot(path=str(args.screenshots_dir / f'home-{nome}.png'), full_page=True)
+                campo = page.locator('#busca').bounding_box()
+                acao = page.locator('#btnVerFicha').bounding_box()
+                assert campo['x'] + campo['width'] <= acao['x']
+                assert page.locator('#tabnavIn').evaluate('el => el.scrollWidth <= el.clientWidth + 1')
                 busca(page)
+                resumo = page.locator('#efeitoLinha')
+                expect(resumo).to_contain_text('2033')
+                assert resumo.bounding_box()['y'] < page.locator('#gSerie').bounding_box()['y']
+                assert page.locator('.cap-nav').evaluate('el => el.scrollWidth <= el.clientWidth')
                 assert page.evaluate('document.documentElement.scrollWidth') <= width
                 page.screenshot(path=str(args.screenshots_dir / f'ficha-{nome}.png'), full_page=True)
+                page.locator('#anoSel [data-ano="2030"]').click()
+                expect(resumo).to_contain_text('2030')
+                ficha = page.url
+                assert 'm=2929206' in ficha and 'ano=2030' in ficha
+                if width <= 700:
+                    page.locator('#navToggle').click()
+                page.locator('[data-view="rankings"]').click()
+                page.locator('#rankUF').select_option('BA')
+                page.locator('#rankPeq').check()
+                page.locator('#tabPerdas [data-cod]').first.wait_for()
+                assert 'aba=rankings' in page.url and 'uf=BA' in page.url and 'm=' not in page.url
+                assert page.locator('#view-rankings .table-wrap').evaluate_all(
+                    'els => els.every(el => el.scrollWidth <= el.clientWidth + 1)')
+                page.go_back()
+                expect(page).to_have_url(ficha)
+                expect(resumo).to_contain_text('2030')
+                page.go_forward()
+                expect(page.locator('#rankPeq')).to_be_checked()
+                expect(page.locator('#rankUF')).to_have_value('BA')
                 assert not ga
-            print(f'PASS: busca, mapa e gráfico em {nome}, sem ID e sem coleta')
+            print(f'PASS: busca, mapa, ficha, comparação e histórico em {nome}, sem ID e sem coleta')
 
         with cenario(ID_TESTE, width=390, height=844) as (page, ga):
             page.goto(f'https://{PRODUCAO}/', wait_until='domcontentloaded')

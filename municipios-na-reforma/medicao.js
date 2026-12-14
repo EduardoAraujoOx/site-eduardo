@@ -122,7 +122,7 @@ function abrirBanner(porPreferencias) {
     banner.className = 'medicao-aviso';
     banner.setAttribute('aria-labelledby', 'medicaoTitulo');
     banner.innerHTML = '<h2 id="medicaoTitulo" tabindex="-1">Podemos medir o uso do painel?</h2>' +
-        '<p>Com sua autorização, usamos o Google Analytics para contar visitas e cliques. Você pode consultar todo o painel sem aceitar e mudar sua escolha na <a href="#view-privacidade" data-medicao-privacidade>política de privacidade</a>.</p>' +
+        '<p>O Google Analytics conta visitas e cliques. A medição é opcional. Altere sua escolha na <a href="#view-privacidade" data-medicao-privacidade>política de privacidade</a>.</p>' +
         '<div class="medicao-acoes"><button type="button" class="btn btn-gold" data-medicao-aceitar>Aceitar medição</button>' +
         '<button type="button" class="btn btn-ghost" data-medicao-recusar>Continuar sem medição</button></div>';
     banner.querySelector('[data-medicao-aceitar]').addEventListener('click', () => escolher(true));
