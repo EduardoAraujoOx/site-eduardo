@@ -163,24 +163,6 @@ jobs:
               except Exception as e:
                   print(f"Error processing {state_file}: {e}")
 
-          # Agregar por UF
-          iss_br_new   = {}
-          iss_es_new   = {}
-          iss_uf_new   = {}  # {ano: {uf: total_iss}}
-          cota_uf_new  = {}  # {ano: {uf: total_cota}}
-
-          for ano, entes in merged.items():
-              iss_br_new[ano]  = sum(v.get("valor", 0) or 0 for v in entes.values())
-              iss_es_new[ano]  = sum(v.get("valor", 0) or 0 for v in entes.values() if v["uf"] == "ES")
-              by_uf_iss  = {}
-              by_uf_cota = {}
-              for v in entes.values():
-                  uf = v.get("uf", "")
-                  by_uf_iss [uf] = by_uf_iss .get(uf, 0) + (v.get("valor")          or 0)
-                  by_uf_cota[uf] = by_uf_cota.get(uf, 0) + (v.get("cota_parte_icms") or 0)
-              iss_uf_new [ano] = by_uf_iss
-              cota_uf_new[ano] = by_uf_cota
-
           # Carregar arquivo existente e mesclar
           out_file = Path("data/reforma-tributaria.json")
           existing = json.loads(out_file.read_text()) if out_file.exists() else {}
@@ -192,16 +174,37 @@ jobs:
           dca_cota_uf  = dict(existing.get("dca_cota_icms_por_uf") or {})
           dca_detalhes = dict(existing.get("dca_detalhes") or {})
 
-          for ano, val in iss_br_new.items():
-              dca_iss_br[str(ano)] = val
-          for ano, val in iss_es_new.items():
-              dca_iss_es[str(ano)] = val
-          for ano, by_uf in iss_uf_new.items():
-              dca_iss_uf[str(ano)] = by_uf
-          for ano, by_uf in cota_uf_new.items():
-              dca_cota_uf[str(ano)] = by_uf
+          # Mescla preservando os valores preenchidos fora da DCA (data/atualiza-dca-pendentes.py marca a fonte em "origem").
+          # Onde a API devolveu o campo, vale a DCA; onde não devolveu, o valor preenchido e a sua origem são mantidos.
+          # Entes que já estavam na base e não vieram na coleta também permanecem (a coleta falha por ente e não apaga dado).
           for ano, entes in merged.items():
-              dca_detalhes[str(ano)] = entes
+              atual = dca_detalhes.get(str(ano)) or {}
+              novo = {}
+              for cod, v in entes.items():
+                  antigo = atual.get(cod) or {}
+                  reg = dict(antigo); reg.update(v)
+                  origem = dict(antigo.get("origem") or {})
+                  for campo in ("valor", "cota_parte_icms"):
+                      if v.get(campo) is not None:
+                          origem.pop(campo, None)
+                  if origem: reg["origem"] = origem
+                  else: reg.pop("origem", None)
+                  novo[cod] = reg
+              for cod, antigo in atual.items():
+                  novo.setdefault(cod, antigo)
+              dca_detalhes[str(ano)] = novo
+
+          # Agregados = soma dos municípios da base já mesclada (a soma das partes é igual ao todo, inclusive nos anos preenchidos)
+          for ano, entes in dca_detalhes.items():
+              dca_iss_br[ano] = sum(v.get("valor") or 0 for v in entes.values())
+              dca_iss_es[ano] = sum(v.get("valor") or 0 for v in entes.values() if v.get("uf") == "ES")
+              por_iss, por_cota = {}, {}
+              for v in entes.values():
+                  uf = v.get("uf", "")
+                  por_iss[uf] = por_iss.get(uf, 0) + (v.get("valor") or 0)
+                  por_cota[uf] = por_cota.get(uf, 0) + (v.get("cota_parte_icms") or 0)
+              dca_iss_uf[ano] = por_iss
+              dca_cota_uf[ano] = por_cota
 
           existing["dca_iss_br"]           = {str(a): dca_iss_br .get(str(a)) for a in ALL_ANOS}
           existing["dca_iss_es"]           = {str(a): dca_iss_es .get(str(a)) for a in ALL_ANOS}
