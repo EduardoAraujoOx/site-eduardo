@@ -198,10 +198,10 @@
             antes de o critério destino chegar a 100% e o Seguro-Receita começar a reduzir seu
             percentual de retenção.
         </p>
+        <aside class="ressalva-editorial" role="note" aria-label="Ressalva" style="max-width:860px;margin:1.25rem 0 0;padding:.85rem 1rem;border:1px solid rgba(212,175,55,.35);border-left:3px solid #d4af37;border-radius:6px;background:rgba(212,175,55,.07);font-size:.86rem;line-height:1.55;color:inherit;text-align:left"><strong>Ressalva.</strong> Os estudos publicados neste site têm caráter técnico e analítico e não representam posicionamentos oficiais das instituições às quais o autor está vinculado. As estimativas apresentadas não constituem projeções oficiais. As fontes de informação, premissas e limitações metodológicas são identificadas em cada estudo.</aside>
         <p class="study-meta">
             Dados: mesma base do <a href="/estudos/ibs-projecao-arrecadacao-br.html">Estudo 06</a>
-            (SICONFI/STN DCA 2019&ndash;2025, coeficientes validados contra a Nota Técnica
-            nº&nbsp;02/2026 SEFAZ-ES) &bull;
+            (SICONFI/STN DCA 2019&ndash;2025) &bull;
             Cronograma histórico&rarr;destino 2034&ndash;2077: ADCT art.&nbsp;131, &sect;1&ordm;
             (EC&nbsp;132/2023) &bull;
             PIB/infla&ccedil;&atilde;o 2034&ndash;2077: última taxa da IFI (RAF 107) continuada, sem
@@ -236,8 +236,7 @@
                     nacional de referência (ICMS+ISS 2013&ndash;2025, base do
                     <a href="/estudos/ibs-projecao-nacional.html">Estudo 11</a>); (ii) o cronograma
                     legal da transição, que fixa a divisão histórico/destino ano a ano; (iii) os
-                    coeficientes de participação de cada UF, validados contra a Nota Técnica
-                    nº&nbsp;02/2026 (SEFAZ-ES) e já usados no
+                    coeficientes de participação de cada UF, calculados a partir do DCA/Siconfi e já usados no
                     <a href="/estudos/ibs-projecao-arrecadacao-br.html">Estudo 06</a>; e (iv) o repasse
                     do Seguro-Receita, estimado ente a ente pelo algoritmo de nivelamento do
                     <a href="/estudos/seguro-receita-repasses.html">Estudo 12</a> &mdash; não uma
@@ -324,7 +323,7 @@
                             <tr><td>\(\text{bolo}_a\)</td><td>Bolo nacional (ICMS+ISS/IBS) projetado no ano <em>a</em> (item 2).</td></tr>
                             <tr><td>\(\alpha_a\)</td><td>Fração do IBS bruto pelo critério histórico no ano <em>a</em> (item 1).</td></tr>
                             <tr><td>\(p_u^{neutro}\)</td><td>Participação corrente do ente <em>u</em> (base 2025), aplicada à fração ainda cobrada como ICMS/ISS.</td></tr>
-                            <tr><td>\(p_u^{CPT}\)</td><td>Coeficiente de Participação de Transição do ente <em>u</em> (2019&ndash;2025), validado contra a Nota Técnica nº&nbsp;02/2026.</td></tr>
+                            <tr><td>\(p_u^{CPT}\)</td><td>Coeficiente de Participação de Transição do ente <em>u</em> (2019&ndash;2025), calculado a partir do DCA/Siconfi.</td></tr>
                             <tr><td>\(p_u^{dest}\)</td><td>Coeficiente de destino pleno do ente <em>u</em>: estimativa própria (POF 2017-2018 x Censo 2022, <a href="/estudos/ibs-destino-pof-censo.html">Estudo 13</a>), dividida entre estado e agregado municipal pela média 2024-2025 da razão receita de referência/PIB por esfera (art. 361 LC 214/2025; ver Estudo 06). Gobetti e Monteiro (IPEA, 2023) permanece só como comparação.</td></tr>
                             <tr><td>\(SR_{u,a}\)</td><td>Repasse do Seguro-Receita ao ente <em>u</em> no ano <em>a</em> (item 3, Estudo 12).</td></tr>
                         </tbody>
@@ -508,7 +507,7 @@
 
         <div class="footnotes">
             <p><strong>Fontes e notas metodológicas:</strong></p>
-            <p>1. Fórmula de combinação por ente, coeficientes de participação (&phi;<sup>CPT</sup>, &phi;<sup>dest</sup>), base de origem 2025 e repasse do Seguro-Receita: idênticos ao <a href="/estudos/ibs-projecao-arrecadacao-br.html">Estudo 06</a> &mdash; ver a metodologia lá para a derivação completa e as fontes primárias (SICONFI/STN DCA, POF 2017-2018 x Censo 2022 &mdash; <a href="/estudos/ibs-destino-pof-censo.html">Estudo 13</a>, Nota Técnica nº 02/2026 SEFAZ-ES).</p>
+            <p>1. Fórmula de combinação por ente, coeficientes de participação (&phi;<sup>CPT</sup>, &phi;<sup>dest</sup>), base de origem 2025 e repasse do Seguro-Receita: idênticos ao <a href="/estudos/ibs-projecao-arrecadacao-br.html">Estudo 06</a> &mdash; ver a metodologia lá para a derivação completa e as fontes primárias (SICONFI/STN DCA, POF 2017-2018 x Censo 2022 &mdash; <a href="/estudos/ibs-destino-pof-censo.html">Estudo 13</a>).</p>
             <p>2. Cronograma histórico&rarr;destino, 2034&ndash;2077 (&alpha;<sub>a</sub>): ADCT art. 131, &sect;1&ordm; (EC 132/2023) &mdash; redução de 1/45 ao ano a partir do valor de 2033, chegando a 0% (100% destino) em 2078.</p>
             <p>3. PIB real e IBS bruto nacional, 2034&ndash;2077: <code>data/build-ibs-projecao-longo-prazo.py</code>, que lê a projeção 2029&ndash;2033 do Estudo 11 sem recalculá-la e continua o PIB com a mesma taxa real da IFI (RAF 107: 2,2% a.a.) usada em 2031&ndash;2033, e a mesma razão bolo/PIB do Estudo 11. Valores em R$ constantes de 2025 (IPCA projetado não aplicado), como no Estudo 11.</p>
             <p>4. Repasse do Seguro-Receita por ente, 2034&ndash;2077: <code>data/build-seguro-receita-repasses-longo-prazo.py</code>, mesmo algoritmo de nivelamento sequencial do Estudo 12 (art. 132 ADCT; art. 117 LC 227/2026), mesmos coeficientes e receita de referência fixos, aplicado ao IBS-destino estendido.</p>

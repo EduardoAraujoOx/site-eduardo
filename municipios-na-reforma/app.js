@@ -90,8 +90,72 @@ let MEMO_NAC = null;
 let REF_NAC = null;   // total nacional de 2025 e fator de ajuste de cada ano (índice da base)
 const GEO = {muni: null, uf: null, promessa: null, promessaUF: null};
 
+/* Cada troca de tela gera uma entrada. Ajustes na mesma consulta atualizam a entrada atual. */
+let restaurando = false;
+let anoFicha = '2033';
+function rotaFicha(cod, ano) {
+    return '?m=' + cod + (ano === '2033' ? '' : '&ano=' + ano);
+}
+function registrarTela(v, substituir = false) {
+    if (restaurando) return;
+    const url = new URL(location.href);
+    const q = url.searchParams;
+    url.hash = '';
+    for (const chave of ['m', 'ano', 'aba', 'uf', 'ordem', 'peq', 'secao']) q.delete(chave);
+    if (v === 'municipio' && ATUAL) {
+        q.set('m', ATUAL);
+        if (anoFicha !== '2033') q.set('ano', anoFicha);
+    } else if (v !== 'visao-geral') {
+        q.set('aba', v);
+        if (v === 'rankings') {
+            const uf = ufDoRanking();
+            if (uf != null) q.set('uf', uf);
+            if (RANK_ORDEM === 'rs') q.set('ordem', 'rs');
+            if (RANK_PEQ) q.set('peq', '1');
+        }
+        if (v === 'memoria' && MEMO.cod) {
+            q.set('m', MEMO.cod);
+            q.set('secao', MEMO.secao);
+        }
+    }
+    if (url.href !== location.href) {
+        if (substituir) history.replaceState(null, '', url);
+        else history.pushState(null, '', url);
+    }
+}
+
+function restaurarTela() {
+    const q = new URLSearchParams(location.search);
+    const cod = q.get('m');
+    const aba = q.get('aba');
+    restaurando = true;
+    try {
+        if (cod && Object.hasOwn(POR_COD, cod) && aba !== 'memoria') {
+            abrirMunicipio(cod, {ano: q.get('ano')});
+            return;
+        }
+        if (aba === 'rankings') {
+            const uf = q.get('uf');
+            RANK_UF = uf === '' || Object.hasOwn(NOMES_UF, uf) ? uf : null;
+            RANK_ORDEM = q.get('ordem') === 'rs' ? 'rs' : 'pct';
+            RANK_PEQ = q.get('peq') === '1';
+            $('rankPeq').checked = RANK_PEQ;
+            document.querySelectorAll('#rankOrdem button').forEach(b => b.classList.toggle('active', b.dataset.ordem === RANK_ORDEM));
+        }
+        if (aba === 'memoria' && cod && Object.hasOwn(POR_COD, cod)) {
+            const secao = Array.from($('memoAbas').querySelectorAll('button')).find(b => b.dataset.secao === q.get('secao'));
+            abrirMemoria(cod, secao ? secao.dataset.secao : 'historico');
+            return;
+        }
+        const botao = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.dataset.view === aba);
+        if (botao) botao.click();
+        else mostrarVisao(aba === 'privacidade' ? aba : 'visao-geral');
+    } finally { restaurando = false; }
+}
+
 /* ── abas ── */
-function mostrarVisao(v) {
+function mostrarVisao(v, substituir) {
+    registrarTela(v, substituir);
     document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
     document.querySelectorAll('.tab-btn').forEach(b => {
         const on = b.dataset.view === v;
@@ -101,7 +165,8 @@ function mostrarVisao(v) {
     const dentro = !!document.querySelector('.tab-mais-lista .tab-btn.active');         // aba aberta está no menu "Mais"
     $('tabMais').classList.toggle('active', dentro);
     fecharMais();
-    const ativa = document.querySelector('.tab-btn.active'); if (ativa && $('navAtual')) $('navAtual').textContent = ativa.textContent;
+    const ativa = document.querySelector('.tab-btn.active');
+    if ($('navAtual')) $('navAtual').textContent = ativa ? ativa.textContent : 'Privacidade';
     fecharMenu();
     window.scrollTo({top: 0});
 }
@@ -121,7 +186,7 @@ $('tabMais').addEventListener('click', e => {
 document.addEventListener('click', e => { if (!$('tabMaisBox').contains(e.target)) fecharMais(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMais(); });
 document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
-    mostrarVisao(b.dataset.view); track('aba', {aba: b.dataset.view});
+    mostrarVisao(b.dataset.view); if (!restaurando) track('aba', {aba: b.dataset.view});
     if (b.dataset.view === 'municipio') municipioInicial();
     if (b.dataset.view === 'memoria') { memoriaInicial(); renderMemoria(); }
     if (b.dataset.view === 'rankings') renderRankUF();
@@ -193,8 +258,10 @@ function iniciar(idx, res, nac) {
         if ('requestIdleCallback' in window) requestIdleCallback(aquecer, {timeout: 5000}); else setTimeout(aquecer, 2000);
     }).catch(e => { console.error(e); $('mapaCarregando').textContent = 'O mapa não pôde ser carregado agora. Use a busca por município ou a lista ao lado.'; });
 
-    const cod = new URLSearchParams(location.search).get('m');
-    if (cod && POR_COD[cod]) abrirMunicipio(cod, {semUrl: true}); else iniciarLocalizacao();
+    window.addEventListener('popstate', restaurarTela);
+    const consulta = new URLSearchParams(location.search);
+    if (consulta.has('m') || consulta.has('aba')) restaurarTela();
+    if (!ATUAL) iniciarLocalizacao();
     $('btnLocal').addEventListener('click', () => localizarGPS(false));
 }
 
@@ -215,11 +282,11 @@ function definirEscopo(uf, nivel) {
 
 function renderCabecalhoMapa() {
     if (nivelAtual() === 'uf') {
-        $('tituloMapa').textContent = 'Variação da receita municipal por estado em 2033';
-        $('subMapa').textContent = 'Receita das prefeituras de cada estado (ISS mais cota-parte do ICMS), somada, contra o cenário sem a reforma. Clique num estado para ver os municípios.';
+        $('tituloMapa').textContent = 'Ganhos e perdas dos municípios por estado em 2033';
+        $('subMapa').textContent = 'A cor indica quanto os municípios de cada estado, em conjunto, ganhariam ou perderiam em relação ao cenário sem reforma. Selecione um estado para ver seus municípios.';
     } else {
-        $('tituloMapa').textContent = ESCOPO === 'BR' ? 'Variação da receita municipal em 2033' : 'Variação da receita municipal em 2033, ' + emUF(ESCOPO);
-        $('subMapa').textContent = 'Cada município colorido pela variação da própria receita contra o cenário sem a reforma. Clique para abrir a ficha, ou busque pelo nome.';
+        $('tituloMapa').textContent = ESCOPO === 'BR' ? 'Ganhos e perdas por município em 2033' : 'Ganhos e perdas por município em 2033, ' + emUF(ESCOPO);
+        $('subMapa').textContent = 'A cor indica a diferença percentual entre a receita com a reforma e a que o município receberia com o ISS e a cota-parte do ICMS em 2033.';
     }
 }
 
@@ -261,11 +328,30 @@ function txtPerdem(l) {
     return `${fmtInt(l.perdem)} de ${fmtInt(l.n)} municípios perdem`;
 }
 
+// Preserva os títulos das colunas quando cada registro passa a ocupar mais de uma linha.
+function rotularTabela(tabela) {
+    const titulos = Array.from(tabela.tHead.rows[0].cells, th => th.textContent);
+    for (const linha of tabela.tBodies[0].rows) {
+        if (linha.cells.length !== titulos.length) continue;
+        const nome = linha.querySelector('td.nome');
+        if (nome && linha.classList.contains('clicavel')) {
+            const botao = document.createElement('button');
+            botao.type = 'button';
+            botao.className = 'abrir-linha';
+            botao.textContent = nome.textContent;
+            nome.replaceChildren(botao);
+        }
+        for (const celula of linha.cells) celula.dataset.rotulo = titulos[celula.cellIndex];
+    }
+    tabela.classList.add('adaptavel');
+}
+
 function renderTabelaMapa() {
     const alvo = $('mapaTabela');
     if (nivelAtual() === 'uf') {
         alvo.innerHTML = `<table class="dados"><thead><tr><th>Estado</th><th>Municípios</th><th>Perdem em 2033</th><th>Variação agregada</th></tr></thead><tbody>`
             + linhasUF().map(l => `<tr class="clicavel" data-uf="${l.uf}"><td class="nome">${NOMES_UF[l.uf]}</td><td>${fmtInt(l.total)}</td><td>${fmtInt(l.perdem)} de ${fmtInt(l.n)} (${fmtPctSimples(l.perdem / l.n)})</td><td class="${clsSinal(l.v)}">${fmtPct(l.v)}</td></tr>`).join('') + '</tbody></table>';
+        rotularTabela(alvo.querySelector('table'));
         alvo.querySelectorAll('tr[data-uf]').forEach(tr => tr.addEventListener('click', () => definirEscopo(tr.dataset.uf, 'muni')));
         return;
     }
@@ -274,6 +360,7 @@ function renderTabelaMapa() {
     const itens = CLASSES.map(c => [c.cor, c.rotulo]).concat([[COR_RESSALVA, ROTULO_RESSALVA]]);
     alvo.innerHTML = `<table class="dados"><thead><tr><th>Faixa de variação em 2033</th><th>Municípios</th><th>Do total</th></tr></thead><tbody>`
         + itens.map(([cor, rot]) => `<tr><td class="nome"><i style="background:${cor};display:inline-block;width:.9rem;height:.7rem;border:1px solid rgba(0,0,0,.12);margin-right:.5rem"></i>${rot}</td><td>${fmtInt(cont[rot] || 0)}</td><td>${fmtPctSimples((cont[rot] || 0) / escopo.length)}</td></tr>`).join('') + '</tbody></table>';
+    rotularTabela(alvo.querySelector('table'));
 }
 
 /* Lista lateral: no Brasil, os estados pela variação agregada da receita municipal; num estado, os municípios. */
@@ -315,12 +402,12 @@ function renderContexto() {
     partes.push(`<span>${nome}: <b>${fmtInt(escopo.length)}</b> municípios${ok.length < escopo.length ? ', <b>' + fmtInt(ok.length) + '</b> com base de 2025' : ''}</span>`,
         `<span><b class="neg">${fmtInt(perdem)}</b> de ${fmtInt(ok.length)} municípios (<b>${fmtPctSimples(perdem / ok.length)}</b>) têm receita menor em 2033 do que teriam sem a reforma</span>`,
         `<span>Variação mediana: <b class="${clsSinal(mediana)}">${fmtPct(mediana)}</b></span>`);
-    if (ESCOPO !== 'BR' && AGG[ESCOPO] != null) partes.push(`<span>Receita municipal agregada ${esc(DE_UF[ESCOPO])}: <b class="${clsSinal(AGG[ESCOPO])}">${fmtPct(AGG[ESCOPO])}</b></span>`);
+    if (ESCOPO !== 'BR' && AGG[ESCOPO] != null) partes.push(`<span>Variação da receita dos municípios em conjunto ${esc(DE_UF[ESCOPO])}: <b class="${clsSinal(AGG[ESCOPO])}">${fmtPct(AGG[ESCOPO])}</b></span>`);
     $('contexto').innerHTML = partes.join('');
 }
 
 /* ── rankings: dentro do estado, abrindo no estado do visitante ── */
-const ufDoRanking = () => RANK_UF || UF_VISITANTE || (ATUAL && POR_COD[ATUAL] ? POR_COD[ATUAL].uf : null) || (ESCOPO !== 'BR' ? ESCOPO : null);
+const ufDoRanking = () => RANK_UF ?? ((ATUAL && POR_COD[ATUAL] ? POR_COD[ATUAL].uf : null) || UF_VISITANTE || (ESCOPO !== 'BR' ? ESCOPO : null));
 
 function montarRankings() {
     const ufs = Object.keys(NOMES_UF).filter(u => LISTA.some(m => m.uf === u)).sort((a, b) => NOMES_UF[a].localeCompare(NOMES_UF[b], 'pt-BR'));
@@ -336,11 +423,12 @@ function montarRankings() {
     $('maisGanhos').addEventListener('click', () => { RANK_MAIS.ganhos = !RANK_MAIS.ganhos; renderRankUF(); });
 
     $('tabUF').querySelector('tbody').innerHTML = linhasUF().map((l, i) => `<tr class="clicavel" data-uf="${l.uf}"><td>${i + 1}</td><td class="nome">${NOMES_UF[l.uf]}</td><td>${fmtInt(l.total)}</td><td>${fmtInt(l.perdem)} de ${fmtInt(l.n)} (${fmtPctSimples(l.perdem / l.n)})</td><td class="${clsSinal(l.v)}">${fmtPct(l.v)}</td></tr>`).join('');
+    rotularTabela($('tabUF'));
     $('tabUF').querySelectorAll('tr[data-uf]').forEach(tr => tr.addEventListener('click', () => { selecionarRankUF(tr.dataset.uf); window.scrollTo({top: 0, behavior: 'smooth'}); }));
 }
 
 function selecionarRankUF(uf) {
-    RANK_UF = uf || null;
+    RANK_UF = uf;
     RANK_MAIS.perdas = RANK_MAIS.ganhos = false;
     if (uf) track('ranking_uf', {uf});
     renderRankUF();
@@ -348,6 +436,7 @@ function selecionarRankUF(uf) {
 
 async function renderRankUF() {
     const uf = ufDoRanking();
+    if ($('view-rankings').classList.contains('active')) registrarTela('rankings', true);
     $('rankUF').value = uf || '';
     $('rankTitulo').textContent = uf ? 'Comparar municípios em 2033, ' + emUF(uf) : 'Comparar municípios em 2033';
     $('rankVazio').hidden = !!uf; $('rankBloco').hidden = !uf; $('rankResumo').hidden = !uf;
@@ -370,9 +459,9 @@ async function renderRankUF() {
     const mediana = ord.length ? (ord.length % 2 ? ord[(ord.length - 1) / 2] : (ord[ord.length / 2 - 1] + ord[ord.length / 2]) / 2) : null;
     $('rankResumo').innerHTML = [
         `<span><b>${fmtInt(noEstado.length)}</b> municípios ${esc(emUF(uf))}</span>`,
-        `<span><b class="neg">${fmtInt(perdem)}</b> de ${fmtInt(confiaveis.length)} municípios (<b>${fmtPctSimples(perdem / Math.max(confiaveis.length, 1))}</b>) têm receita menor em 2033</span>`,
+        `<span><b class="neg">${fmtInt(perdem)}</b> de ${fmtInt(confiaveis.length)} municípios (<b>${fmtPctSimples(perdem / Math.max(confiaveis.length, 1))}</b>) receberiam menos com a reforma em 2033</span>`,
         mediana != null ? `<span>Variação mediana: <b class="${clsSinal(mediana)}">${fmtPct(mediana)}</b></span>` : '',
-        AGG[uf] != null ? `<span>Receita municipal agregada: <b class="${clsSinal(AGG[uf])}">${fmtPct(AGG[uf])}</b></span>` : ''
+        AGG[uf] != null ? `<span>Variação da receita dos municípios em conjunto: <b class="${clsSinal(AGG[uf])}">${fmtPct(AGG[uf])}</b></span>` : ''
     ].join('');
 
     const crit = (RANK_PEQ ? 'Municípios com ao menos 5 anos de dados e base de 2025' : 'Municípios com ao menos 10 mil habitantes, 5 anos de dados e base de 2025')
@@ -384,6 +473,7 @@ async function renderRankUF() {
         || '<tr><td colspan="5" class="vazio-td">Nenhum município nesta situação com os critérios atuais.</td></tr>';
     const preenche = (idTab, idBotao, lista, chaveMais) => {
         $(idTab).querySelector('tbody').innerHTML = linhas(lista, RANK_MAIS[chaveMais]);
+        rotularTabela($(idTab));
         $(idTab).querySelectorAll('tr[data-cod]').forEach(tr => tr.addEventListener('click', () => { track('ranking_municipio', {municipio_codigo: tr.dataset.cod}); abrirMunicipio(tr.dataset.cod); }));
         const b = $(idBotao);
         b.hidden = lista.length <= N;
@@ -406,18 +496,21 @@ function codDoCampo(v) {
 }
 function ativarBusca(inp, ul, form, aoEscolher, padrao) {
     inp.disabled = false;
-    let sugestoes = [], ativo = -1;
+    let sugestoes = [], ativo = -1, fechamento;
     const fechar = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); ativo = -1; };
     const marcar = i => {
         ativo = i;
         [...ul.children].forEach((li, k) => li.setAttribute('aria-selected', k === i ? 'true' : 'false'));
-        if (i >= 0) inp.setAttribute('aria-activedescendant', ul.children[i].id); else inp.removeAttribute('aria-activedescendant');
+        if (i >= 0) {
+            inp.setAttribute('aria-activedescendant', ul.children[i].id);
+            ul.children[i].scrollIntoView({block: 'nearest'});
+        } else inp.removeAttribute('aria-activedescendant');
     };
     const buscar = () => {
         const mUF = /\(\s*([a-z]{2})\s*\)\s*$/i.exec(inp.value);                      // "Vitória (ES)": o estado entre parênteses filtra, não entra no nome
         const ufFiltro = mUF && NOMES_UF[mUF[1].toUpperCase()] ? mUF[1].toUpperCase() : null;
         const q = norm(ufFiltro ? inp.value.replace(mUF[0], '') : inp.value);
-        if (q.length < 2) { fechar(); return; }
+        if (q.length < 2) { sugestoes = []; fechar(); return; }
         const comp = q.split(/\s+/), ufPreferida = ufFiltro || (ESCOPO !== 'BR' ? ESCOPO : UF_VISITANTE);   // entre homônimos, o do estado de quem busca vem primeiro
         sugestoes = LISTA
             .filter(m => !ufFiltro || m.uf === ufFiltro)
@@ -450,12 +543,14 @@ function ativarBusca(inp, ul, form, aoEscolher, padrao) {
         const li = e.target.closest('li[data-cod]');
         if (li) { e.preventDefault(); escolher(li.dataset.cod); }
     });
-    inp.addEventListener('blur', () => setTimeout(fechar, 120));
+    // Um retorno rápido ao campo não deve fechar as novas sugestões.
+    inp.addEventListener('focus', () => clearTimeout(fechamento));
+    inp.addEventListener('blur', () => { fechamento = setTimeout(fechar, 120); });
     form.addEventListener('submit', e => {
         e.preventDefault();
         const cod = padrao && ativo < 0 && padrao(inp.value);       // campo ainda com o município localizado: é esse mesmo
         if (cod) { escolher(cod); return; }
-        if (!sugestoes.length) buscar();
+        if (ativo < 0) buscar();
         const alvo = sugestoes[ativo >= 0 ? ativo : 0];
         if (alvo) escolher(alvo.cod);
     });
@@ -477,7 +572,7 @@ function tipMunicipio(m) {
     const d = DADOS_UF[m.uf] && DADOS_UF[m.uf][m.cod];
     const dif = d ? d.pos_por_ano['2033'] - d.contrafactual_por_ano['2033'] : null;
     const rk = RANK[m.cod];
-    return `<b>${esc(m.nome)} · ${m.uf}</b><span class="v ${clsSinal(m.v)}">${fmtPct(m.v)}</span><small>da receita em 2033, contra o cenário sem a reforma</small>`
+    return `<b>${esc(m.nome)} · ${m.uf}</b><span class="v ${clsSinal(m.v)}">${fmtPct(m.v)}</span><small>em relação à receita de ISS e cota-parte do ICMS projetada para 2033 sem a reforma</small>`
         + (d ? `<small>${fmtMoney(Math.abs(dif))} por ano ${dif < 0 ? 'a menos' : 'a mais'} · ${fmtInt(d.pop_media)} habitantes</small>` : '')
         + (rk ? `<small>${fmtInt(rk.pos)}º entre ${fmtInt(rk.n)} municípios de ${m.uf} com base de 2025${totalUF(m.uf) > rk.n ? ' (de ' + fmtInt(totalUF(m.uf)) + ')' : ''}</small>` : '')
         + '<em>Clique para ver a ficha →</em>';
@@ -557,7 +652,7 @@ const CAPITAIS = {AC:'1200401',AL:'2704302',AM:'1302603',AP:'1600303',BA:'292740
 function municipioInicial() {
     if (ATUAL) return;
     const cod = LOCAL ? LOCAL.cod : (UF_VISITANTE && CAPITAIS[UF_VISITANTE]);
-    if (cod && POR_COD[cod]) abrirMunicipio(cod, {semUrl: true, semEscopo: true});
+    if (cod && POR_COD[cod]) abrirMunicipio(cod, {semEscopo: true, substituir: true});
 }
 
 $('busca').addEventListener('focus', e => { if (LOCAL && e.target.value === LOCAL.rotulo) e.target.select(); });
@@ -678,7 +773,7 @@ function criarMapa(svgEl, wrapEl, tipEl, opt) {
                 const c = contagemUF(uf);
                 tipEl.innerHTML = AGG[uf] == null
                     ? `<b>${esc(NOMES_UF[uf])}</b><small>Sem esfera municipal própria: o Distrito Federal não entra na projeção municipal.</small>`
-                    : `<b>${esc(NOMES_UF[uf])}</b><span class="v ${clsSinal(AGG[uf])}">${fmtPct(AGG[uf])}</span><small>receita das prefeituras somada, em 2033, contra o cenário sem a reforma</small><small>${txtPerdem({perdem: c.perdem, n: c.n, total: totalUF(uf)})}</small><em>Clique para ver os municípios →</em>`;
+                    : `<b>${esc(NOMES_UF[uf])}</b><span class="v ${clsSinal(AGG[uf])}">${fmtPct(AGG[uf])}</span><small>de variação na soma das receitas municipais em relação ao cenário sem reforma em 2033</small><small>${txtPerdem({perdem: c.perdem, n: c.n, total: totalUF(uf)})}</small><em>Clique para ver os municípios →</em>`;
             } else {
                 const m = POR_COD[cod];
                 tipEl.innerHTML = m ? tipMunicipio(m) : '<b>Sem esfera municipal própria</b><small>Este território não entra na projeção municipal.</small>';
@@ -708,10 +803,10 @@ async function abrirMunicipio(cod, opt) {
     opt = opt || {};
     const base = POR_COD[cod];
     ATUAL = cod;
-    mostrarVisao('municipio');
+    anoFicha = ANOS.includes(opt.ano) ? opt.ano : '2033';
+    mostrarVisao('municipio', opt.substituir);
     const rotulo = base.nome + ' (' + base.uf + ')';
     $('busca').value = rotulo; $('buscaMuni').value = rotulo;
-    if (!opt.semUrl) { const u = new URL(location.href); u.searchParams.set('m', cod); history.replaceState(null, '', u); }
     if (ESCOPO !== base.uf && !opt.semEscopo) definirEscopo(base.uf, 'muni');
     if (MAPA) MAPA.destacar(cod);
     const corpo = $('fichaCorpo');
@@ -720,7 +815,33 @@ async function abrirMunicipio(cod, opt) {
     try { m = (await municipiosDaUF(base.uf))[cod]; } catch (e) { CACHE_UF.delete(base.uf); m = null; }
     if (ATUAL !== cod) return;                              // o usuário já escolheu outro município
     if (!m) { corpo.innerHTML = '<p class="aviso">Não foi possível carregar os dados deste município. Tente novamente em instantes.</p>'; return; }
+    ALERTAS_DADOS = await alertasDados();
+    if (ATUAL !== cod) return;
     renderFicha(cod, base, m);
+}
+
+/* Alertas de qualidade dos dados da DCA (data/build-alertas-dados.py): valor repetido em anos seguidos ou muito fora da série do município. */
+let CACHE_ALERTAS = null, ALERTAS_DADOS = {};
+function alertasDados() {
+    if (!CACHE_ALERTAS) CACHE_ALERTAS = getJSON('/data/alertas-dados.json').then(j => j.municipios || {}).catch(() => ({}));
+    return CACHE_ALERTAS;
+}
+
+function avisoDadosHtml(itens) {
+    if (!itens || !itens.length) return '';
+    const reais = v => v >= 1e9
+        ? 'R$ ' + (v / 1e9).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' bilhões'
+        : 'R$ ' + (v / 1e6).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' milhões';
+    const anos = a => a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+    const frases = itens.slice(0, 4).map(i => {
+        const sujeito = (i.campo === 'ISS' ? 'O ' : 'A ') + i.campo;
+        const med = i.mediana ? ' (mediana dos demais anos declarados: ' + reais(i.mediana) + ')' : '';
+        return i.repetido
+            ? sujeito + ' aparece com o mesmo valor, ' + reais(i.valor) + ', em ' + anos(i.anos) + med
+            : sujeito + ' de ' + anos(i.anos) + ' (' + reais(i.valor) + ') destoa da série do município' + med;
+    });
+    const mais = itens.length > 4 ? '. Há outras ocorrências na série' : '';
+    return '<strong>Ponto a conferir nos dados do Siconfi.</strong> ' + esc(frases.join('. ')) + mais + '. O painel usa o valor oficial declarado. Se houver erro de lançamento, o coeficiente histórico e a projeção deste município podem estar distorcidos. A retificação da DCA no Siconfi corrige o painel na coleta seguinte.';
 }
 
 function municipiosDaUF(uf) {
@@ -730,9 +851,9 @@ function municipiosDaUF(uf) {
 
 function coefTilesHtml(m) {
     return `<div class="coef-grid">
-        <div class="coef"><span>Participação de referência, 2025</span><b>${fmtPctPlain(m.coef_neutro_pct)}</b><small>A fatia deste ente em 2025, sem a reforma: é a base do cenário sem reforma.</small></div>
-        <div class="coef"><span>Coeficiente histórico</span><b>${fmtPctPlain(m.coef_cpt_pct)}</b><small>Razão entre a receita média de referência do ente (ISS e cota-parte do ICMS, média de 2019 a 2026, com 2026 estimado) e a de todos os entes (LC 227/2026, arts. 114 e 115). Rege 80% do IBS até 2032 e 90% em 2033. <a href="#" data-abrir="detHist">Ver a receita usada →</a></small></div>
-        <div class="coef"><span>Coeficiente de destino</span><b>${fmtPctPlain(m.coef_pleno_pct)}</b><small>Estimativa do painel, baseada no consumo estimado (população e renda, com a POF), nas compras da prefeitura e na cota-parte do IBS estadual. Rege 19% do IBS até 2032 e 9,5% em 2033, depois da retenção do Seguro-Receita; por inteiro, só em 2078.</small></div>
+        <div class="coef"><span>Participação de referência, 2025</span><b>${fmtPctPlain(m.coef_neutro_pct)}</b><small>Participação do município na arrecadação nacional de ICMS e ISS em 2025. O modelo mantém esse percentual de 2029 a 2033 no cenário sem reforma.</small></div>
+        <div class="coef"><span>Coeficiente histórico</span><b>${fmtPctPlain(m.coef_cpt_pct)}</b><small>Participação do município na receita média de referência de todos os entes de 2019 a 2026, com estimativa para 2026. Esse critério distribui 80% do IBS entre 2029 e 2032 e 90% em 2033 (LC nº 227/2026, arts. 114 e 115). <a href="#" data-abrir="detHist">Ver a receita usada →</a></small></div>
+        <div class="coef"><span>Coeficiente de destino</span><b>${fmtPctPlain(m.coef_pleno_pct)}</b><small>Participação estimada a partir do consumo das famílias, das compras da prefeitura e da cota-parte do IBS estadual. Após a reserva para o Seguro-Receita, o critério de destino distribui 19% do IBS de 2029 a 2032 e 9,5% em 2033.</small></div>
     </div>`;
 }
 
@@ -741,17 +862,18 @@ function seguroCardHtml(repasse, posByYear) {
     const recebeAlgumAno = ANOS.some(a => ((repasse && repasse[a]) || 0) > 1);
     if (!recebeAlgumAno) {
         return `<div class="seguro-card"><div class="seguro-label">Seguro-Receita (ADCT art. 132)</div><div class="seguro-value muted">Não recebe</div>
-            <div class="seguro-note">Em 2029–2033, a razão entre o IBS que este ente receberia pelo critério de destino e a sua receita média de referência fica acima do nível de nivelamento em todos os anos; não há repasse.</div></div>`;
+            <div class="seguro-note">A simulação não prevê repasses para o município de 2029 a 2033. Em todos esses anos, os recursos disponíveis se esgotariam antes de alcançar o município.</div></div>`;
     }
     if (v2033 <= 1) {
         return `<div class="seguro-card recebe"><div class="seguro-label">Seguro-Receita (ADCT art. 132)</div><div class="seguro-value muted">Não recebe em 2033</div>
-            <div class="seguro-note">Recebeu repasse em anos anteriores da transição, mas deixa de receber a partir de 2033: a razão entre o IBS pelo critério de destino e a receita média de referência alcançou o nível de nivelamento daquele ano.</div></div>`;
+            <div class="seguro-note">A simulação prevê repasse em pelo menos um ano entre 2029 e 2032. Em 2033, o município ficaria fora do grupo atendido pelo fundo.</div></div>`;
     }
     const total2033 = posByYear && posByYear['2033'];
     const share = total2033 ? v2033 / total2033 * 100 : null;
     const anos = ANOS.filter(a => (repasse[a] || 0) > 1).map(a => a + ': ' + fmtMoney(repasse[a])).join(' · ');
     return `<div class="seguro-card recebe"><div class="seguro-label">Seguro-Receita (ADCT art. 132)</div><div class="seguro-value">${fmtMoney(v2033)}</div>
-        <div class="seguro-note">Repasse bruto em 2033, antes da dedução do financiamento do CGIBS${share != null ? ', equivalente a ' + share.toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '% da receita projetada do município no mesmo ano (o fundo nacional é de 5% do IBS, mas é repartido só entre os entes de menor razão)' : ''}. Série (bruta, em R$ de 2025): ${anos}. Veja a memória de cálculo para o nível de nivelamento de cada ano.</div></div>`;
+        <div class="seguro-note">Repasse bruto estimado para 2033${share != null ? ', equivalente a ' + share.toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '% da receita considerada na projeção municipal daquele ano' : ''}. A receita com reforma inclui o valor líquido, após a dedução da contribuição ao Comitê Gestor do IBS.</div>
+        <div class="seguro-note">Repasses brutos a preços de 2025 · ${anos}.</div></div></div>`;
 }
 
 /* Anos preenchidos fora da DCA (RREO anual ou estimativa a partir do ano anterior): uma frase que diz de onde veio cada componente. */
@@ -830,23 +952,19 @@ function partDados(m) {
 
 /* Texto que explica o porquê: compara a fatia de 2025 (a do cenário sem reforma) com a média de 2019 a 2026 (a do coeficiente histórico). */
 function explicaParticipacao(nome, d) {
-    const fecho = ' O resultado de 2033 também depende do critério de destino e do Seguro-Receita, mostrados nos blocos abaixo.';
-    if (d.s25 == null) return `Este município não tem o dado de 2025 no SICONFI, então não dá para comparar a fatia atual com a média. O painel usa a própria média como aproximação da fatia de 2025, e por isso o critério histórico, aqui, quase não altera o ponto de partida.` + fecho;
-    const r = d.coef / d.s25, vezes = r.toLocaleString('pt-BR', {maximumFractionDigits: 1});
-    const base = `Em 2025, a fatia de ${nome} na arrecadação nacional de ICMS e ISS foi de ${pctAdapt(d.s25)}. A média de 2019 a 2026 é de ${pctAdapt(d.coef)}`;
-    const regra = ' É essa média, e não o valor de 2025, que vira o coeficiente histórico, e em 2033 cerca de 90% do IBS ainda é repartido por ele. O cenário sem a reforma, ao contrário, mantém a fatia de 2025.';
-    if (r > 1.15) return `${base}, ${vezes} vez${r >= 2 ? 'es' : ''} a de 2025.${regra} Por isso a reforma preserva uma fatia maior do que o município tem hoje, e o critério histórico puxa o resultado para cima. Se o nível de 2025 for um novo patamar, o município ganha em relação ao cenário sem reforma; se a receita voltar ao patamar anterior, o ganho diminui ou desaparece.` + fecho;
-    if (r < 0.87) return `${base}, abaixo da fatia de 2025.${regra} Por isso a reforma devolve uma fatia menor do que o município tem hoje, e o critério histórico puxa o resultado para baixo. Se o nível de 2025 for um novo patamar, o município perde em relação ao cenário sem reforma; se for um pico passageiro, o efeito é menor.` + fecho;
-    return `${base}, parecida com a de 2025.${regra} Por isso o critério histórico quase não altera o ponto de partida do município.` + fecho;
+    if (d.s25 == null) return 'Na ausência do dado de 2025, o modelo usa o coeficiente histórico para estimar a participação do município naquele ano.';
+    const base = `Em 2025, ${nome} respondeu por ${pctAdapt(d.s25)} da arrecadação nacional de ICMS e ISS. Essa é a participação usada no cenário sem reforma. O coeficiente histórico é de ${pctAdapt(d.coef)}.`;
+    if (d.coef === d.s25) return base + ' Os dois critérios atribuem ao município a mesma participação.';
+    return base + ` Como o coeficiente histórico é ${d.coef > d.s25 ? 'superior' : 'inferior'} à participação de 2025, esse critério, isoladamente, ${d.coef > d.s25 ? 'aumenta' : 'reduz'} a receita projetada em relação ao cenário sem reforma.`;
 }
 
 function painelParticipacaoHtml(m, base) {
     const d = partDados(m); if (!d) return '';
     return `<div class="panel" id="painelPart"><h3>O coeficiente histórico</h3>
-        <p class="panel-sub">O coeficiente histórico rege 90% do IBS em 2033 (80% entre 2029 e 2032) e é a fatia que o município teve, em média, na receita de referência nacional (ISS e cota-parte do ICMS) de 2019 a 2026. O gráfico compara a fatia de cada ano com essa média.</p>
+        <p class="panel-sub">O coeficiente histórico determina quanto cada município recebe da parcela do IBS distribuída com base nas receitas de 2019 a 2026. Essa parcela corresponde a 80% do IBS de 2029 a 2032 e a 90% em 2033.</p>
         <div class="canvas-box canvas-part"><canvas id="gPart" role="img" aria-label="Gráfico de linhas com a participação de ${esc(base.nome)} na arrecadação nacional de 2019 a 2025, a estimativa de 2026 e a média de 2019 a 2026, que é o coeficiente histórico. Os valores estão na tabela da receita de referência, em Detalhes do cálculo."></canvas></div>
         <p class="leitura">${esc(explicaParticipacao(base.nome, d))}</p>
-        <p class="nota nota-grafico"><a href="#" data-abrir="detHist">Ver a conta, ano a ano, na tabela da receita de referência →</a></p>
+        <p class="nota nota-grafico"><a href="#" data-abrir="detHist">Consultar a receita de referência por ano →</a></p>
     </div>`;
 }
 
@@ -927,33 +1045,24 @@ function decompHtml(m, ano) {
     };
     return `<ul class="decomp" role="list">${d.partes.map(linha).join('')}</ul>
         <div class="dc-total"><span>Diferença anual em ${ano}</span><b class="${total < 0 ? 'neg' : 'pos'}">${total > 0 ? '+' : ''}${fmtMoney(total)}</b></div>
-        <p class="leitura">O maior componente é ${maior.ref}, que ${maior.v < 0 ? 'reduz' : 'soma'} ${fmtMoney(Math.abs(maior.v))} à receita do ano em relação ao cenário sem reforma.</p>`;
+        <p class="leitura">O componente de maior impacto é ${maior.ref}. Em ${ano}, ele ${maior.v < 0 ? 'reduz' : 'aumenta'} a receita estimada em ${fmtMoney(Math.abs(maior.v))}.</p>`;
 }
 
-function leituraMunicipio(m, base) {
-    const nome = '<b>' + esc(base.nome) + '</b>';
-    const v29 = m.variacao_por_ano['2029'], v33 = m.variacao_por_ano['2033'];
-    const dif33 = m.pos_por_ano['2033'] - m.contrafactual_por_ano['2033'];
-    const rep = m.repasse_seguro_receita_por_ano || {};
-    const seg33 = rep['2033'] || 0;
-    const pos33 = m.pos_por_ano['2033'], neutra = Math.abs(v33) <= 0.0005, perde = v33 < 0;
-    const segEf33 = seguroEfetivo(m, '2033');
-    const depende = seg33 > 0 && v33 > 0.0005 && segEf33 > dif33;
-    // Resposta à pergunta do título, em poucas linhas: o resultado de 2033 e, se for o caso, de que ele depende.
-    const lead = [`Em 2033, a receita projetada de ${nome} alcança ${fmtMoneyFino(pos33)}, já incluindo a parcela de 25% do IBS estadual que cabe aos municípios. ` + (neutra
-        ? 'Esse valor é praticamente igual ao do cenário sem reforma.'
-        : `Esse valor é ${fmtPct(Math.abs(v33)).replace(/^[+−]/, '')} ${perde ? 'inferior' : 'superior'} ao cenário sem reforma, o equivalente a ${perde ? 'uma perda' : 'um ganho'} anual de ${fmtMoney(Math.abs(dif33))}.`)];
-    if (depende) lead.push(`Esse resultado depende do Seguro-Receita, o repasse compensatório do Comitê Gestor: sem ele, a receita ficaria ${fmtMoney(segEf33 - dif33)} abaixo do cenário sem reforma.`);
-    // O restante explica como ler o gráfico; no celular fica recolhido.
-    const resto = ['O gráfico apresenta os efeitos estimados da reforma tributária do consumo sobre as receitas municipais. As projeções consideram a substituição gradual do ISS e do ICMS pelo IBS e comparam os resultados com um cenário sem reforma.'];
-    if (Math.abs(v29) > 0.0005 || Math.abs(v33) > 0.0005) resto.push(`O efeito começa em ${fmtPct(v29)} em 2029 e chega a ${fmtPct(v33)} em 2033, de modo que a transição vai ${Math.abs(v33) > Math.abs(v29) ? 'ampliando' : 'reduzindo'} a diferença.`);
-    if (seg33 > 0) resto.push(`${nome} recebe ${fmtMoney(seg33)} do Seguro-Receita em 2033${depende ? ', mais do que o ganho' : ''}; o repasse compensatório do Comitê Gestor já está incluído nos números, depois da dedução do financiamento do CGIBS.`);
-    else resto.push(`${nome} não recebe Seguro-Receita no período, e o resultado vem da repartição do IBS pelos coeficientes.`);
-    // A ressalva de que são estimativas fica sempre à vista, junto da resposta, mesmo quando o restante está recolhido.
-    const ressalva = 'São estimativas que dependem das hipóteses do modelo' + (CONFIG.sensibilidade ? '; a seção sobre sensibilidade, mais abaixo, mostra a faixa de resultados.' : '. Os critérios e as fontes estão em Detalhes do cálculo e na Metodologia.');
-    const par = l => l.map(t => '<p>' + t + '</p>').join('');
-    return `<div class="leitura-corpo"><div class="leitura-lead">${par(lead)}<p class="leitura-ressalva">${ressalva}</p></div>
-        <details class="leitura-mais" id="leituraMais"><summary>Como ler este gráfico</summary><div class="leitura-resto">${par(resto)}<p class="como-ler"><a href="#" data-tab="metodologia" data-depois="met-5">Como ler os dois cenários →</a></p></div></details></div>`;
+function leituraMunicipio(m, base, ano) {
+    const v = m.variacao_por_ano[ano];
+    const dif = m.pos_por_ano[ano] - m.contrafactual_por_ano[ano];
+    const seguro = seguroEfetivo(m, ano);
+    const nome = esc(base.nome);
+    const efeito = Math.abs(v) <= 0.0005
+        ? `Em ${ano}, ${nome} receberia praticamente o mesmo valor nos dois cenários.`
+        : `Em ${ano}, ${nome} receberia <b>${fmtMoney(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'}</b> com a reforma. A diferença equivale a ${fmtPct(Math.abs(v)).replace(/^\+/, '')} da receita de ISS e cota-parte do ICMS que o município teria naquele ano sem a reforma.`;
+    let texto = '<p>' + efeito + '</p>';
+    if (seguro > 0) {
+        const semRepasse = dif > 0 && seguro > dif
+            ? ` Sem esse repasse, a perda estimada seria de ${fmtMoney(seguro - dif)}.` : '';
+        texto += `<p>O repasse líquido do Seguro-Receita soma ${fmtMoney(seguro)}.${semRepasse}</p>`;
+    }
+    return texto;
 }
 
 /* Marcador do município no mini-mapa: um ponto com o nome, sobre o contorno (que sozinho quase não se vê num estado inteiro). */
@@ -989,11 +1098,11 @@ function renderFicha(cod, base, m) {
     else if (m.cobertura_anos < 5) aviso = '<strong>Série curta.</strong> Há apenas ' + m.cobertura_anos + ' anos de dados históricos para este município, abaixo do mínimo recomendado de 5. Os números são menos estáveis.';
 
     const seg33 = (m.repasse_seguro_receita_por_ano || {})['2033'] || 0;
-    const painelSeguro = seg33 > 0 ? `<div class="panel" id="painelSeguro"><h3>Seguro-Receita</h3><p class="panel-sub">O fundo equivale a 5% do IBS que não é distribuído pelo critério histórico e é repartido entre os entes de menor razão entre o IBS pelo destino e a receita média de referência, até igualar essa razão.</p>${seguroCardHtml(m.repasse_seguro_receita_por_ano, m.pos_por_ano)}</div>` : '';
+    const painelSeguro = seg33 > 0 ? `<div class="panel" id="painelSeguro"><h3>Seguro-Receita</h3><p class="panel-sub">O Seguro-Receita compensa os entes que menos receberiam pelo critério de destino em relação à sua receita média de referência ajustada. O fundo recebe 5% da parcela do IBS que resta após a retenção pelo critério histórico.</p>${seguroCardHtml(m.repasse_seguro_receita_por_ano, m.pos_por_ano)}</div>` : '';
     const neutra = Math.abs(v33) <= 0.0005;
     const lado2 = v33 < 0 ? 'menor' : 'maior';
     const nomeSeg = esc(base.nome);
-    const selo = neutra ? 'Receita estável' : v33 < 0 ? 'Perda estimada' : 'Ganho estimado';
+    const selo = neutra ? 'Diferença próxima de zero' : v33 < 0 ? 'Perda estimada' : 'Ganho estimado';
     const frase = neutra
         ? `Em 2033, a receita de <b>${nomeSeg}</b> fica praticamente igual à que teria sem a reforma.`
         : `Em 2033, <b>${nomeSeg}</b> deve ter uma receita <b>${fmtMoney(Math.abs(dif33))} ${lado2} por ano</b> do que teria sem a reforma.`;
@@ -1022,18 +1131,29 @@ function renderFicha(cod, base, m) {
             </div>
         </div>
         ${aviso ? `<div class="aviso" role="note">${aviso}</div>` : ''}
+        ${avisoDadosHtml(ALERTAS_DADOS[cod]) ? `<div class="aviso" role="note">${avisoDadosHtml(ALERTAS_DADOS[cod])}</div>` : ''}
         <nav class="cap-nav" aria-label="Seções desta página"><a href="#cap-resultado">Resultado</a><a href="#cap-porque">Por quê</a><a href="#cap-compara">Comparação</a><a href="#cap-detalhes">Cálculo</a></nav>
         <div class="panel accent panel-grafico" id="cap-resultado">
-            <h3 class="sr-only">Para onde vai a arrecadação</h3>
+            <div class="efeito-linha" id="efeitoLinha" aria-live="polite" aria-atomic="true"></div>
+            <div class="ano-sel" id="anoSel" role="group" aria-label="Ano da projeção">${ANOS.map(a => `<button type="button" data-ano="${a}" aria-pressed="${a === '2033'}">${a}</button>`).join('')}</div>
+            <h3 class="titulo-serie">Receita municipal com e sem reforma</h3>
             <div class="canvas-box canvas-serie"><canvas id="gSerie" role="img" aria-label="Gráfico de linhas com a receita realizada em 2025 e a projeção de 2029 a 2033 com e sem a reforma. Os mesmos valores estão na tabela ano a ano, em Detalhes do cálculo."></canvas></div>
-            <p class="nota-serie">Valores em R$ de 2025. Linha tracejada: cenário sem a reforma. Faixa cinza: 2026 a 2028, sem projeção. O eixo vertical não começa em zero, para destacar a diferença entre os cenários.</p>
-            <div class="ano-sel" id="anoSel" role="group" aria-label="Ano em destaque no gráfico"><span>Ver o ano</span>${ANOS.map(a => `<button type="button" data-ano="${a}" aria-pressed="${a === '2033'}">${a}</button>`).join('')}</div>
-            <div class="efeito-linha" id="efeitoLinha" aria-live="polite"></div>
-            <div class="leitura-dados"><h4>Como a reforma tributária afeta a receita de ${nomeSeg}?</h4>${leituraMunicipio(m, base)}</div>
+            <p class="nota-serie">A linha tracejada representa o cenário sem reforma. A faixa cinza indica os anos sem projeção, de 2026 a 2028. A escala vertical não parte de zero.</p>
+            <div class="leitura-dados"><h4 id="leituraTitulo"></h4>
+                <div class="leitura-corpo"><div class="leitura-lead" id="leituraAno"></div>
+                    <details class="leitura-mais" id="leituraMais"><summary>Como ler o gráfico</summary>
+                        <div class="leitura-resto">
+                            <p>A linha tracejada mostra quanto o município receberia de ISS e cota-parte do ICMS se mantivesse sua participação de 2025 na arrecadação nacional desses tributos.</p>
+                            <p>A linha contínua inclui a receita do IBS e a parcela do ISS e do ICMS que permanece até 2032. A distância entre as linhas indica o ganho ou a perda em cada ano.</p>
+                            <p class="como-ler"><a href="#" data-tab="metodologia" data-depois="met-5">Como calcular o ganho ou a perda →</a></p>
+                        </div>
+                    </details>
+                </div>
+            </div>
         </div>
         ${painelSeguro}
-        <h3 class="capitulo" id="cap-porque">Por que o resultado é este</h3>
-        <div class="panel" id="painelDecomp" hidden><h3 id="decompTit">O que explica a diferença</h3><p class="panel-sub">A diferença entre a receita com e sem reforma vem de quatro fontes. Cada barra mostra quanto uma delas soma ou subtrai, no ano escolhido no gráfico.</p><div id="decompCorpo"></div></div>
+        <h3 class="capitulo" id="cap-porque">O que explica o ganho ou a perda?</h3>
+        <div class="panel" id="painelDecomp" hidden><h3 id="decompTit">O que explica a diferença</h3><p class="panel-sub">Cada barra mostra quanto um dos quatro componentes aumenta ou reduz a receita do município em relação ao cenário sem reforma.</p><div id="decompCorpo"></div></div>
         ${painelParticipacaoHtml(m, base)}
         <div class="panel">
             <div class="panel-head"><div><h3>De onde vem a receita</h3><p class="panel-sub">Quanto ainda vem do ISS e da cota-parte do ICMS e quanto já vem do IBS, de 2029 a 2033.</p></div>
@@ -1069,11 +1189,11 @@ function renderFicha(cod, base, m) {
         <div class="detalhes" id="cap-detalhes">
             <h3 class="detalhes-tit">Detalhes do cálculo</h3>
             <details><summary>Ano a ano, 2029–2033</summary>
-                <div class="table-wrap"><table class="dados"><thead><tr><th>Ano</th><th>Sem a reforma</th><th>Com a reforma</th><th>Diferença</th><th>Variação</th></tr></thead><tbody>${linhas}</tbody></table></div></details>
+                <div class="table-wrap"><table class="dados serie-anual"><thead><tr><th>Ano</th><th>Sem a reforma</th><th>Com a reforma</th><th>Diferença</th><th>Variação</th></tr></thead><tbody>${linhas}</tbody></table></div></details>
             <details id="detCoef"><summary>Coeficientes: histórico e de destino</summary>
-                <p class="panel-sub">O coeficiente histórico e o de destino, ponderados pelo cronograma do ADCT (o histórico rege 80% do IBS até 2032 e 90% em 2033; o de destino, o que sobra depois do Seguro-Receita: 19% e 9,5%), definem a fatia deste município no IBS. A participação de referência de 2025 não entra nessa fatia: é a base do cenário sem reforma.</p>${coefTilesHtml(m)}</details>
+                <p class="panel-sub">Os coeficientes histórico e de destino determinam a participação municipal na distribuição do IBS. A participação de 2025 serve de referência para estimar quanto o município receberia sem a reforma.</p>${coefTilesHtml(m)}</details>
             ${seg33 > 0 ? '' : `<details><summary>Seguro-Receita</summary>
-                <p class="panel-sub">O fundo equivale a 5% do IBS que não é distribuído pelo critério histórico e é repartido entre os entes de menor razão entre o IBS pelo destino e a receita média de referência, até igualar essa razão.</p>${seguroCardHtml(m.repasse_seguro_receita_por_ano, m.pos_por_ano)}</details>`}
+                <p class="panel-sub">O Seguro-Receita compensa os entes que menos receberiam pelo critério de destino em relação à sua receita média de referência ajustada. O fundo recebe 5% da parcela do IBS que resta após a retenção pelo critério histórico.</p>${seguroCardHtml(m.repasse_seguro_receita_por_ano, m.pos_por_ano)}</details>`}
             <details id="detHist"><summary>Receita de referência: ISS e cota-parte do ICMS</summary>
                 <p class="panel-sub">É a receita de referência do município, na definição da lei (LC 227/2026, art. 115): o ISS que ele arrecada e a cota-parte do ICMS que recebe do estado (SICONFI, DCA). A média dos oito anos de 2019 a 2026, com 2026 estimado, é a base do coeficiente histórico. <a href="#" data-abrir="detCoef">Ver o coeficiente histórico →</a></p>${historicoTableHtml(m.historico_por_ano, m.estimativa_2026)}</details>
             <button type="button" class="memo-link" id="btnMemoria">Ver a memória de cálculo deste município →</button>
@@ -1082,17 +1202,23 @@ function renderFicha(cod, base, m) {
             <div class="acoes-fim"><button class="btn btn-gold" type="button" id="btnPdf">Salvar em PDF</button><button class="btn btn-ghost" type="button" id="btnCompartilhar">Compartilhar</button><a class="btn btn-ghost" href="#" data-tab="agenda">Ver os prazos da reforma</a>${CONFIG.whatsapp ? `<a class="btn btn-ghost" data-contato="whatsapp" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('Olá! Vim pelo painel Municípios na Reforma e tenho uma pergunta sobre ' + base.nome + '/' + base.uf + '.')}" target="_blank" rel="noopener">Enviar uma pergunta ou correção</a>` : ''}</div></div>
         <p class="print-credito">Municípios na Reforma · municipiosnareforma.com.br${CONFIG.email ? ' · ' + CONFIG.email : ''}</p>`;
 
+    document.querySelectorAll('#fichaCorpo .serie-anual, #fichaCorpo .tab-hist').forEach(rotularTabela);
+    document.querySelectorAll('.cap-nav a').forEach(a => a.addEventListener('click', e => {
+        e.preventDefault();
+        $(a.hash.slice(1)).scrollIntoView({block: 'start'});
+    }));
     $('btnMemoria').addEventListener('click', () => { track('abrir_memoria', {municipio_codigo: cod}); abrirMemoria(cod); });
     document.querySelectorAll('#cap-proximos [data-contato]').forEach(a => a.addEventListener('click', () => track('clique_contato', {canal: a.dataset.contato, municipio_codigo: cod, local: 'ficha'})));
     $('btnCopiar').addEventListener('click', e => {
-        const url = location.origin + location.pathname + '?m=' + cod;
+        const url = location.origin + location.pathname + rotaFicha(cod, anoFicha);
         (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { e.target.textContent = 'Link copiado'; }, () => { prompt('Copie o link:', url); });
         track('copiar_link', {municipio_codigo: cod});
     });
     $('btnImprimir').addEventListener('click', () => { track('imprimir_ficha', {municipio_codigo: cod}); window.print(); });
     $('btnPdf').addEventListener('click', () => { track('imprimir_ficha', {municipio_codigo: cod}); window.print(); });
     $('btnCompartilhar').addEventListener('click', () => {
-        const url = location.origin + location.pathname + '?m=' + cod, texto = base.nome + ': ' + fmtPct(v33) + ' na receita em 2033 com a reforma tributária (estimativa).';
+        const url = location.origin + location.pathname + rotaFicha(cod, anoFicha);
+        const texto = base.nome + ' (' + base.uf + ') · Efeito estimado da reforma tributária de ' + fmtPct(m.variacao_por_ano[anoFicha]) + ' em relação à receita de ISS e cota-parte do ICMS estimada para ' + anoFicha + ' sem a reforma tributária.';
         track('compartilhar', {municipio_codigo: cod});
         if (navigator.share) navigator.share({title: 'Municípios na Reforma', text: texto, url}).catch(() => {});
         else window.open('https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url), '_blank', 'noopener');
@@ -1101,10 +1227,23 @@ function renderFicha(cod, base, m) {
         const v = m.variacao_por_ano[ano], d = m.pos_por_ano[ano] - m.contrafactual_por_ano[ano], sg = (m.repasse_seguro_receita_por_ano || {})[ano] || 0;
         const neu = Math.abs(v) <= 0.0005, cls = clsSinal(v);
         const tag = sg > 0 && v > 0.0005 && seguroEfetivo(m, ano) > d ? '<span class="tag-seg">Depende do Seguro-Receita</span>' : sg > 0 ? '<span class="tag-seg tag-seg-leve">Recebe Seguro-Receita</span>' : '';
-        return `<div class="efeito ${cls}"><em class="selo">${neu ? 'Receita estável' : v < 0 ? 'Perda estimada' : 'Ganho estimado'}</em><b>${fmtPct(v)}</b><span>em ${ano}</span><span>${neu ? '' : (d > 0 ? '+' : '') + fmtMoney(d) + ' ao ano'}</span>${tag}</div>`;
+        return `<div class="efeito ${cls}"><em class="selo">${neu ? 'Diferença próxima de zero' : v < 0 ? 'Perda estimada' : 'Ganho estimado'}</em><b>${fmtPct(v)}</b><span>em ${ano}</span>
+                <strong>${d > 0 ? '+' : ''}${fmtMoney(d)} ao ano</strong></div>
+            <dl class="cenarios">
+                <div><dt>Com reforma</dt><dd>${fmtMoneyFino(m.pos_por_ano[ano])}</dd></div>
+                <div><dt>Sem reforma</dt><dd>${fmtMoneyFino(m.contrafactual_por_ano[ano])}</dd></div>
+            </dl>
+            <div class="base-efeito"><span>O cenário sem reforma inclui apenas o ISS e a cota-parte do ICMS. Valores a preços de 2025.</span>${tag}</div>`;
     };
     const selecionarAno = ano => {
+        if (ano !== anoFicha) {
+            anoFicha = ano;
+            registrarTela('municipio', true);
+            $('btnCopiar').textContent = 'Copiar link';
+        }
         $('efeitoLinha').innerHTML = efeitoAno(ano);
+        $('leituraTitulo').textContent = 'Efeito estimado da reforma em ' + ano;
+        $('leituraAno').innerHTML = leituraMunicipio(m, base, ano);
         document.querySelectorAll('#anoSel button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ano === ano));
         if (grafSerie) { grafSerie.anoSel = ano; grafSerie.draw(); }
         const dh = decompHtml(m, ano), pd = $('painelDecomp');
@@ -1113,10 +1252,10 @@ function renderFicha(cod, base, m) {
     document.querySelectorAll('#anoSel button').forEach(b => b.addEventListener('click', () => selecionarAno(b.dataset.ano)));
     const mais = $('leituraMais'), larga = matchMedia('(min-width: 900px)');
     if (mais) { mais.open = larga.matches; larga.onchange = e => { mais.open = e.matches; }; }
-    const comGraficos = () => { desenharGraficos(m, selecionarAno); selecionarAno('2033'); iniciarSens(cod, base, m); };
+    const comGraficos = () => { desenharGraficos(m, selecionarAno); selecionarAno(anoFicha); iniciarSens(cod, base, m); };
     if (typeof Chart !== 'undefined') comGraficos();
     else {      // a biblioteca de gráficos só é pedida quando a primeira ficha é aberta (ou em segundo plano, depois da primeira tela)
-        selecionarAno('2033');
+        selecionarAno(anoFicha);
         carregarChart().catch(() => {}).then(() => { if (ATUAL === cod && $('gSerie')) comGraficos(); });
     }
     carregarMalha().then(() => {
@@ -1257,9 +1396,9 @@ function desenharGraficos(m, aoEscolherAno) {
         const cab = ANOS.map(a => `<th>${a}</th>`).join('');
         const corpo = COMP_ROTULOS.map(([k, rot]) => `<tr><td>${rot}</td>${ANOS.map(a => {
             const r = m.componentes_por_ano[a] || {}, tot = (r.origem || 0) + (r.cpt || 0) + (r.destino || 0) + (r.seguro || 0), v = r[k] || 0;
-            return `<td>${pct ? (tot ? (v / tot * 100).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%' : '—') : fmtMoney(v)}</td>`;
+            return `<td data-rotulo="${a}">${pct ? (tot ? (v / tot * 100).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%' : '—') : fmtMoney(v)}</td>`;
         }).join('')}</tr>`).join('');
-        return `<table class="dados"><thead><tr><th>Categoria</th>${cab}</tr></thead><tbody>${corpo}</tbody></table>`;
+        return `<table class="dados adaptavel"><thead><tr><th>Categoria</th>${cab}</tr></thead><tbody>${corpo}</tbody></table>`;
     };
     let modo = 'pct';
     $('compTabela').innerHTML = tabelaComp(true);
@@ -1456,6 +1595,7 @@ function renderCadastro() {
 }
 
 function renderMemoria() {
+    if ($('view-memoria').classList.contains('active')) registrarTela('memoria', true);
     document.querySelectorAll('#memoAbas button').forEach(b => b.classList.toggle('active', b.dataset.secao === MEMO.secao));
     const alvo = $('memoConteudo');
     const barrada = precisaCadastro();
@@ -1487,16 +1627,11 @@ function renderMemoria() {
 }
 
 
-/* Botão flutuante do WhatsApp: canal de contato fora das fichas e dos dados. A mensagem leva o município em foco. */
+/* Botão do WhatsApp: canal de contato fora das fichas e dos dados. A mensagem leva o município em foco. */
 function iniciarZap() {
     const zap = $('zap');
     if (!CONFIG.whatsapp) return;
     zap.hidden = false;
-    const celular = window.matchMedia('(max-width: 700px)');
-    const recolher = () => zap.classList.toggle('zap-recolhido', celular.matches && window.scrollY < 480);
-    window.addEventListener('scroll', recolher, {passive: true});
-    celular.addEventListener('change', recolher);
-    recolher();
     const mensagem = () => {
         const m = municipioEmFoco();
         return m ? 'Olá! Vim pelo painel Municípios na Reforma e tenho uma pergunta sobre ' + m.nome + '/' + m.uf + '.'
@@ -1505,7 +1640,7 @@ function iniciarZap() {
     const atualizar = () => { zap.href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(mensagem()); };
     atualizar();
     ['pointerdown', 'focus', 'mouseover'].forEach(ev => zap.addEventListener(ev, atualizar));      // o link já sai atualizado no toque ou no clique
-    zap.addEventListener('click', () => { atualizar(); const m = municipioEmFoco(); track('clique_contato', {canal: 'whatsapp', municipio_codigo: m ? m.cod : '', local: 'flutuante'}); });
+    zap.addEventListener('click', () => { atualizar(); const m = municipioEmFoco(); track('clique_contato', {canal: 'whatsapp', municipio_codigo: m ? m.cod : '', local: 'cabecalho'}); });
 }
 
 

@@ -1,0 +1,220 @@
+{
+  "_leia_me": "Configuração da busca diária da página Na mídia. 'consultas' vão ao Google Notícias; 'buscas_diretas' usam a busca dos próprios veículos (feeds de sites WordPress), que já trazem o texto da matéria; 'mapas_do_site' lista os veículos cujos mapas do site (sitemaps) o robô lê para abrir, uma a uma, as matérias novas das seções indicadas em 'secoes' (dos últimos 'janela_mapas_dias' dias), respeitando o robots.txt de cada um; 'conferir_texto' lista os sites cujas páginas o robô abre para conferir a menção, e 'indice_slug' diz onde achar o endereço direto de uma matéria vista no Google Notícias. Uma menção é confirmada quando o nome aparece no texto perto de um termo de 'contexto_texto' (e longe dos de 'homonimos_texto'), e com 'publicar_confiaveis' em true ela entra direto no site, salvo nos endereços de 'revisar_enderecos' (colunas sociais), que ficam pendentes. Sem texto para conferir, menções com o nome completo em veículo conhecido entram direto e as demais ficam pendentes até a revisão. 'homonimos' são termos que, no título, indicam outra pessoa (o item é ignorado). Uma fonte de 'mapas_do_site' com 'indice' (em vez de mapa) é uma página-índice em HTML, como a lista de notícias do Corecon-ES: o robô abre os posts dos últimos 'janela_mapas_dias' dias cujo endereço contém 'padrao'. 'institucionais' lista os sites cujas menções entram como Institucional.",
+  "janela_dias": 14,
+  "janela_mapas_dias": 3,
+  "tempo_mapas_minutos": 8,
+  "publicar_confiaveis": true,
+  "consultas": [
+    "\"Eduardo Reis Araújo\"",
+    "\"Eduardo Reis Araujo\"",
+    "\"Eduardo Araújo\" economista",
+    "\"Eduardo Araujo\" economista",
+    "\"Eduardo Araújo\" Sefaz",
+    "\"Eduardo Araújo\" \"Tesouro Estadual\"",
+    "\"Eduardo Araújo\" Fucape",
+    "\"Eduardo Araújo\" \"reforma tributária\" \"Espírito Santo\"",
+    "\"Eduardo Araújo\" site:agazeta.com.br",
+    "\"Eduardo Araujo\" site:agazeta.com.br",
+    "\"Eduardo Araújo\" site:folhavitoria.com.br",
+    "\"Eduardo Araújo\" site:g1.globo.com economista",
+    "\"Eduardo Araújo\" site:esbrasil.com.br",
+    "\"eduardoreisaraujo.com.br\"",
+    "\"Eduardo Araújo\" Corecon",
+    "\"Eduardo Reis Araújo\" Cofecon"
+  ],
+  "buscas_diretas": [
+    {
+      "veiculo": "A Tribuna (Tribuna Online)",
+      "feed": "https://tribunaonline.com.br/?s={q}&feed=rss2&orderby=date&order=DESC"
+    },
+    {
+      "veiculo": "ES Brasil",
+      "feed": "https://esbrasil.com.br/?s={q}&feed=rss2&orderby=date&order=DESC"
+    },
+    {
+      "veiculo": "ES Hoje",
+      "feed": "https://eshoje.com.br/?s={q}&feed=rss2&orderby=date&order=DESC"
+    }
+  ],
+  "mapas_do_site": [
+    {
+      "veiculo": "A Gazeta",
+      "mapa_mensal": "https://www.agazeta.com.br/sitemap_POSTS_{ano}-{mes}.xml",
+      "secoes": [
+        "es/economia/",
+        "economia/",
+        "dinheiro/",
+        "ta-no-lucro/",
+        "imoveis/",
+        "concursos-e-empregos/",
+        "es/politica/",
+        "es/cotidiano/",
+        "es/gv/",
+        "es/agro/",
+        "agora/",
+        "brasil/",
+        "anuario/",
+        "artigos/",
+        "conteudo-de-marca/",
+        "meio-ambiente/",
+        "colunas/abdo-filho/",
+        "colunas/pelo-mercado/",
+        "colunas/vitor-vogas/",
+        "colunas/leticia-goncalves/",
+        "colunas/beatriz-seixas/",
+        "colunas/leonel-ximenes/",
+        "colunas/metro-quadrado/"
+      ],
+      "max_paginas": 300,
+      "pausa": 0.5,
+      "excluir": [
+        "/seu-dinheiro/",
+        "/amp/",
+        "/json",
+        "/live/",
+        "/comentaristas/",
+        "/entrevistas/",
+        "/reportagens/"
+      ]
+    },
+    {
+      "veiculo": "g1",
+      "mapa_diario": "https://g1.globo.com/sitemap/g1/{ano}/{mes}/{dia}_{n}.xml",
+      "partes_por_dia": 3,
+      "exigir": [
+        "/es/espirito-santo/",
+        "/noticia/"
+      ],
+      "excluir": [
+        "/video/"
+      ],
+      "max_paginas": 150,
+      "pausa": 0.5
+    },
+    {
+      "veiculo": "Corecon-ES",
+      "indice": "https://corecon-es.org.br/blog/blog.html",
+      "padrao": "/blog/",
+      "excluir": [
+        "/blog/blog.html"
+      ],
+      "max_paginas": 20,
+      "pausa": 1
+    }
+  ],
+  "termos_diretos": [
+    "\"Eduardo Araújo\"",
+    "\"Eduardo Araujo\""
+  ],
+  "conferir_texto": [
+    "agazeta.com.br",
+    "tribunaonline.com.br"
+  ],
+  "indice_slug": {
+    "agazeta.com.br": "https://www.agazeta.com.br/sitemap_POSTS_{ano}-{mes}.xml"
+  },
+  "nome_completo": [
+    "eduardo reis araujo"
+  ],
+  "contexto": [
+    "economista",
+    "sefaz",
+    "tesouro estadual",
+    "fucape",
+    "oxford",
+    "corecon",
+    "cofecon",
+    "financas",
+    "fiscal",
+    "tributar",
+    "ibs",
+    "espirito santo",
+    "capixaba",
+    "auditor de financas"
+  ],
+  "contexto_texto": [
+    "economista",
+    "fucape",
+    "oxford",
+    "tesouro estadual",
+    "consultor do tesouro",
+    "conselheiro do tesouro",
+    "sefaz",
+    "secretaria da fazenda",
+    "auditor de financas",
+    "corecon",
+    "cofecon",
+    "conselho federal de economia",
+    "conselho regional de economia",
+    "politicas publicas",
+    "professor de economia"
+  ],
+  "homonimos": [
+    "cantor",
+    "jovem guarda",
+    "sertanej",
+    "sergio reis",
+    "bolsonaro",
+    "deputado",
+    "ernesto araujo",
+    "futebol",
+    "goleiro",
+    "atacante",
+    "zagueiro",
+    "volante",
+    "treinador",
+    "show",
+    "musica",
+    "o bom",
+    "golpe",
+    "policia federal",
+    "pf investiga",
+    "novela",
+    "ator",
+    "stjd",
+    "vestibular",
+    "revolusolar",
+    "seguranca da informacao",
+    "louvor",
+    "milicia",
+    "frevo",
+    "tax all",
+    "febrac"
+  ],
+  "veiculos_conhecidos": [
+    "agazeta.com.br",
+    "tribunaonline.com.br",
+    "folhavitoria.com.br",
+    "eshoje.com.br",
+    "esbrasil.com.br",
+    "seculodiario.com.br",
+    "gazetadopovo.com.br",
+    "g1.globo.com",
+    "sefaz.es.gov.br",
+    "es.gov.br",
+    "cofecon.org.br",
+    "fucape.br",
+    "corecon-es.org.br"
+  ],
+  "homonimos_texto": [
+    "revolusolar",
+    "tax all",
+    "febrac",
+    "seguranca da informacao",
+    "engeform",
+    "subprocurador",
+    "secretario de industria",
+    "jovem guarda",
+    "cantor"
+  ],
+  "revisar_enderecos": [
+    "eshoje.com.br/sociedade/",
+    "eshoje.com.br/nodegravata/",
+    "folhavitoria.com.br/social/",
+    "agazeta.com.br/colunas/leonel-ximenes/"
+  ],
+  "institucionais": [
+    "corecon-es.org.br",
+    "cofecon.org.br"
+  ]
+}

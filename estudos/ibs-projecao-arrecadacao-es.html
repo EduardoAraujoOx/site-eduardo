@@ -230,6 +230,7 @@
                 três cenários diferenciados pela incerteza principal: a magnitude do efeito da mudança do
                 critério de distribuição do ICMS (origem) para o IBS (destino).
             </p>
+            <aside class="ressalva-editorial" role="note" aria-label="Ressalva" style="max-width:860px;margin:1.25rem 0 0;padding:.85rem 1rem;border:1px solid rgba(212,175,55,.35);border-left:3px solid #d4af37;border-radius:6px;background:rgba(212,175,55,.07);font-size:.86rem;line-height:1.55;color:inherit;text-align:left"><strong>Ressalva.</strong> Os estudos publicados neste site têm caráter técnico e analítico e não representam posicionamentos oficiais das instituições às quais o autor está vinculado. As estimativas apresentadas não constituem projeções oficiais. As fontes de informação, premissas e limitações metodológicas são identificadas em cada estudo.</aside>
         </section>
 
         <section class="study-content">
@@ -517,7 +518,7 @@
                     <tbody>
                         <tr><td>$\text{TotalBR}_{2025}$</td><td>Soma nacional ICMS + ISS + FECOP (DCA 2025): ano-base dos coeficientes de participação (φ^neutro, φ^CPT, φ^dest), fixos; a base efetivamente distribuída ano a ano vem do Estudo 11 e cresce com o PIB</td><td id="vt-totalBR">—</td></tr>
                         <tr><td>$\varphi^{neutro}_{ES}$</td><td>$r_0^{2025}/\text{TotalBR}_{2025}$: participação ES pelo critério de origem em 2025; base do ICMS residual e do Cenário 3</td><td id="vt-neutroES">—</td></tr>
-                        <tr><td>$\varphi^{CPT}_{ES}$</td><td><code>coeficientes-uf.json</code>: participação histórica 2019–2026 (2026 estimado pelo RREO; a média de 2019–2025 é a validada contra a Nota Técnica nº 02/2026); base do IBSt ($\lambda_{ES} &lt; 1$, determinístico)</td><td id="vt-cptES">—</td></tr>
+                        <tr><td>$\varphi^{CPT}_{ES}$</td><td><code>coeficientes-uf.json</code>: participação histórica 2019–2026 (2026 estimado pelo RREO; a média de 2019–2025 é a observada no DCA); base do IBSt ($\lambda_{ES} &lt; 1$, determinístico)</td><td id="vt-cptES">—</td></tr>
                         <tr><td>$\varphi^{dest}_{ES}$</td><td>Participação ES pelo critério de destino/consumo, diferenciada por esfera (Estudo 06); base do IBSd; varia por cenário (incerto)</td><td id="vt-delta">—</td></tr>
                         <tr><td>$\lambda_{ES}$</td><td>$\varphi^{CPT}_{ES}/\varphi^{neutro}_{ES} = r_0^{avg}/r_0^{2025}$: indica que o ES cresceu acima da média nacional no período base, logo $\lambda &lt; 1$</td><td id="vt-lambda">—</td></tr>
                         <tr><td>$r_0^{2025}$</td><td>$\text{TotalBR}_{2025}\times\varphi^{neutro}_{ES}$, equivalente a (ICMS − cota-parte declarada + FECOP)_ES 2025: valor monetário derivado</td><td id="vt-r0-2025">—</td></tr>
@@ -850,9 +851,8 @@
 
                 <p><sup>3</sup> <strong>FUNDEB: por que não deduzimos:</strong> a EC 132/2023 estende ao IBS a
                 vinculação ao FUNDEB na mesma proporção aplicada ao ICMS (20% da receita estadual), de forma
-                simétrica. Uma nota técnica consultada como referência comparativa (ASSEF/PI, 2026) deduz o FUNDEB
-                do IBS, mas não da base contrafactual de ICMS, gerando assimetria metodológica que superestima
-                a perda fiscal. Como a dedução é simétrica entre os dois regimes, ela se cancela no cálculo de Δ%.
+                simétrica. Se o FUNDEB fosse deduzido apenas do IBS e não da base contrafactual de ICMS, haveria assimetria metodológica que superestimaria
+a perda fiscal. Como a dedução é simétrica entre os dois regimes, ela se cancela no cálculo de Δ%.
                 A única dedução assimétrica real é o CGIBS (Fator 3). Por esse motivo, a receita estadual de
                 referência (r₀) não deduz FUNDEB em nenhum dos lados — só a cota-parte municipal declarada e soma
                 o FECOP, mesma base do Estudo 06.</p>
@@ -929,7 +929,7 @@
 
     // ── Coeficientes de participação (idêntico a computeParams() do Estudo 06) ─────────────
     // φ^neutro (2025, cota-parte declarada + FECOP), φ^CPT (2019-2025, coeficientes-uf.json,
-    // validado contra a Nota Técnica nº 02/2026) e φ^dest pleno estadual (estimativa própria,
+    // calculado a partir do DCA/Siconfi) e φ^dest pleno estadual (estimativa própria,
     // POF 2017-2018 x Censo 2022, Estudo 13) — os mesmos coeficientes usados no Estudo 06/12,
     // calculados aqui só para a esfera "estado" das 27 UFs (o Estudo 03 nunca teve fatia
     // municipal própria); a fatia municipal entra apenas para a fração estado/município do
@@ -1259,7 +1259,7 @@
             secHead('A. Base nacional 2029 (Estudo 11) e coeficientes de participação do ES'),
             rowSame('Referência 2029 = ICMS residual + IBS bruto (Estudo 11)', 'Cresce a cada ano com o PIB — não é mais uma base fixa em 2025', nac2029.icms_iss_residual + nac2029.ibs_bruto),
             rowStatic('φ^neutro_ES (2025, cota-parte declarada + FECOP)', 'Participação ES pelo critério de origem, mesma base do Estudo 06', `${(coefNeutro*100).toFixed(4).replace('.',',')}%`),
-            rowStatic('φ^CPT_ES (coeficientes-uf.json, 2019–2026, com 2026 estimado)', 'Coeficiente de Participação de Transição, validado contra a Nota Técnica nº 02/2026', `${(coefCPT*100).toFixed(4).replace('.',',')}%`),
+            rowStatic('φ^CPT_ES (coeficientes-uf.json, 2019–2026, com 2026 estimado)', 'Coeficiente de Participação de Transição, calculado a partir do DCA/Siconfi', `${(coefCPT*100).toFixed(4).replace('.',',')}%`),
             rowStatic('λ_ES = φ^CPT_ES / φ^neutro_ES', 'ES cresceu acima da média nacional no período → λ < 1', `${lambda.toFixed(4).replace('.',',')} (${((lambda-1)*100).toFixed(2).replace('.', ',')}% vs. 2025)`),
 
             secHead('B. Referência sem reforma, 2029: Referência₂₀₂₉ × φ^neutro_ES'),

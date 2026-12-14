@@ -7,5 +7,5 @@ mkdir -p data
 cp -r ../data/painel-municipios ../data/memoria-calculo data/
 cp ../data/malha-municipios.json ../data/malha-uf.json \
    ../data/resultados-consolidados-ibs.json ../data/ibs-projecao-nacional.json \
-   ../data/cronograma-municipal.json ../data/cgibs-publicacoes.json ../data/cgibs-editorial.json \
+   ../data/alertas-dados.json ../data/cronograma-municipal.json ../data/cgibs-publicacoes.json ../data/cgibs-editorial.json \
    data/

@@ -7,7 +7,7 @@ elasticidade-renda e das compras.
   anterior = renda média x população (elasticidade 1, sem compras), calculado aqui com
              rateio_consumo_compras.pesos_consumo(eps=1);
   atual    = peso do rateio vigente (data/rateio-destino-municipios.json): mistura de consumo
-             esperado (eps = 0,80) e compras observadas, com o peso theta da UF.
+             esperado (eps = 0,86) e compras observadas, com o peso theta da UF.
 
 Entradas: compras-governamentais-dca.json, rateio-destino-municipios.json, painel-municipios/ES.json,
 censo-2022-renda-municipios.json e censo-2022-renda-mediana-municipios.json.
