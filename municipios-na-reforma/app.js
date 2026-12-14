@@ -282,11 +282,11 @@ function definirEscopo(uf, nivel) {
 
 function renderCabecalhoMapa() {
     if (nivelAtual() === 'uf') {
-        $('tituloMapa').textContent = 'Variação da receita municipal por estado em 2033';
-        $('subMapa').textContent = 'Receita das prefeituras de cada estado (ISS mais cota-parte do ICMS), somada, contra o cenário sem a reforma. Clique num estado para ver os municípios.';
+        $('tituloMapa').textContent = 'Ganhos e perdas dos municípios por estado em 2033';
+        $('subMapa').textContent = 'A cor indica quanto os municípios de cada estado, em conjunto, ganhariam ou perderiam em relação ao cenário sem reforma. Selecione um estado para ver seus municípios.';
     } else {
-        $('tituloMapa').textContent = ESCOPO === 'BR' ? 'Variação da receita municipal em 2033' : 'Variação da receita municipal em 2033, ' + emUF(ESCOPO);
-        $('subMapa').textContent = 'Cada município colorido pela variação da própria receita contra o cenário sem a reforma. Clique para abrir a ficha, ou busque pelo nome.';
+        $('tituloMapa').textContent = ESCOPO === 'BR' ? 'Ganhos e perdas por município em 2033' : 'Ganhos e perdas por município em 2033, ' + emUF(ESCOPO);
+        $('subMapa').textContent = 'A cor indica a diferença percentual entre a receita com a reforma e a que o município receberia com o ISS e a cota-parte do ICMS em 2033.';
     }
 }
 
@@ -402,7 +402,7 @@ function renderContexto() {
     partes.push(`<span>${nome}: <b>${fmtInt(escopo.length)}</b> municípios${ok.length < escopo.length ? ', <b>' + fmtInt(ok.length) + '</b> com base de 2025' : ''}</span>`,
         `<span><b class="neg">${fmtInt(perdem)}</b> de ${fmtInt(ok.length)} municípios (<b>${fmtPctSimples(perdem / ok.length)}</b>) têm receita menor em 2033 do que teriam sem a reforma</span>`,
         `<span>Variação mediana: <b class="${clsSinal(mediana)}">${fmtPct(mediana)}</b></span>`);
-    if (ESCOPO !== 'BR' && AGG[ESCOPO] != null) partes.push(`<span>Receita municipal agregada ${esc(DE_UF[ESCOPO])}: <b class="${clsSinal(AGG[ESCOPO])}">${fmtPct(AGG[ESCOPO])}</b></span>`);
+    if (ESCOPO !== 'BR' && AGG[ESCOPO] != null) partes.push(`<span>Variação da receita dos municípios em conjunto ${esc(DE_UF[ESCOPO])}: <b class="${clsSinal(AGG[ESCOPO])}">${fmtPct(AGG[ESCOPO])}</b></span>`);
     $('contexto').innerHTML = partes.join('');
 }
 
@@ -459,9 +459,9 @@ async function renderRankUF() {
     const mediana = ord.length ? (ord.length % 2 ? ord[(ord.length - 1) / 2] : (ord[ord.length / 2 - 1] + ord[ord.length / 2]) / 2) : null;
     $('rankResumo').innerHTML = [
         `<span><b>${fmtInt(noEstado.length)}</b> municípios ${esc(emUF(uf))}</span>`,
-        `<span><b class="neg">${fmtInt(perdem)}</b> de ${fmtInt(confiaveis.length)} municípios (<b>${fmtPctSimples(perdem / Math.max(confiaveis.length, 1))}</b>) têm receita menor em 2033</span>`,
+        `<span><b class="neg">${fmtInt(perdem)}</b> de ${fmtInt(confiaveis.length)} municípios (<b>${fmtPctSimples(perdem / Math.max(confiaveis.length, 1))}</b>) receberiam menos com a reforma em 2033</span>`,
         mediana != null ? `<span>Variação mediana: <b class="${clsSinal(mediana)}">${fmtPct(mediana)}</b></span>` : '',
-        AGG[uf] != null ? `<span>Receita municipal agregada: <b class="${clsSinal(AGG[uf])}">${fmtPct(AGG[uf])}</b></span>` : ''
+        AGG[uf] != null ? `<span>Variação da receita dos municípios em conjunto: <b class="${clsSinal(AGG[uf])}">${fmtPct(AGG[uf])}</b></span>` : ''
     ].join('');
 
     const crit = (RANK_PEQ ? 'Municípios com ao menos 5 anos de dados e base de 2025' : 'Municípios com ao menos 10 mil habitantes, 5 anos de dados e base de 2025')
@@ -572,7 +572,7 @@ function tipMunicipio(m) {
     const d = DADOS_UF[m.uf] && DADOS_UF[m.uf][m.cod];
     const dif = d ? d.pos_por_ano['2033'] - d.contrafactual_por_ano['2033'] : null;
     const rk = RANK[m.cod];
-    return `<b>${esc(m.nome)} · ${m.uf}</b><span class="v ${clsSinal(m.v)}">${fmtPct(m.v)}</span><small>da receita em 2033, contra o cenário sem a reforma</small>`
+    return `<b>${esc(m.nome)} · ${m.uf}</b><span class="v ${clsSinal(m.v)}">${fmtPct(m.v)}</span><small>em relação à receita de ISS e cota-parte do ICMS projetada para 2033 sem a reforma</small>`
         + (d ? `<small>${fmtMoney(Math.abs(dif))} por ano ${dif < 0 ? 'a menos' : 'a mais'} · ${fmtInt(d.pop_media)} habitantes</small>` : '')
         + (rk ? `<small>${fmtInt(rk.pos)}º entre ${fmtInt(rk.n)} municípios de ${m.uf} com base de 2025${totalUF(m.uf) > rk.n ? ' (de ' + fmtInt(totalUF(m.uf)) + ')' : ''}</small>` : '')
         + '<em>Clique para ver a ficha →</em>';
@@ -773,7 +773,7 @@ function criarMapa(svgEl, wrapEl, tipEl, opt) {
                 const c = contagemUF(uf);
                 tipEl.innerHTML = AGG[uf] == null
                     ? `<b>${esc(NOMES_UF[uf])}</b><small>Sem esfera municipal própria: o Distrito Federal não entra na projeção municipal.</small>`
-                    : `<b>${esc(NOMES_UF[uf])}</b><span class="v ${clsSinal(AGG[uf])}">${fmtPct(AGG[uf])}</span><small>receita das prefeituras somada, em 2033, contra o cenário sem a reforma</small><small>${txtPerdem({perdem: c.perdem, n: c.n, total: totalUF(uf)})}</small><em>Clique para ver os municípios →</em>`;
+                    : `<b>${esc(NOMES_UF[uf])}</b><span class="v ${clsSinal(AGG[uf])}">${fmtPct(AGG[uf])}</span><small>de variação na soma das receitas municipais em relação ao cenário sem reforma em 2033</small><small>${txtPerdem({perdem: c.perdem, n: c.n, total: totalUF(uf)})}</small><em>Clique para ver os municípios →</em>`;
             } else {
                 const m = POR_COD[cod];
                 tipEl.innerHTML = m ? tipMunicipio(m) : '<b>Sem esfera municipal própria</b><small>Este território não entra na projeção municipal.</small>';
@@ -825,9 +825,9 @@ function municipiosDaUF(uf) {
 
 function coefTilesHtml(m) {
     return `<div class="coef-grid">
-        <div class="coef"><span>Participação de referência, 2025</span><b>${fmtPctPlain(m.coef_neutro_pct)}</b><small>A fatia deste ente em 2025, sem a reforma: é a base do cenário sem reforma.</small></div>
-        <div class="coef"><span>Coeficiente histórico</span><b>${fmtPctPlain(m.coef_cpt_pct)}</b><small>Razão entre a receita média de referência do ente (ISS e cota-parte do ICMS, média de 2019 a 2026, com 2026 estimado) e a de todos os entes (LC 227/2026, arts. 114 e 115). Rege 80% do IBS até 2032 e 90% em 2033. <a href="#" data-abrir="detHist">Ver a receita usada →</a></small></div>
-        <div class="coef"><span>Coeficiente de destino</span><b>${fmtPctPlain(m.coef_pleno_pct)}</b><small>Estimativa do painel, baseada no consumo estimado (população e renda, com a POF), nas compras da prefeitura e na cota-parte do IBS estadual. Rege 19% do IBS até 2032 e 9,5% em 2033, depois da retenção do Seguro-Receita; por inteiro, só em 2078.</small></div>
+        <div class="coef"><span>Participação de referência, 2025</span><b>${fmtPctPlain(m.coef_neutro_pct)}</b><small>Participação do município na arrecadação nacional de ICMS e ISS em 2025. O modelo mantém esse percentual de 2029 a 2033 no cenário sem reforma.</small></div>
+        <div class="coef"><span>Coeficiente histórico</span><b>${fmtPctPlain(m.coef_cpt_pct)}</b><small>Participação do município na receita média de referência de todos os entes de 2019 a 2026, com estimativa para 2026. Esse critério distribui 80% do IBS entre 2029 e 2032 e 90% em 2033 (LC nº 227/2026, arts. 114 e 115). <a href="#" data-abrir="detHist">Ver a receita usada →</a></small></div>
+        <div class="coef"><span>Coeficiente de destino</span><b>${fmtPctPlain(m.coef_pleno_pct)}</b><small>Participação estimada a partir do consumo das famílias, das compras da prefeitura e da cota-parte do IBS estadual. Após a reserva para o Seguro-Receita, o critério de destino distribui 19% do IBS de 2029 a 2032 e 9,5% em 2033.</small></div>
     </div>`;
 }
 
@@ -836,17 +836,18 @@ function seguroCardHtml(repasse, posByYear) {
     const recebeAlgumAno = ANOS.some(a => ((repasse && repasse[a]) || 0) > 1);
     if (!recebeAlgumAno) {
         return `<div class="seguro-card"><div class="seguro-label">Seguro-Receita (ADCT art. 132)</div><div class="seguro-value muted">Não recebe</div>
-            <div class="seguro-note">Em 2029–2033, a razão entre o IBS que este ente receberia pelo critério de destino e a sua receita média de referência fica acima do nível de nivelamento em todos os anos; não há repasse.</div></div>`;
+            <div class="seguro-note">A simulação não prevê repasses para o município de 2029 a 2033. Em todos esses anos, os recursos disponíveis se esgotariam antes de alcançar o município.</div></div>`;
     }
     if (v2033 <= 1) {
         return `<div class="seguro-card recebe"><div class="seguro-label">Seguro-Receita (ADCT art. 132)</div><div class="seguro-value muted">Não recebe em 2033</div>
-            <div class="seguro-note">Recebeu repasse em anos anteriores da transição, mas deixa de receber a partir de 2033: a razão entre o IBS pelo critério de destino e a receita média de referência alcançou o nível de nivelamento daquele ano.</div></div>`;
+            <div class="seguro-note">A simulação prevê repasse em pelo menos um ano entre 2029 e 2032. Em 2033, o município ficaria fora do grupo atendido pelo fundo.</div></div>`;
     }
     const total2033 = posByYear && posByYear['2033'];
     const share = total2033 ? v2033 / total2033 * 100 : null;
     const anos = ANOS.filter(a => (repasse[a] || 0) > 1).map(a => a + ': ' + fmtMoney(repasse[a])).join(' · ');
     return `<div class="seguro-card recebe"><div class="seguro-label">Seguro-Receita (ADCT art. 132)</div><div class="seguro-value">${fmtMoney(v2033)}</div>
-        <div class="seguro-note">Repasse bruto em 2033, antes da dedução do financiamento do CGIBS${share != null ? ', equivalente a ' + share.toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '% da receita projetada do município no mesmo ano (o fundo nacional é de 5% do IBS, mas é repartido só entre os entes de menor razão)' : ''}. Série (bruta, em R$ de 2025): ${anos}. Veja a memória de cálculo para o nível de nivelamento de cada ano.</div></div>`;
+        <div class="seguro-note">Repasse bruto estimado para 2033${share != null ? ', equivalente a ' + share.toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '% da receita considerada na projeção municipal daquele ano' : ''}. A receita com reforma inclui o valor líquido, após a dedução da contribuição ao Comitê Gestor do IBS.</div>
+        <div class="seguro-note">Repasses brutos a preços de 2025 · ${anos}.</div></div></div>`;
 }
 
 /* Anos preenchidos fora da DCA (RREO anual ou estimativa a partir do ano anterior): uma frase que diz de onde veio cada componente. */
@@ -925,23 +926,19 @@ function partDados(m) {
 
 /* Texto que explica o porquê: compara a fatia de 2025 (a do cenário sem reforma) com a média de 2019 a 2026 (a do coeficiente histórico). */
 function explicaParticipacao(nome, d) {
-    const fecho = ' O resultado de 2033 também depende do critério de destino e do Seguro-Receita, mostrados nos blocos abaixo.';
-    if (d.s25 == null) return `Este município não tem o dado de 2025 no SICONFI, então não dá para comparar a fatia atual com a média. O painel usa a própria média como aproximação da fatia de 2025, e por isso o critério histórico, aqui, quase não altera o ponto de partida.` + fecho;
-    const r = d.coef / d.s25, vezes = r.toLocaleString('pt-BR', {maximumFractionDigits: 1});
-    const base = `Em 2025, a fatia de ${nome} na arrecadação nacional de ICMS e ISS foi de ${pctAdapt(d.s25)}. A média de 2019 a 2026 é de ${pctAdapt(d.coef)}`;
-    const regra = ' É essa média, e não o valor de 2025, que vira o coeficiente histórico, e em 2033 cerca de 90% do IBS ainda é repartido por ele. O cenário sem a reforma, ao contrário, mantém a fatia de 2025.';
-    if (r > 1.15) return `${base}, ${vezes} vez${r >= 2 ? 'es' : ''} a de 2025.${regra} Por isso a reforma preserva uma fatia maior do que o município tem hoje, e o critério histórico puxa o resultado para cima. Se o nível de 2025 for um novo patamar, o município ganha em relação ao cenário sem reforma; se a receita voltar ao patamar anterior, o ganho diminui ou desaparece.` + fecho;
-    if (r < 0.87) return `${base}, abaixo da fatia de 2025.${regra} Por isso a reforma devolve uma fatia menor do que o município tem hoje, e o critério histórico puxa o resultado para baixo. Se o nível de 2025 for um novo patamar, o município perde em relação ao cenário sem reforma; se for um pico passageiro, o efeito é menor.` + fecho;
-    return `${base}, parecida com a de 2025.${regra} Por isso o critério histórico quase não altera o ponto de partida do município.` + fecho;
+    if (d.s25 == null) return 'Na ausência do dado de 2025, o modelo usa o coeficiente histórico para estimar a participação do município naquele ano.';
+    const base = `Em 2025, ${nome} respondeu por ${pctAdapt(d.s25)} da arrecadação nacional de ICMS e ISS. Essa é a participação usada no cenário sem reforma. O coeficiente histórico é de ${pctAdapt(d.coef)}.`;
+    if (d.coef === d.s25) return base + ' Os dois critérios atribuem ao município a mesma participação.';
+    return base + ` Como o coeficiente histórico é ${d.coef > d.s25 ? 'superior' : 'inferior'} à participação de 2025, esse critério, isoladamente, ${d.coef > d.s25 ? 'aumenta' : 'reduz'} a receita projetada em relação ao cenário sem reforma.`;
 }
 
 function painelParticipacaoHtml(m, base) {
     const d = partDados(m); if (!d) return '';
     return `<div class="panel" id="painelPart"><h3>O coeficiente histórico</h3>
-        <p class="panel-sub">O coeficiente histórico rege 90% do IBS em 2033 (80% entre 2029 e 2032) e é a fatia que o município teve, em média, na receita de referência nacional (ISS e cota-parte do ICMS) de 2019 a 2026. O gráfico compara a fatia de cada ano com essa média.</p>
+        <p class="panel-sub">O coeficiente histórico determina quanto cada município recebe da parcela do IBS distribuída com base nas receitas de 2019 a 2026. Essa parcela corresponde a 80% do IBS de 2029 a 2032 e a 90% em 2033.</p>
         <div class="canvas-box canvas-part"><canvas id="gPart" role="img" aria-label="Gráfico de linhas com a participação de ${esc(base.nome)} na arrecadação nacional de 2019 a 2025, a estimativa de 2026 e a média de 2019 a 2026, que é o coeficiente histórico. Os valores estão na tabela da receita de referência, em Detalhes do cálculo."></canvas></div>
         <p class="leitura">${esc(explicaParticipacao(base.nome, d))}</p>
-        <p class="nota nota-grafico"><a href="#" data-abrir="detHist">Ver a conta, ano a ano, na tabela da receita de referência →</a></p>
+        <p class="nota nota-grafico"><a href="#" data-abrir="detHist">Consultar a receita de referência por ano →</a></p>
     </div>`;
 }
 
@@ -1022,33 +1019,24 @@ function decompHtml(m, ano) {
     };
     return `<ul class="decomp" role="list">${d.partes.map(linha).join('')}</ul>
         <div class="dc-total"><span>Diferença anual em ${ano}</span><b class="${total < 0 ? 'neg' : 'pos'}">${total > 0 ? '+' : ''}${fmtMoney(total)}</b></div>
-        <p class="leitura">O maior componente é ${maior.ref}, que ${maior.v < 0 ? 'reduz' : 'soma'} ${fmtMoney(Math.abs(maior.v))} à receita do ano em relação ao cenário sem reforma.</p>`;
+        <p class="leitura">O componente de maior impacto é ${maior.ref}. Em ${ano}, ele ${maior.v < 0 ? 'reduz' : 'aumenta'} a receita estimada em ${fmtMoney(Math.abs(maior.v))}.</p>`;
 }
 
-function leituraMunicipio(m, base) {
-    const nome = '<b>' + esc(base.nome) + '</b>';
-    const v29 = m.variacao_por_ano['2029'], v33 = m.variacao_por_ano['2033'];
-    const dif33 = m.pos_por_ano['2033'] - m.contrafactual_por_ano['2033'];
-    const rep = m.repasse_seguro_receita_por_ano || {};
-    const seg33 = rep['2033'] || 0;
-    const pos33 = m.pos_por_ano['2033'], neutra = Math.abs(v33) <= 0.0005, perde = v33 < 0;
-    const segEf33 = seguroEfetivo(m, '2033');
-    const depende = seg33 > 0 && v33 > 0.0005 && segEf33 > dif33;
-    // Resposta à pergunta do título, em poucas linhas: o resultado de 2033 e, se for o caso, de que ele depende.
-    const lead = [`Em 2033, a receita projetada de ${nome} alcança ${fmtMoneyFino(pos33)}, já incluindo a parcela de 25% do IBS estadual que cabe aos municípios. ` + (neutra
-        ? 'Esse valor é praticamente igual ao do cenário sem reforma.'
-        : `Esse valor é ${fmtPct(Math.abs(v33)).replace(/^[+−]/, '')} ${perde ? 'inferior' : 'superior'} ao cenário sem reforma, o equivalente a ${perde ? 'uma perda' : 'um ganho'} anual de ${fmtMoney(Math.abs(dif33))}.`)];
-    if (depende) lead.push(`Esse resultado depende do Seguro-Receita, o repasse compensatório do Comitê Gestor: sem ele, a receita ficaria ${fmtMoney(segEf33 - dif33)} abaixo do cenário sem reforma.`);
-    // O restante explica como ler o gráfico; no celular fica recolhido.
-    const resto = ['O gráfico apresenta os efeitos estimados da reforma tributária do consumo sobre as receitas municipais. As projeções consideram a substituição gradual do ISS e do ICMS pelo IBS e comparam os resultados com um cenário sem reforma.'];
-    if (Math.abs(v29) > 0.0005 || Math.abs(v33) > 0.0005) resto.push(`O efeito começa em ${fmtPct(v29)} em 2029 e chega a ${fmtPct(v33)} em 2033, de modo que a transição vai ${Math.abs(v33) > Math.abs(v29) ? 'ampliando' : 'reduzindo'} a diferença.`);
-    if (seg33 > 0) resto.push(`${nome} recebe ${fmtMoney(seg33)} do Seguro-Receita em 2033${depende ? ', mais do que o ganho' : ''}; o repasse compensatório do Comitê Gestor já está incluído nos números, depois da dedução do financiamento do CGIBS.`);
-    else resto.push(`${nome} não recebe Seguro-Receita no período, e o resultado vem da repartição do IBS pelos coeficientes.`);
-    // A ressalva de que são estimativas fica sempre à vista, junto da resposta, mesmo quando o restante está recolhido.
-    const ressalva = 'São estimativas que dependem das hipóteses do modelo' + (CONFIG.sensibilidade ? '; a seção sobre sensibilidade, mais abaixo, mostra a faixa de resultados.' : '. Os critérios e as fontes estão em Detalhes do cálculo e na Metodologia.');
-    const par = l => l.map(t => '<p>' + t + '</p>').join('');
-    return `<div class="leitura-corpo"><div class="leitura-lead">${par(lead)}<p class="leitura-ressalva">${ressalva}</p></div>
-        <details class="leitura-mais" id="leituraMais"><summary>Como ler este gráfico</summary><div class="leitura-resto">${par(resto)}<p class="como-ler"><a href="#" data-tab="metodologia" data-depois="met-5">Como ler os dois cenários →</a></p></div></details></div>`;
+function leituraMunicipio(m, base, ano) {
+    const v = m.variacao_por_ano[ano];
+    const dif = m.pos_por_ano[ano] - m.contrafactual_por_ano[ano];
+    const seguro = seguroEfetivo(m, ano);
+    const nome = esc(base.nome);
+    const efeito = Math.abs(v) <= 0.0005
+        ? `Em ${ano}, ${nome} receberia praticamente o mesmo valor nos dois cenários.`
+        : `Em ${ano}, ${nome} receberia <b>${fmtMoney(Math.abs(dif))} ${dif > 0 ? 'a mais' : 'a menos'}</b> com a reforma. A diferença equivale a ${fmtPct(Math.abs(v)).replace(/^\+/, '')} da receita de ISS e cota-parte do ICMS que o município teria naquele ano sem a reforma.`;
+    let texto = '<p>' + efeito + '</p>';
+    if (seguro > 0) {
+        const semRepasse = dif > 0 && seguro > dif
+            ? ` Sem esse repasse, a perda estimada seria de ${fmtMoney(seguro - dif)}.` : '';
+        texto += `<p>O repasse líquido do Seguro-Receita soma ${fmtMoney(seguro)}.${semRepasse}</p>`;
+    }
+    return texto;
 }
 
 /* Marcador do município no mini-mapa: um ponto com o nome, sobre o contorno (que sozinho quase não se vê num estado inteiro). */
@@ -1084,11 +1072,11 @@ function renderFicha(cod, base, m) {
     else if (m.cobertura_anos < 5) aviso = '<strong>Série curta.</strong> Há apenas ' + m.cobertura_anos + ' anos de dados históricos para este município, abaixo do mínimo recomendado de 5. Os números são menos estáveis.';
 
     const seg33 = (m.repasse_seguro_receita_por_ano || {})['2033'] || 0;
-    const painelSeguro = seg33 > 0 ? `<div class="panel" id="painelSeguro"><h3>Seguro-Receita</h3><p class="panel-sub">O fundo equivale a 5% do IBS que não é distribuído pelo critério histórico e é repartido entre os entes de menor razão entre o IBS pelo destino e a receita média de referência, até igualar essa razão.</p>${seguroCardHtml(m.repasse_seguro_receita_por_ano, m.pos_por_ano)}</div>` : '';
+    const painelSeguro = seg33 > 0 ? `<div class="panel" id="painelSeguro"><h3>Seguro-Receita</h3><p class="panel-sub">O Seguro-Receita compensa os entes que menos receberiam pelo critério de destino em relação à sua receita média de referência ajustada. O fundo recebe 5% da parcela do IBS que resta após a retenção pelo critério histórico.</p>${seguroCardHtml(m.repasse_seguro_receita_por_ano, m.pos_por_ano)}</div>` : '';
     const neutra = Math.abs(v33) <= 0.0005;
     const lado2 = v33 < 0 ? 'menor' : 'maior';
     const nomeSeg = esc(base.nome);
-    const selo = neutra ? 'Receita estável' : v33 < 0 ? 'Perda estimada' : 'Ganho estimado';
+    const selo = neutra ? 'Diferença próxima de zero' : v33 < 0 ? 'Perda estimada' : 'Ganho estimado';
     const frase = neutra
         ? `Em 2033, a receita de <b>${nomeSeg}</b> fica praticamente igual à que teria sem a reforma.`
         : `Em 2033, <b>${nomeSeg}</b> deve ter uma receita <b>${fmtMoney(Math.abs(dif33))} ${lado2} por ano</b> do que teria sem a reforma.`;
@@ -1121,14 +1109,24 @@ function renderFicha(cod, base, m) {
         <div class="panel accent panel-grafico" id="cap-resultado">
             <div class="efeito-linha" id="efeitoLinha" aria-live="polite" aria-atomic="true"></div>
             <div class="ano-sel" id="anoSel" role="group" aria-label="Ano da projeção">${ANOS.map(a => `<button type="button" data-ano="${a}" aria-pressed="${a === '2033'}">${a}</button>`).join('')}</div>
-            <h3 class="titulo-serie">Evolução da receita municipal</h3>
+            <h3 class="titulo-serie">Receita municipal com e sem reforma</h3>
             <div class="canvas-box canvas-serie"><canvas id="gSerie" role="img" aria-label="Gráfico de linhas com a receita realizada em 2025 e a projeção de 2029 a 2033 com e sem a reforma. Os mesmos valores estão na tabela ano a ano, em Detalhes do cálculo."></canvas></div>
-            <p class="nota-serie">Valores em R$ de 2025. Linha tracejada: cenário sem a reforma. Faixa cinza: 2026 a 2028, sem projeção. O eixo vertical não começa em zero, para destacar a diferença entre os cenários.</p>
-            <div class="leitura-dados"><h4>Como interpretar a projeção de ${nomeSeg} para 2033?</h4>${leituraMunicipio(m, base)}</div>
+            <p class="nota-serie">A linha tracejada representa o cenário sem reforma. A faixa cinza indica os anos sem projeção, de 2026 a 2028. A escala vertical não parte de zero.</p>
+            <div class="leitura-dados"><h4 id="leituraTitulo"></h4>
+                <div class="leitura-corpo"><div class="leitura-lead" id="leituraAno"></div>
+                    <details class="leitura-mais" id="leituraMais"><summary>Como ler o gráfico</summary>
+                        <div class="leitura-resto">
+                            <p>A linha tracejada mostra quanto o município receberia de ISS e cota-parte do ICMS se mantivesse sua participação de 2025 na arrecadação nacional desses tributos.</p>
+                            <p>A linha contínua inclui a receita do IBS e a parcela do ISS e do ICMS que permanece até 2032. A distância entre as linhas indica o ganho ou a perda em cada ano.</p>
+                            <p class="como-ler"><a href="#" data-tab="metodologia" data-depois="met-5">Como calcular o ganho ou a perda →</a></p>
+                        </div>
+                    </details>
+                </div>
+            </div>
         </div>
         ${painelSeguro}
-        <h3 class="capitulo" id="cap-porque">Por que o resultado é este</h3>
-        <div class="panel" id="painelDecomp" hidden><h3 id="decompTit">O que explica a diferença</h3><p class="panel-sub">A diferença entre a receita com e sem reforma vem de quatro fontes. Cada barra mostra quanto uma delas soma ou subtrai, no ano escolhido no gráfico.</p><div id="decompCorpo"></div></div>
+        <h3 class="capitulo" id="cap-porque">O que explica o ganho ou a perda?</h3>
+        <div class="panel" id="painelDecomp" hidden><h3 id="decompTit">O que explica a diferença</h3><p class="panel-sub">Cada barra mostra quanto um dos quatro componentes aumenta ou reduz a receita do município em relação ao cenário sem reforma.</p><div id="decompCorpo"></div></div>
         ${painelParticipacaoHtml(m, base)}
         <div class="panel">
             <div class="panel-head"><div><h3>De onde vem a receita</h3><p class="panel-sub">Quanto ainda vem do ISS e da cota-parte do ICMS e quanto já vem do IBS, de 2029 a 2033.</p></div>
@@ -1166,9 +1164,9 @@ function renderFicha(cod, base, m) {
             <details><summary>Ano a ano, 2029–2033</summary>
                 <div class="table-wrap"><table class="dados serie-anual"><thead><tr><th>Ano</th><th>Sem a reforma</th><th>Com a reforma</th><th>Diferença</th><th>Variação</th></tr></thead><tbody>${linhas}</tbody></table></div></details>
             <details id="detCoef"><summary>Coeficientes: histórico e de destino</summary>
-                <p class="panel-sub">O coeficiente histórico e o de destino, ponderados pelo cronograma do ADCT (o histórico rege 80% do IBS até 2032 e 90% em 2033; o de destino, o que sobra depois do Seguro-Receita: 19% e 9,5%), definem a fatia deste município no IBS. A participação de referência de 2025 não entra nessa fatia: é a base do cenário sem reforma.</p>${coefTilesHtml(m)}</details>
+                <p class="panel-sub">Os coeficientes histórico e de destino determinam a participação municipal na distribuição do IBS. A participação de 2025 serve de referência para estimar quanto o município receberia sem a reforma.</p>${coefTilesHtml(m)}</details>
             ${seg33 > 0 ? '' : `<details><summary>Seguro-Receita</summary>
-                <p class="panel-sub">O fundo equivale a 5% do IBS que não é distribuído pelo critério histórico e é repartido entre os entes de menor razão entre o IBS pelo destino e a receita média de referência, até igualar essa razão.</p>${seguroCardHtml(m.repasse_seguro_receita_por_ano, m.pos_por_ano)}</details>`}
+                <p class="panel-sub">O Seguro-Receita compensa os entes que menos receberiam pelo critério de destino em relação à sua receita média de referência ajustada. O fundo recebe 5% da parcela do IBS que resta após a retenção pelo critério histórico.</p>${seguroCardHtml(m.repasse_seguro_receita_por_ano, m.pos_por_ano)}</details>`}
             <details id="detHist"><summary>Receita de referência: ISS e cota-parte do ICMS</summary>
                 <p class="panel-sub">É a receita de referência do município, na definição da lei (LC 227/2026, art. 115): o ISS que ele arrecada e a cota-parte do ICMS que recebe do estado (SICONFI, DCA). A média dos oito anos de 2019 a 2026, com 2026 estimado, é a base do coeficiente histórico. <a href="#" data-abrir="detCoef">Ver o coeficiente histórico →</a></p>${historicoTableHtml(m.historico_por_ano, m.estimativa_2026)}</details>
             <button type="button" class="memo-link" id="btnMemoria">Ver a memória de cálculo deste município →</button>
@@ -1193,7 +1191,7 @@ function renderFicha(cod, base, m) {
     $('btnPdf').addEventListener('click', () => { track('imprimir_ficha', {municipio_codigo: cod}); window.print(); });
     $('btnCompartilhar').addEventListener('click', () => {
         const url = location.origin + location.pathname + rotaFicha(cod, anoFicha);
-        const texto = base.nome + ' (' + base.uf + '): ' + fmtPct(m.variacao_por_ano[anoFicha]) + ' na receita em ' + anoFicha + ' com a reforma tributária (estimativa).';
+        const texto = base.nome + ' (' + base.uf + ') · Efeito estimado da reforma tributária de ' + fmtPct(m.variacao_por_ano[anoFicha]) + ' em relação à receita de ISS e cota-parte do ICMS estimada para ' + anoFicha + ' sem a reforma tributária.';
         track('compartilhar', {municipio_codigo: cod});
         if (navigator.share) navigator.share({title: 'Municípios na Reforma', text: texto, url}).catch(() => {});
         else window.open('https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url), '_blank', 'noopener');
@@ -1202,13 +1200,13 @@ function renderFicha(cod, base, m) {
         const v = m.variacao_por_ano[ano], d = m.pos_por_ano[ano] - m.contrafactual_por_ano[ano], sg = (m.repasse_seguro_receita_por_ano || {})[ano] || 0;
         const neu = Math.abs(v) <= 0.0005, cls = clsSinal(v);
         const tag = sg > 0 && v > 0.0005 && seguroEfetivo(m, ano) > d ? '<span class="tag-seg">Depende do Seguro-Receita</span>' : sg > 0 ? '<span class="tag-seg tag-seg-leve">Recebe Seguro-Receita</span>' : '';
-        return `<div class="efeito ${cls}"><em class="selo">${neu ? 'Receita estável' : v < 0 ? 'Perda estimada' : 'Ganho estimado'}</em><b>${fmtPct(v)}</b><span>em ${ano}</span>
+        return `<div class="efeito ${cls}"><em class="selo">${neu ? 'Diferença próxima de zero' : v < 0 ? 'Perda estimada' : 'Ganho estimado'}</em><b>${fmtPct(v)}</b><span>em ${ano}</span>
                 <strong>${d > 0 ? '+' : ''}${fmtMoney(d)} ao ano</strong></div>
             <dl class="cenarios">
                 <div><dt>Com reforma</dt><dd>${fmtMoneyFino(m.pos_por_ano[ano])}</dd></div>
                 <div><dt>Sem reforma</dt><dd>${fmtMoneyFino(m.contrafactual_por_ano[ano])}</dd></div>
             </dl>
-            <div class="base-efeito"><span>Valores a preços de 2025</span>${tag}</div>`;
+            <div class="base-efeito"><span>O cenário sem reforma inclui apenas o ISS e a cota-parte do ICMS. Valores a preços de 2025.</span>${tag}</div>`;
     };
     const selecionarAno = ano => {
         if (ano !== anoFicha) {
@@ -1217,6 +1215,8 @@ function renderFicha(cod, base, m) {
             $('btnCopiar').textContent = 'Copiar link';
         }
         $('efeitoLinha').innerHTML = efeitoAno(ano);
+        $('leituraTitulo').textContent = 'Efeito estimado da reforma em ' + ano;
+        $('leituraAno').innerHTML = leituraMunicipio(m, base, ano);
         document.querySelectorAll('#anoSel button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ano === ano));
         if (grafSerie) { grafSerie.anoSel = ano; grafSerie.draw(); }
         const dh = decompHtml(m, ano), pd = $('painelDecomp');
