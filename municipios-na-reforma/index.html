@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Municípios na Reforma | Observatório da reforma tributária nas finanças municipais</title>
-<meta name="description" content="Como a reforma tributária altera a distribuição de receitas entre os municípios brasileiros? Consulte as projeções de 2029 a 2033 e a metodologia de cálculo.">
+<meta name="description" content="Veja quanto cada município pode ganhar ou perder com a substituição do ISS e do ICMS pelo IBS. Compare as projeções com e sem reforma de 2029 a 2033.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://municipiosnareforma.com.br/">
 <link rel="icon" type="image/png" sizes="48x48" href="images/favicon-48.png">
@@ -61,12 +61,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=50">
+<link rel="stylesheet" href="style.css?v=51">
 <link rel="stylesheet" href="medicao.css?v=2">
 <script src="vendor/d3-7.9.0.min.js" defer></script>
 <script src="memoria.js?v=37" defer></script>
 <script src="medicao.js?v=3" defer></script>
-<script src="app.js?v=54" defer></script>
+<script src="app.js?v=55" defer></script>
 <script src="agenda.js?v=36" defer></script>
 <script src="noticias.js?v=1" defer></script>
 </head>
@@ -113,9 +113,9 @@
 <section class="view active" id="view-visao-geral">
     <div class="portal-intro">
         <h1>Municípios na Reforma</h1>
-        <p>Como a reforma tributária altera a distribuição de receitas entre os municípios brasileiros?<span class="so-desktop"> Compare as receitas estimadas com e sem a reforma, ano a ano, de 2029 a 2033.</span></p>
+        <p>O painel estima quanto cada município ganharia ou perderia, de 2029 a 2033, com a substituição do ISS e do ICMS pelo Imposto sobre Bens e Serviços (IBS).</p>
     </div>
-    <h2 class="sr-only">Visão geral: mapa da variação da receita municipal em 2033</h2>
+    <h2 class="sr-only">Efeito estimado da reforma tributária em 2033</h2>
     <div class="panel accent painel-mapa">
         <p class="busca-chamada">Consulte as projeções para o seu município.</p>
         <div class="mapa-barra">
@@ -145,7 +145,7 @@
 
         <div class="panel-head titulo-mapa">
             <div>
-                <h3 id="tituloMapa">Variação da receita municipal por estado em 2033</h3>
+                <h3 id="tituloMapa">Ganhos e perdas dos municípios por estado em 2033</h3>
                 <p class="panel-sub" id="subMapa"></p>
             </div>
         </div>
@@ -169,9 +169,10 @@
 
     <div class="contexto" id="contexto" aria-live="polite"></div>
     <section class="portal-sobre" aria-labelledby="sobre-portal">
-        <h2 id="sobre-portal">O que o painel estima?</h2>
-        <p>Dois municípios podem ter a mesma população e arrecadar valores muito distintos de ISS. A diferença decorre, em parte, da concentração de determinadas atividades econômicas em um deles. Com a implantação do Imposto sobre Bens e Serviços (IBS), o local de consumo passa a ter peso crescente na distribuição da receita.</p>
-        <p>O painel estima o efeito dessa mudança sobre as receitas que hoje correspondem ao ISS e à cota-parte municipal do ICMS. A comparação considera dois cenários para o mesmo ano. Assim, um município pode apresentar perda em relação ao cenário sem reforma e, ainda assim, ter crescimento real de receita ao longo do período.</p>
+        <h2 id="sobre-portal">O que os dados medem?</h2>
+        <p>O percentual indica quanto cada município ganharia ou perderia com a reforma tributária. A base de comparação é a soma do ISS e da cota-parte do ICMS que a prefeitura receberia no mesmo ano sem a reforma.</p>
+        <p>Uma perda de 8% em 2033, por exemplo, significa que o município receberia R$ 92 de IBS para cada R$ 100 que teria de ISS e cota-parte do ICMS naquele ano.</p>
+        <p>O cálculo exclui o IPTU, o Fundo de Participação dos Municípios (FPM) e as demais receitas da prefeitura. Por isso, a perda de 8% se refere apenas às duas receitas substituídas pelo IBS.</p>
         <p>O economista Eduardo Reis Araújo desenvolveu o painel de forma independente, com dados da Secretaria do Tesouro Nacional (Siconfi) e do IBGE. <a href="#view-metodologia" data-tab="metodologia">Consulte as fontes e a metodologia</a>.</p>
         <p><a href="https://www.eduardoreisaraujo.com.br/publicacoes/pdf/impactos-redistributivos-reforma-tributaria-es.pdf" target="_blank" rel="noopener">Leia o artigo original (PDF)</a></p>
     </section>
@@ -202,7 +203,7 @@
 <section class="view" id="view-rankings">
     <div class="view-head">
         <h2 id="rankTitulo">Comparar municípios em 2033</h2>
-        <p class="sub">A comparação indica quanto cada município receberia a mais ou a menos em 2033 com a reforma tributária. A referência é a receita estimada para o mesmo ano sem a reforma.</p>
+        <p class="sub">As tabelas mostram quais municípios ganhariam ou perderiam mais com a reforma em 2033. A base de comparação é a receita de ISS e cota-parte do ICMS projetada para o mesmo ano sem a reforma.</p>
     </div>
     <div class="rank-barra">
         <label class="sr-only" for="rankUF">Estado</label>
@@ -233,7 +234,7 @@
     </div>
     <div class="panel">
         <h3>Estados</h3>
-        <p class="panel-sub">A variação agregada mede o efeito da reforma sobre a soma das receitas municipais em cada estado. Mesmo nos estados com ganho agregado, parte dos municípios pode perder receita. Selecione um estado para consultar os resultados por município.</p>
+        <p class="panel-sub">A variação agregada compara a soma das receitas dos municípios de cada estado com o total que esses mesmos municípios receberiam sem a reforma em 2033. Um ganho no conjunto pode coexistir com perdas em parte dos municípios.</p>
         <div class="table-wrap"><table class="dados" id="tabUF"><thead><tr><th>#</th><th class="nome">Estado</th><th>Municípios</th><th>Perdem em 2033</th><th>Variação agregada</th></tr></thead><tbody><tr><td colspan="5" class="vazio-td">Carregando…</td></tr></tbody></table></div>
         <p class="nota">A coluna “Municípios” informa o total de municípios do estado. A coluna “Perdem em 2033” e as classificações consideram apenas os municípios com base de comparação disponível para 2025 (seção 6 da metodologia).</p>
     </div>
@@ -307,12 +308,13 @@
 <section class="view" id="view-metodologia">
     <div class="view-head">
         <h2>Metodologia</h2>
-        <p class="sub">Como se estima o efeito da reforma tributária sobre as receitas municipais?</p>
+        <p class="sub">Efeito da reforma sobre a distribuição da receita entre os municípios</p>
     </div>
 
     <div class="metodo-intro">
-        <p class="metodo-lide">Quanto um município receberia em 2033 caso mantivesse a participação que detinha, em 2025, na arrecadação nacional de ICMS e ISS? E quanto receberia no mesmo ano com a implantação do Imposto sobre Bens e Serviços (IBS)?</p>
-        <p>A diferença entre esses dois valores permite estimar o efeito redistributivo da reforma. O exercício é feito para cada ano de 2029 a 2033, mantendo-se a mesma projeção de arrecadação nacional nos dois cenários. Dessa forma, o crescimento da base tributária, comum a ambos, não é atribuído à mudança nas regras de repartição.</p>
+        <p class="metodo-lide">O ganho ou a perda de cada município corresponde à diferença entre duas projeções de receita para o mesmo ano. Uma aplica as regras da reforma tributária. A outra mantém o ISS e o ICMS.</p>
+        <p><strong>Sem reforma.</strong> O modelo mantém a participação de cada município na arrecadação nacional de ICMS e ISS observada em 2025. Para obter essa participação, soma-se o ISS arrecadado pela prefeitura à cota-parte do ICMS recebida do estado. Divide-se o resultado pela arrecadação nacional dos dois impostos em 2025.</p>
+        <p><strong>Com reforma.</strong> O modelo substitui gradualmente essas receitas pelo Imposto sobre Bens e Serviços (IBS) e aplica as regras de repartição e compensação previstas para cada ano. A arrecadação nacional projetada é a mesma nos dois cenários. A diferença para cada município decorre das regras de repartição, das compensações e do custo de financiamento do Comitê Gestor do IBS.</p>
         <p>A simulação considera as regras de transição previstas na Emenda Constitucional nº 132/2023 e nas Leis Complementares nº 214/2025 e nº 227/2026.</p>
         <div class="aviso-geral">As estimativas são de responsabilidade do autor e não constituem projeções oficiais do Comitê Gestor do IBS ou do Governo Federal.</div>
     </div>
@@ -387,12 +389,12 @@
 
     <article class="metodo-sec" id="met-5">
         <h3><span class="metodo-n">5</span>O que significa ganhar ou perder receita?</h3>
-        <p>Para interpretar o resultado de um município, é preciso identificar a base de comparação. Em cada ano, o painel estima duas receitas.</p>
+        <p>Há ganho quando a receita projetada com a reforma supera a que o município receberia sem a reforma no mesmo ano. Há perda quando fica abaixo desse valor.</p>
         <div class="metodo-duo">
             <div class="metodo-cartao com"><h4>Com reforma</h4><p>Somam-se o ISS e a cota-parte do ICMS ainda vigentes no ano, o IBS distribuído pelos critérios histórico e de destino e o Seguro-Receita, descontada a contribuição ao CGIBS.</p></div>
             <div class="metodo-cartao sem"><h4>Sem reforma</h4><p>Aplica-se à arrecadação nacional projetada para o ano a participação que o município detinha em 2025 na receita nacional de ICMS e ISS.</p></div>
         </div>
-        <p>A variação percentual corresponde à diferença entre a receita com reforma e a receita sem reforma, dividida pela receita sem reforma e multiplicada por 100. A adoção de 2025, último exercício com dados anuais consolidados, é uma escolha metodológica. Se a participação do município tiver variado ao longo do tempo, a escolha de outro ano de referência poderá alterar o resultado.</p>
+        <p>Para obter a variação percentual, divide-se o ganho ou a perda em reais pela receita sem reforma e multiplica-se o resultado por 100. A adoção de 2025, último exercício com dados anuais consolidados, é uma escolha metodológica. Se a participação do município tiver variado ao longo do tempo, a escolha de outro ano de referência poderá alterar o resultado.</p>
         <div class="metodo-exemplo"><b class="metodo-exemplo-n">−8%</b><p>Suponha que, em 2033, um município recebesse R$ 100 milhões sem a reforma e R$ 92 milhões com a reforma. A perda estimada seria de R$ 8 milhões, ou 8%. Se, em 2025, a receita tivesse sido de R$ 85 milhões, haveria, ao mesmo tempo, crescimento real de R$ 7 milhões entre 2025 e 2033. Todos os valores do exemplo estão a preços de 2025.</p></div>
     </article>
 
