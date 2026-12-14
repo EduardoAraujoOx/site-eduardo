@@ -343,7 +343,7 @@ table.dados td.nome { text-align: left; } table.dados td.nome small { color: #6b
     #toggleNivel { order: 3; } #toggleViz { order: 4; }
     .controles .toggle { flex: 1 1 calc(50% - .25rem); }
     .controles .toggle button { flex: 1; padding-inline: .4rem; }
-    .titulo-mapa .panel-sub { display: none; }
+    .titulo-mapa .panel-sub { font-size: .85rem; line-height: 1.4; }
     .titulo-mapa h3 { font-size: 1rem; margin-bottom: .5rem; }
 }
 
@@ -426,13 +426,13 @@ table.dados th.nome { text-align: left; }
 
 
 
-/* ── menu: no celular, as três abas principais e um "Mais" que abre as demais ── */
+/* Em tablets, as abas de apoio ficam no menu Mais. */
 .tab-mais { display: contents; }
 .tab-mais-lista { display: contents; }
 .tab-mais-btn { display: none; }
 .tab-mais-btn svg { margin-left: .2rem; vertical-align: .05em; transition: transform .15s; }
 .tab-mais.aberto .tab-mais-btn svg { transform: rotate(180deg); }
-@media (max-width: 700px) {
+@media (max-width: 1024px) {
     .tabnav-in { overflow: visible; position: relative; gap: 0; justify-content: space-between; }
     .tabnav-in > .tab-btn { padding-inline: .6rem; font-size: .88rem; }
     .tab-mais { display: block; }
@@ -444,9 +444,10 @@ table.dados th.nome { text-align: left; }
     .tab-mais-lista .tab-btn.active { border-left-color: var(--gold); border-bottom-color: rgba(255,255,255,.1); }
 }
 
-/* ── botão "Ver ficha" na busca da visão geral ── */
-.search-barra .busca-ir { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); min-height: 0; }
-.search-barra #busca { padding-right: 6.2rem; }
+/* Campo e ação ocupam colunas independentes, inclusive com zoom de texto. */
+.search-barra { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .45rem; min-width: 0; }
+.search-barra input { min-width: 0; min-height: 44px; padding-right: .5rem; }
+.search-barra .busca-ir { min-height: 44px; min-width: 44px; }
 
 /* ── cabeçalho enxuto no celular ── */
 @media (max-width: 700px) {
@@ -454,14 +455,13 @@ table.dados th.nome { text-align: left; }
     .masthead .marca-nome { font-size: 1.3rem; }
 }
 
-/* ── WhatsApp flutuante: botão em pílula, com texto também no celular e um pulso discreto que chama a atenção ── */
-.zap { position: fixed; right: 1rem; bottom: 1rem; z-index: 50; display: inline-flex; align-items: center; gap: .6rem; background: #1fa855; color: #fff; text-decoration: none; font: 700 1.02rem var(--font-head); padding: .85rem 1.35rem .85rem 1.05rem; border-radius: 999px; box-shadow: 0 8px 22px rgba(0,0,0,.32); animation: zapPulso 2.4s ease-out 2.5s 3; }
+/* Contato no cabeçalho, fora da área dos dados. */
+.zap { margin-left: auto; display: inline-flex; align-items: center; gap: .4rem; min-height: 44px;
+    padding: .4rem .75rem; color: #11683e; border-radius: var(--radius); text-decoration: none;
+    font: 700 .88rem var(--font-body); }
+.zap svg { width: 22px; height: 22px; }
+.zap:hover { background: #e8f6ee; }
 .zap[hidden] { display: none; }
-.zap:hover { background: #178f49; }
-.zap:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-@keyframes zapPulso { 0% { box-shadow: 0 8px 22px rgba(0,0,0,.32), 0 0 0 0 rgba(31,168,85,.55); } 70%, 100% { box-shadow: 0 8px 22px rgba(0,0,0,.32), 0 0 0 16px rgba(31,168,85,0); } }
-@media (prefers-reduced-motion: reduce) { .zap { animation: none; } }
-@media (max-width: 700px) { .zap { right: .8rem; bottom: .8rem; font-size: .98rem; padding: .8rem 1.15rem .8rem .9rem; } .site-foot { padding-bottom: 5.2rem; } }
 @media print { .zap { display: none !important; } }
 
 /* ── texto corrido no celular: menos margem lateral e corpo um pouco menor ── */
@@ -556,11 +556,10 @@ html, body { overflow-x: clip; }
 @media (max-width: 900px) { .ficha-contexto .pos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ficha-contexto .pos-item { display: block; padding: .8rem .9rem; } .ficha-contexto .pos-item b { font-size: 1.8rem; min-width: 0; } .ficha-contexto .pos-item span { margin-top: .3rem; } }
 
 
-/* ── botão "Ir" dentro das buscas da ficha e da memória (a da visão geral tem o "Ver ficha") ── */
-#formBuscaMuni .busca-ir, #formBuscaMemo .busca-ir { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); min-height: 0; }
+/* ── botão de consulta da memória de cálculo ── */
+#formBuscaMemo .busca-ir { position: absolute; right: .35rem; top: 50%; transform: translateY(-50%); min-height: 0; }
 #formBuscaMuni .busca-ir { padding-inline: .9rem; }
 #formBuscaMemo .busca-ir { padding: .55rem 1.1rem; font-size: .92rem; }
-#buscaMuni { padding-right: 4rem; }
 #buscaMemo { padding-right: 5rem; }
 
 /* sensibilidade na ficha */
@@ -711,7 +710,7 @@ table.dados.tab-hist tr.media td[colspan] { white-space: normal; }
     .panel.accent > .panel-sub, .grafico-topo .panel-sub { font-size: .85rem; margin-bottom: .6rem; }
 }
 
-/* gráfico sem legenda: nota de unidade, veredito e leitura abaixo */
+/* Gráfico e valores anuais */
 .nota-serie { margin: .3rem 0 0; font-size: .78rem; color: var(--ink-soft); }
 .ano-sel { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; margin-top: .8rem; font-size: .8rem; color: var(--ink-soft); }
 .ano-sel span { margin-right: .3rem; }
@@ -719,7 +718,7 @@ table.dados.tab-hist tr.media td[colspan] { white-space: normal; }
 .ano-sel button:hover { border-color: var(--brand-blue); }
 .ano-sel button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .ano-sel button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.efeito-linha { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.1rem; margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.efeito-linha { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: .6rem 1.25rem; }
 .efeito-linha p { flex: 1 1 16rem; margin: 0; font-size: .97rem; line-height: 1.45; }
 .efeito-linha p a { color: var(--navy); font-weight: 600; white-space: nowrap; }
 .efeito-linha .efeito { border-left: 0; padding-left: 0; }
@@ -734,6 +733,7 @@ html { scroll-behavior: smooth; }
 #cap-resultado, #cap-detalhes { scroll-margin-top: 4.5rem; }
 .cap-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1rem; }
 .cap-nav a { padding: .35rem .85rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--navy); font: 600 .85rem var(--font-body); text-decoration: none; }
+.nome .abrir-linha { background: none; border: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
 .cap-nav a:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
 .tag-seg { display: inline-block; align-self: center; padding: .2rem .6rem; border-radius: 999px; background: var(--gold-pale); color: var(--gold-deep); border: 1px solid var(--gold); font: 700 .74rem var(--font-body); }
 .tag-seg-leve { background: #eef4ee; color: #1d6b4a; border-color: #b9d8c7; }
@@ -757,13 +757,6 @@ html { scroll-behavior: smooth; }
     .tabnav .tab-btn { display: block; width: 100%; text-align: left; padding: .9rem 1.1rem; font-size: .98rem; border-bottom: 1px solid rgba(255,255,255,.1); border-left: 3px solid transparent; }
     .tabnav .tab-btn.active { background: var(--navy); border-left-color: var(--gold); border-bottom-color: rgba(255,255,255,.1); }
 }
-@media (max-width: 560px) {
-    .zap { padding: .7rem; bottom: .8rem; right: .8rem; }
-    .zap .zap-txt { display: none; }
-    .zap svg { width: 28px; height: 28px; }
-}
-@media (max-width: 520px) { .cap-nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .cap-nav a { white-space: nowrap; padding: .3rem .7rem; font-size: .8rem; } }
-
 /* Apresentação legível antes de carregar os dados do painel. */
 .portal-intro { margin: 0 0 1.4rem; max-width: 58rem; }
 .portal-intro h1 { font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 800; margin-bottom: .45rem; }
@@ -778,10 +771,6 @@ html { scroll-behavior: smooth; }
     .portal-intro p { font-size: .92rem; line-height: 1.45; margin-bottom: .3rem; }
     .portal-intro .so-desktop { display: none; }
 }
-/* No celular o botão do WhatsApp só entra depois que a pessoa começa a rolar a página, para não cobrir a busca e o mapa. */
-.zap { transition: opacity .25s ease, transform .25s ease; }
-@media (max-width: 700px) { .zap.zap-recolhido { opacity: 0; transform: translateY(1rem); pointer-events: none; } .zap.zap-recolhido:focus-visible { opacity: 1; transform: none; pointer-events: auto; } }
-
 /* ── decomposição da diferença anual ── */
 .decomp { list-style: none; margin: .4rem 0 0; padding: 0; }
 .decomp li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.2fr) minmax(0, 1fr); gap: .8rem; align-items: center; padding: .65rem 0; border-top: 1px solid var(--line); }
@@ -828,3 +817,67 @@ html { scroll-behavior: smooth; }
 .metodo-autoria em { font-style: italic; color: var(--ink); }
 .metodo-links { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; margin: .9rem 0 0 !important; font-size: .93rem; }
 .metodo-links a { color: var(--brand-blue); font-weight: 600; text-underline-offset: .2em; }
+
+/* Ficha municipal. O resumo acompanha a seleção de ano acima da série. */
+.efeito-linha .efeito { gap: .4rem .65rem; align-items: center; }
+.efeito-linha .efeito strong { flex: 1 0 100%; font: 700 1.12rem var(--font-head); color: var(--navy); }
+.cenarios { display: grid; grid-template-columns: 1fr 1fr; margin: 0; background: #f3f6fa; padding: .85rem 0; border-radius: var(--radius); }
+.cenarios div { text-align: center; }
+.cenarios div + div { border-left: 1px solid #ccd4e3; }
+.cenarios dt, .base-efeito { font-size: .84rem; color: var(--ink-soft); }
+.cenarios dd { margin: .2rem 0 0; color: var(--navy); font: 700 1.15rem var(--font-head); }
+.base-efeito { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: .45rem 1rem; }
+.titulo-serie { font-size: 1rem; padding-top: 1rem; margin: 1rem 0 .4rem; border-top: 1px solid var(--line); }
+@media (max-width: 800px) {
+    .efeito-linha { grid-template-columns: minmax(0,1fr); gap: .65rem; }
+    .cenarios dd { font-size: clamp(.9rem, 4vw, 1.1rem); }
+    .cenarios dt, .base-efeito { font-size: .8rem; }
+    .ano-sel { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: .2rem; }
+    .ano-sel button { min-height: 44px; min-width: 0; padding: .2rem 0; font-size: .8rem; }
+}
+@media (max-width: 700px) {
+    .masthead-in { padding: .2rem 0; justify-content: space-between; }
+    .masthead .marca-nome img { height: 38px; }
+    .zap { padding: .3rem; font-size: .8rem; }
+    .nav-toggle { min-height: 44px; padding: .55rem 1rem; }
+    .tabnav.aberto .tabnav-in { max-height: 70dvh; overflow-y: auto; }
+    .cap-nav { gap: .3rem; margin-bottom: .65rem; }
+    .cap-nav a { flex: auto; display: grid; place-items: center; padding: .3rem .45rem; font-size: .78rem; min-height: 36px; }
+    .ficha-top h2 { overflow-wrap: anywhere; }
+    .ficha-acoes .btn { min-height: 40px; }
+    .search-barra input { padding-left: 2rem; }
+    .search-barra .search-icon { left: .55rem; }
+    .search-barra .suggest { max-height: min(19rem, 45dvh); }
+}
+@media (max-width: 375px) {
+    .cap-nav { display: grid; grid-template-columns: 1fr 1fr; }
+    .search-barra .search-icon { display: none; }
+    .search-barra input { padding-left: .6rem; }
+    .efeito-linha .efeito { gap: .4rem; }
+    .efeito-linha .efeito b { font-size: 1.45rem; }
+}
+@media print { .ano-sel { display: none; } }
+
+/* Os rótulos acompanham cada valor nas tabelas estreitas. */
+@media screen and (max-width: 620px) {
+    .table-wrap table.tab-hist.adaptavel tr.media td { border: 0; }
+    table.adaptavel, table.adaptavel tbody { display: block; width: 100%; }
+    table.adaptavel thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    table.adaptavel tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem .6rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+    .table-wrap table.adaptavel tr td, .table-wrap table.adaptavel tr td.nome {
+        display: block; padding: 0; border: 0; text-align: left; min-width: 0; font-size: .86rem;
+        white-space: normal; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+    }
+    table.adaptavel td[colspan] + td { grid-column: 1 / -1; }
+    table.adaptavel td:first-child, table.adaptavel td.nome { grid-column: 1 / -1; font-weight: 700; color: var(--navy); }
+    table.adaptavel td[data-rotulo]:not(:first-child):not(.nome)::before {
+        display: block; content: attr(data-rotulo); color: var(--ink-soft); font-weight: 500; font-size: .75rem;
+    }
+    #view-rankings table.adaptavel tr { grid-template-columns: 2rem minmax(0,1fr) minmax(0,1.2fr); }
+    #view-rankings table.adaptavel td:first-child { grid-column: 1; }
+    #view-rankings table.adaptavel td.nome { grid-column: 2 / -1; }
+    #view-rankings table.adaptavel td:nth-child(3) { grid-column: 1 / 3; }
+    #view-rankings table.adaptavel td:last-child:not(:only-child) { grid-column: 1 / -1; }
+    #view-rankings table.adaptavel td:last-child::before { display: inline; margin-right: .5rem; }
+    #view-rankings table.adaptavel td:only-child { grid-column: 1 / -1; }
+}
