@@ -815,7 +815,33 @@ async function abrirMunicipio(cod, opt) {
     try { m = (await municipiosDaUF(base.uf))[cod]; } catch (e) { CACHE_UF.delete(base.uf); m = null; }
     if (ATUAL !== cod) return;                              // o usuário já escolheu outro município
     if (!m) { corpo.innerHTML = '<p class="aviso">Não foi possível carregar os dados deste município. Tente novamente em instantes.</p>'; return; }
+    ALERTAS_DADOS = await alertasDados();
+    if (ATUAL !== cod) return;
     renderFicha(cod, base, m);
+}
+
+/* Alertas de qualidade dos dados da DCA (data/build-alertas-dados.py): valor repetido em anos seguidos ou muito fora da série do município. */
+let CACHE_ALERTAS = null, ALERTAS_DADOS = {};
+function alertasDados() {
+    if (!CACHE_ALERTAS) CACHE_ALERTAS = getJSON('/data/alertas-dados.json').then(j => j.municipios || {}).catch(() => ({}));
+    return CACHE_ALERTAS;
+}
+
+function avisoDadosHtml(itens) {
+    if (!itens || !itens.length) return '';
+    const reais = v => v >= 1e9
+        ? 'R$ ' + (v / 1e9).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' bilhões'
+        : 'R$ ' + (v / 1e6).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + ' milhões';
+    const anos = a => a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+    const frases = itens.slice(0, 4).map(i => {
+        const sujeito = (i.campo === 'ISS' ? 'O ' : 'A ') + i.campo;
+        const med = i.mediana ? ' (mediana dos demais anos declarados: ' + reais(i.mediana) + ')' : '';
+        return i.repetido
+            ? sujeito + ' aparece com o mesmo valor, ' + reais(i.valor) + ', em ' + anos(i.anos) + med
+            : sujeito + ' de ' + anos(i.anos) + ' (' + reais(i.valor) + ') destoa da série do município' + med;
+    });
+    const mais = itens.length > 4 ? '. Há outras ocorrências na série' : '';
+    return '<strong>Ponto a conferir nos dados do Siconfi.</strong> ' + esc(frases.join('. ')) + mais + '. O painel usa o valor oficial declarado. Se houver erro de lançamento, o coeficiente histórico e a projeção deste município podem estar distorcidos. A retificação da DCA no Siconfi corrige o painel na coleta seguinte.';
 }
 
 function municipiosDaUF(uf) {
@@ -1105,6 +1131,7 @@ function renderFicha(cod, base, m) {
             </div>
         </div>
         ${aviso ? `<div class="aviso" role="note">${aviso}</div>` : ''}
+        ${avisoDadosHtml(ALERTAS_DADOS[cod]) ? `<div class="aviso" role="note">${avisoDadosHtml(ALERTAS_DADOS[cod])}</div>` : ''}
         <nav class="cap-nav" aria-label="Seções desta página"><a href="#cap-resultado">Resultado</a><a href="#cap-porque">Por quê</a><a href="#cap-compara">Comparação</a><a href="#cap-detalhes">Cálculo</a></nav>
         <div class="panel accent panel-grafico" id="cap-resultado">
             <div class="efeito-linha" id="efeitoLinha" aria-live="polite" aria-atomic="true"></div>
