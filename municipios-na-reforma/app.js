@@ -90,8 +90,72 @@ let MEMO_NAC = null;
 let REF_NAC = null;   // total nacional de 2025 e fator de ajuste de cada ano (índice da base)
 const GEO = {muni: null, uf: null, promessa: null, promessaUF: null};
 
+/* Cada troca de tela gera uma entrada. Ajustes na mesma consulta atualizam a entrada atual. */
+let restaurando = false;
+let anoFicha = '2033';
+function rotaFicha(cod, ano) {
+    return '?m=' + cod + (ano === '2033' ? '' : '&ano=' + ano);
+}
+function registrarTela(v, substituir = false) {
+    if (restaurando) return;
+    const url = new URL(location.href);
+    const q = url.searchParams;
+    url.hash = '';
+    for (const chave of ['m', 'ano', 'aba', 'uf', 'ordem', 'peq', 'secao']) q.delete(chave);
+    if (v === 'municipio' && ATUAL) {
+        q.set('m', ATUAL);
+        if (anoFicha !== '2033') q.set('ano', anoFicha);
+    } else if (v !== 'visao-geral') {
+        q.set('aba', v);
+        if (v === 'rankings') {
+            const uf = ufDoRanking();
+            if (uf != null) q.set('uf', uf);
+            if (RANK_ORDEM === 'rs') q.set('ordem', 'rs');
+            if (RANK_PEQ) q.set('peq', '1');
+        }
+        if (v === 'memoria' && MEMO.cod) {
+            q.set('m', MEMO.cod);
+            q.set('secao', MEMO.secao);
+        }
+    }
+    if (url.href !== location.href) {
+        if (substituir) history.replaceState(null, '', url);
+        else history.pushState(null, '', url);
+    }
+}
+
+function restaurarTela() {
+    const q = new URLSearchParams(location.search);
+    const cod = q.get('m');
+    const aba = q.get('aba');
+    restaurando = true;
+    try {
+        if (cod && Object.hasOwn(POR_COD, cod) && aba !== 'memoria') {
+            abrirMunicipio(cod, {ano: q.get('ano')});
+            return;
+        }
+        if (aba === 'rankings') {
+            const uf = q.get('uf');
+            RANK_UF = uf === '' || Object.hasOwn(NOMES_UF, uf) ? uf : null;
+            RANK_ORDEM = q.get('ordem') === 'rs' ? 'rs' : 'pct';
+            RANK_PEQ = q.get('peq') === '1';
+            $('rankPeq').checked = RANK_PEQ;
+            document.querySelectorAll('#rankOrdem button').forEach(b => b.classList.toggle('active', b.dataset.ordem === RANK_ORDEM));
+        }
+        if (aba === 'memoria' && cod && Object.hasOwn(POR_COD, cod)) {
+            const secao = Array.from($('memoAbas').querySelectorAll('button')).find(b => b.dataset.secao === q.get('secao'));
+            abrirMemoria(cod, secao ? secao.dataset.secao : 'historico');
+            return;
+        }
+        const botao = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.dataset.view === aba);
+        if (botao) botao.click();
+        else mostrarVisao(aba === 'privacidade' ? aba : 'visao-geral');
+    } finally { restaurando = false; }
+}
+
 /* ── abas ── */
-function mostrarVisao(v) {
+function mostrarVisao(v, substituir) {
+    registrarTela(v, substituir);
     document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
     document.querySelectorAll('.tab-btn').forEach(b => {
         const on = b.dataset.view === v;
@@ -101,7 +165,8 @@ function mostrarVisao(v) {
     const dentro = !!document.querySelector('.tab-mais-lista .tab-btn.active');         // aba aberta está no menu "Mais"
     $('tabMais').classList.toggle('active', dentro);
     fecharMais();
-    const ativa = document.querySelector('.tab-btn.active'); if (ativa && $('navAtual')) $('navAtual').textContent = ativa.textContent;
+    const ativa = document.querySelector('.tab-btn.active');
+    if ($('navAtual')) $('navAtual').textContent = ativa ? ativa.textContent : 'Privacidade';
     fecharMenu();
     window.scrollTo({top: 0});
 }
@@ -121,7 +186,7 @@ $('tabMais').addEventListener('click', e => {
 document.addEventListener('click', e => { if (!$('tabMaisBox').contains(e.target)) fecharMais(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharMais(); });
 document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
-    mostrarVisao(b.dataset.view); track('aba', {aba: b.dataset.view});
+    mostrarVisao(b.dataset.view); if (!restaurando) track('aba', {aba: b.dataset.view});
     if (b.dataset.view === 'municipio') municipioInicial();
     if (b.dataset.view === 'memoria') { memoriaInicial(); renderMemoria(); }
     if (b.dataset.view === 'rankings') renderRankUF();
@@ -193,8 +258,10 @@ function iniciar(idx, res, nac) {
         if ('requestIdleCallback' in window) requestIdleCallback(aquecer, {timeout: 5000}); else setTimeout(aquecer, 2000);
     }).catch(e => { console.error(e); $('mapaCarregando').textContent = 'O mapa não pôde ser carregado agora. Use a busca por município ou a lista ao lado.'; });
 
-    const cod = new URLSearchParams(location.search).get('m');
-    if (cod && POR_COD[cod]) abrirMunicipio(cod, {semUrl: true}); else iniciarLocalizacao();
+    window.addEventListener('popstate', restaurarTela);
+    const consulta = new URLSearchParams(location.search);
+    if (consulta.has('m') || consulta.has('aba')) restaurarTela();
+    if (!ATUAL) iniciarLocalizacao();
     $('btnLocal').addEventListener('click', () => localizarGPS(false));
 }
 
@@ -261,11 +328,30 @@ function txtPerdem(l) {
     return `${fmtInt(l.perdem)} de ${fmtInt(l.n)} municípios perdem`;
 }
 
+// Preserva os títulos das colunas quando cada registro passa a ocupar mais de uma linha.
+function rotularTabela(tabela) {
+    const titulos = Array.from(tabela.tHead.rows[0].cells, th => th.textContent);
+    for (const linha of tabela.tBodies[0].rows) {
+        if (linha.cells.length !== titulos.length) continue;
+        const nome = linha.querySelector('td.nome');
+        if (nome && linha.classList.contains('clicavel')) {
+            const botao = document.createElement('button');
+            botao.type = 'button';
+            botao.className = 'abrir-linha';
+            botao.textContent = nome.textContent;
+            nome.replaceChildren(botao);
+        }
+        for (const celula of linha.cells) celula.dataset.rotulo = titulos[celula.cellIndex];
+    }
+    tabela.classList.add('adaptavel');
+}
+
 function renderTabelaMapa() {
     const alvo = $('mapaTabela');
     if (nivelAtual() === 'uf') {
         alvo.innerHTML = `<table class="dados"><thead><tr><th>Estado</th><th>Municípios</th><th>Perdem em 2033</th><th>Variação agregada</th></tr></thead><tbody>`
             + linhasUF().map(l => `<tr class="clicavel" data-uf="${l.uf}"><td class="nome">${NOMES_UF[l.uf]}</td><td>${fmtInt(l.total)}</td><td>${fmtInt(l.perdem)} de ${fmtInt(l.n)} (${fmtPctSimples(l.perdem / l.n)})</td><td class="${clsSinal(l.v)}">${fmtPct(l.v)}</td></tr>`).join('') + '</tbody></table>';
+        rotularTabela(alvo.querySelector('table'));
         alvo.querySelectorAll('tr[data-uf]').forEach(tr => tr.addEventListener('click', () => definirEscopo(tr.dataset.uf, 'muni')));
         return;
     }
@@ -274,6 +360,7 @@ function renderTabelaMapa() {
     const itens = CLASSES.map(c => [c.cor, c.rotulo]).concat([[COR_RESSALVA, ROTULO_RESSALVA]]);
     alvo.innerHTML = `<table class="dados"><thead><tr><th>Faixa de variação em 2033</th><th>Municípios</th><th>Do total</th></tr></thead><tbody>`
         + itens.map(([cor, rot]) => `<tr><td class="nome"><i style="background:${cor};display:inline-block;width:.9rem;height:.7rem;border:1px solid rgba(0,0,0,.12);margin-right:.5rem"></i>${rot}</td><td>${fmtInt(cont[rot] || 0)}</td><td>${fmtPctSimples((cont[rot] || 0) / escopo.length)}</td></tr>`).join('') + '</tbody></table>';
+    rotularTabela(alvo.querySelector('table'));
 }
 
 /* Lista lateral: no Brasil, os estados pela variação agregada da receita municipal; num estado, os municípios. */
@@ -320,7 +407,7 @@ function renderContexto() {
 }
 
 /* ── rankings: dentro do estado, abrindo no estado do visitante ── */
-const ufDoRanking = () => RANK_UF || UF_VISITANTE || (ATUAL && POR_COD[ATUAL] ? POR_COD[ATUAL].uf : null) || (ESCOPO !== 'BR' ? ESCOPO : null);
+const ufDoRanking = () => RANK_UF ?? ((ATUAL && POR_COD[ATUAL] ? POR_COD[ATUAL].uf : null) || UF_VISITANTE || (ESCOPO !== 'BR' ? ESCOPO : null));
 
 function montarRankings() {
     const ufs = Object.keys(NOMES_UF).filter(u => LISTA.some(m => m.uf === u)).sort((a, b) => NOMES_UF[a].localeCompare(NOMES_UF[b], 'pt-BR'));
@@ -336,11 +423,12 @@ function montarRankings() {
     $('maisGanhos').addEventListener('click', () => { RANK_MAIS.ganhos = !RANK_MAIS.ganhos; renderRankUF(); });
 
     $('tabUF').querySelector('tbody').innerHTML = linhasUF().map((l, i) => `<tr class="clicavel" data-uf="${l.uf}"><td>${i + 1}</td><td class="nome">${NOMES_UF[l.uf]}</td><td>${fmtInt(l.total)}</td><td>${fmtInt(l.perdem)} de ${fmtInt(l.n)} (${fmtPctSimples(l.perdem / l.n)})</td><td class="${clsSinal(l.v)}">${fmtPct(l.v)}</td></tr>`).join('');
+    rotularTabela($('tabUF'));
     $('tabUF').querySelectorAll('tr[data-uf]').forEach(tr => tr.addEventListener('click', () => { selecionarRankUF(tr.dataset.uf); window.scrollTo({top: 0, behavior: 'smooth'}); }));
 }
 
 function selecionarRankUF(uf) {
-    RANK_UF = uf || null;
+    RANK_UF = uf;
     RANK_MAIS.perdas = RANK_MAIS.ganhos = false;
     if (uf) track('ranking_uf', {uf});
     renderRankUF();
@@ -348,6 +436,7 @@ function selecionarRankUF(uf) {
 
 async function renderRankUF() {
     const uf = ufDoRanking();
+    if ($('view-rankings').classList.contains('active')) registrarTela('rankings', true);
     $('rankUF').value = uf || '';
     $('rankTitulo').textContent = uf ? 'Comparar municípios em 2033, ' + emUF(uf) : 'Comparar municípios em 2033';
     $('rankVazio').hidden = !!uf; $('rankBloco').hidden = !uf; $('rankResumo').hidden = !uf;
@@ -384,6 +473,7 @@ async function renderRankUF() {
         || '<tr><td colspan="5" class="vazio-td">Nenhum município nesta situação com os critérios atuais.</td></tr>';
     const preenche = (idTab, idBotao, lista, chaveMais) => {
         $(idTab).querySelector('tbody').innerHTML = linhas(lista, RANK_MAIS[chaveMais]);
+        rotularTabela($(idTab));
         $(idTab).querySelectorAll('tr[data-cod]').forEach(tr => tr.addEventListener('click', () => { track('ranking_municipio', {municipio_codigo: tr.dataset.cod}); abrirMunicipio(tr.dataset.cod); }));
         const b = $(idBotao);
         b.hidden = lista.length <= N;
@@ -406,18 +496,21 @@ function codDoCampo(v) {
 }
 function ativarBusca(inp, ul, form, aoEscolher, padrao) {
     inp.disabled = false;
-    let sugestoes = [], ativo = -1;
+    let sugestoes = [], ativo = -1, fechamento;
     const fechar = () => { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); inp.removeAttribute('aria-activedescendant'); ativo = -1; };
     const marcar = i => {
         ativo = i;
         [...ul.children].forEach((li, k) => li.setAttribute('aria-selected', k === i ? 'true' : 'false'));
-        if (i >= 0) inp.setAttribute('aria-activedescendant', ul.children[i].id); else inp.removeAttribute('aria-activedescendant');
+        if (i >= 0) {
+            inp.setAttribute('aria-activedescendant', ul.children[i].id);
+            ul.children[i].scrollIntoView({block: 'nearest'});
+        } else inp.removeAttribute('aria-activedescendant');
     };
     const buscar = () => {
         const mUF = /\(\s*([a-z]{2})\s*\)\s*$/i.exec(inp.value);                      // "Vitória (ES)": o estado entre parênteses filtra, não entra no nome
         const ufFiltro = mUF && NOMES_UF[mUF[1].toUpperCase()] ? mUF[1].toUpperCase() : null;
         const q = norm(ufFiltro ? inp.value.replace(mUF[0], '') : inp.value);
-        if (q.length < 2) { fechar(); return; }
+        if (q.length < 2) { sugestoes = []; fechar(); return; }
         const comp = q.split(/\s+/), ufPreferida = ufFiltro || (ESCOPO !== 'BR' ? ESCOPO : UF_VISITANTE);   // entre homônimos, o do estado de quem busca vem primeiro
         sugestoes = LISTA
             .filter(m => !ufFiltro || m.uf === ufFiltro)
@@ -450,12 +543,14 @@ function ativarBusca(inp, ul, form, aoEscolher, padrao) {
         const li = e.target.closest('li[data-cod]');
         if (li) { e.preventDefault(); escolher(li.dataset.cod); }
     });
-    inp.addEventListener('blur', () => setTimeout(fechar, 120));
+    // Um retorno rápido ao campo não deve fechar as novas sugestões.
+    inp.addEventListener('focus', () => clearTimeout(fechamento));
+    inp.addEventListener('blur', () => { fechamento = setTimeout(fechar, 120); });
     form.addEventListener('submit', e => {
         e.preventDefault();
         const cod = padrao && ativo < 0 && padrao(inp.value);       // campo ainda com o município localizado: é esse mesmo
         if (cod) { escolher(cod); return; }
-        if (!sugestoes.length) buscar();
+        if (ativo < 0) buscar();
         const alvo = sugestoes[ativo >= 0 ? ativo : 0];
         if (alvo) escolher(alvo.cod);
     });
@@ -557,7 +652,7 @@ const CAPITAIS = {AC:'1200401',AL:'2704302',AM:'1302603',AP:'1600303',BA:'292740
 function municipioInicial() {
     if (ATUAL) return;
     const cod = LOCAL ? LOCAL.cod : (UF_VISITANTE && CAPITAIS[UF_VISITANTE]);
-    if (cod && POR_COD[cod]) abrirMunicipio(cod, {semUrl: true, semEscopo: true});
+    if (cod && POR_COD[cod]) abrirMunicipio(cod, {semEscopo: true, substituir: true});
 }
 
 $('busca').addEventListener('focus', e => { if (LOCAL && e.target.value === LOCAL.rotulo) e.target.select(); });
@@ -708,10 +803,10 @@ async function abrirMunicipio(cod, opt) {
     opt = opt || {};
     const base = POR_COD[cod];
     ATUAL = cod;
-    mostrarVisao('municipio');
+    anoFicha = ANOS.includes(opt.ano) ? opt.ano : '2033';
+    mostrarVisao('municipio', opt.substituir);
     const rotulo = base.nome + ' (' + base.uf + ')';
     $('busca').value = rotulo; $('buscaMuni').value = rotulo;
-    if (!opt.semUrl) { const u = new URL(location.href); u.searchParams.set('m', cod); history.replaceState(null, '', u); }
     if (ESCOPO !== base.uf && !opt.semEscopo) definirEscopo(base.uf, 'muni');
     if (MAPA) MAPA.destacar(cod);
     const corpo = $('fichaCorpo');
@@ -1024,12 +1119,12 @@ function renderFicha(cod, base, m) {
         ${aviso ? `<div class="aviso" role="note">${aviso}</div>` : ''}
         <nav class="cap-nav" aria-label="Seções desta página"><a href="#cap-resultado">Resultado</a><a href="#cap-porque">Por quê</a><a href="#cap-compara">Comparação</a><a href="#cap-detalhes">Cálculo</a></nav>
         <div class="panel accent panel-grafico" id="cap-resultado">
-            <h3 class="sr-only">Para onde vai a arrecadação</h3>
+            <div class="efeito-linha" id="efeitoLinha" aria-live="polite" aria-atomic="true"></div>
+            <div class="ano-sel" id="anoSel" role="group" aria-label="Ano da projeção">${ANOS.map(a => `<button type="button" data-ano="${a}" aria-pressed="${a === '2033'}">${a}</button>`).join('')}</div>
+            <h3 class="titulo-serie">Evolução da receita municipal</h3>
             <div class="canvas-box canvas-serie"><canvas id="gSerie" role="img" aria-label="Gráfico de linhas com a receita realizada em 2025 e a projeção de 2029 a 2033 com e sem a reforma. Os mesmos valores estão na tabela ano a ano, em Detalhes do cálculo."></canvas></div>
             <p class="nota-serie">Valores em R$ de 2025. Linha tracejada: cenário sem a reforma. Faixa cinza: 2026 a 2028, sem projeção. O eixo vertical não começa em zero, para destacar a diferença entre os cenários.</p>
-            <div class="ano-sel" id="anoSel" role="group" aria-label="Ano em destaque no gráfico"><span>Ver o ano</span>${ANOS.map(a => `<button type="button" data-ano="${a}" aria-pressed="${a === '2033'}">${a}</button>`).join('')}</div>
-            <div class="efeito-linha" id="efeitoLinha" aria-live="polite"></div>
-            <div class="leitura-dados"><h4>Como a reforma tributária afeta a receita de ${nomeSeg}?</h4>${leituraMunicipio(m, base)}</div>
+            <div class="leitura-dados"><h4>Como interpretar a projeção de ${nomeSeg} para 2033?</h4>${leituraMunicipio(m, base)}</div>
         </div>
         ${painelSeguro}
         <h3 class="capitulo" id="cap-porque">Por que o resultado é este</h3>
@@ -1069,7 +1164,7 @@ function renderFicha(cod, base, m) {
         <div class="detalhes" id="cap-detalhes">
             <h3 class="detalhes-tit">Detalhes do cálculo</h3>
             <details><summary>Ano a ano, 2029–2033</summary>
-                <div class="table-wrap"><table class="dados"><thead><tr><th>Ano</th><th>Sem a reforma</th><th>Com a reforma</th><th>Diferença</th><th>Variação</th></tr></thead><tbody>${linhas}</tbody></table></div></details>
+                <div class="table-wrap"><table class="dados serie-anual"><thead><tr><th>Ano</th><th>Sem a reforma</th><th>Com a reforma</th><th>Diferença</th><th>Variação</th></tr></thead><tbody>${linhas}</tbody></table></div></details>
             <details id="detCoef"><summary>Coeficientes: histórico e de destino</summary>
                 <p class="panel-sub">O coeficiente histórico e o de destino, ponderados pelo cronograma do ADCT (o histórico rege 80% do IBS até 2032 e 90% em 2033; o de destino, o que sobra depois do Seguro-Receita: 19% e 9,5%), definem a fatia deste município no IBS. A participação de referência de 2025 não entra nessa fatia: é a base do cenário sem reforma.</p>${coefTilesHtml(m)}</details>
             ${seg33 > 0 ? '' : `<details><summary>Seguro-Receita</summary>
@@ -1082,17 +1177,23 @@ function renderFicha(cod, base, m) {
             <div class="acoes-fim"><button class="btn btn-gold" type="button" id="btnPdf">Salvar em PDF</button><button class="btn btn-ghost" type="button" id="btnCompartilhar">Compartilhar</button><a class="btn btn-ghost" href="#" data-tab="agenda">Ver os prazos da reforma</a>${CONFIG.whatsapp ? `<a class="btn btn-ghost" data-contato="whatsapp" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('Olá! Vim pelo painel Municípios na Reforma e tenho uma pergunta sobre ' + base.nome + '/' + base.uf + '.')}" target="_blank" rel="noopener">Enviar uma pergunta ou correção</a>` : ''}</div></div>
         <p class="print-credito">Municípios na Reforma · municipiosnareforma.com.br${CONFIG.email ? ' · ' + CONFIG.email : ''}</p>`;
 
+    document.querySelectorAll('#fichaCorpo .serie-anual, #fichaCorpo .tab-hist').forEach(rotularTabela);
+    document.querySelectorAll('.cap-nav a').forEach(a => a.addEventListener('click', e => {
+        e.preventDefault();
+        $(a.hash.slice(1)).scrollIntoView({block: 'start'});
+    }));
     $('btnMemoria').addEventListener('click', () => { track('abrir_memoria', {municipio_codigo: cod}); abrirMemoria(cod); });
     document.querySelectorAll('#cap-proximos [data-contato]').forEach(a => a.addEventListener('click', () => track('clique_contato', {canal: a.dataset.contato, municipio_codigo: cod, local: 'ficha'})));
     $('btnCopiar').addEventListener('click', e => {
-        const url = location.origin + location.pathname + '?m=' + cod;
+        const url = location.origin + location.pathname + rotaFicha(cod, anoFicha);
         (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => { e.target.textContent = 'Link copiado'; }, () => { prompt('Copie o link:', url); });
         track('copiar_link', {municipio_codigo: cod});
     });
     $('btnImprimir').addEventListener('click', () => { track('imprimir_ficha', {municipio_codigo: cod}); window.print(); });
     $('btnPdf').addEventListener('click', () => { track('imprimir_ficha', {municipio_codigo: cod}); window.print(); });
     $('btnCompartilhar').addEventListener('click', () => {
-        const url = location.origin + location.pathname + '?m=' + cod, texto = base.nome + ': ' + fmtPct(v33) + ' na receita em 2033 com a reforma tributária (estimativa).';
+        const url = location.origin + location.pathname + rotaFicha(cod, anoFicha);
+        const texto = base.nome + ' (' + base.uf + '): ' + fmtPct(m.variacao_por_ano[anoFicha]) + ' na receita em ' + anoFicha + ' com a reforma tributária (estimativa).';
         track('compartilhar', {municipio_codigo: cod});
         if (navigator.share) navigator.share({title: 'Municípios na Reforma', text: texto, url}).catch(() => {});
         else window.open('https://wa.me/?text=' + encodeURIComponent(texto + ' ' + url), '_blank', 'noopener');
@@ -1101,9 +1202,20 @@ function renderFicha(cod, base, m) {
         const v = m.variacao_por_ano[ano], d = m.pos_por_ano[ano] - m.contrafactual_por_ano[ano], sg = (m.repasse_seguro_receita_por_ano || {})[ano] || 0;
         const neu = Math.abs(v) <= 0.0005, cls = clsSinal(v);
         const tag = sg > 0 && v > 0.0005 && seguroEfetivo(m, ano) > d ? '<span class="tag-seg">Depende do Seguro-Receita</span>' : sg > 0 ? '<span class="tag-seg tag-seg-leve">Recebe Seguro-Receita</span>' : '';
-        return `<div class="efeito ${cls}"><em class="selo">${neu ? 'Receita estável' : v < 0 ? 'Perda estimada' : 'Ganho estimado'}</em><b>${fmtPct(v)}</b><span>em ${ano}</span><span>${neu ? '' : (d > 0 ? '+' : '') + fmtMoney(d) + ' ao ano'}</span>${tag}</div>`;
+        return `<div class="efeito ${cls}"><em class="selo">${neu ? 'Receita estável' : v < 0 ? 'Perda estimada' : 'Ganho estimado'}</em><b>${fmtPct(v)}</b><span>em ${ano}</span>
+                <strong>${d > 0 ? '+' : ''}${fmtMoney(d)} ao ano</strong></div>
+            <dl class="cenarios">
+                <div><dt>Com reforma</dt><dd>${fmtMoneyFino(m.pos_por_ano[ano])}</dd></div>
+                <div><dt>Sem reforma</dt><dd>${fmtMoneyFino(m.contrafactual_por_ano[ano])}</dd></div>
+            </dl>
+            <div class="base-efeito"><span>Valores a preços de 2025</span>${tag}</div>`;
     };
     const selecionarAno = ano => {
+        if (ano !== anoFicha) {
+            anoFicha = ano;
+            registrarTela('municipio', true);
+            $('btnCopiar').textContent = 'Copiar link';
+        }
         $('efeitoLinha').innerHTML = efeitoAno(ano);
         document.querySelectorAll('#anoSel button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ano === ano));
         if (grafSerie) { grafSerie.anoSel = ano; grafSerie.draw(); }
@@ -1113,10 +1225,10 @@ function renderFicha(cod, base, m) {
     document.querySelectorAll('#anoSel button').forEach(b => b.addEventListener('click', () => selecionarAno(b.dataset.ano)));
     const mais = $('leituraMais'), larga = matchMedia('(min-width: 900px)');
     if (mais) { mais.open = larga.matches; larga.onchange = e => { mais.open = e.matches; }; }
-    const comGraficos = () => { desenharGraficos(m, selecionarAno); selecionarAno('2033'); iniciarSens(cod, base, m); };
+    const comGraficos = () => { desenharGraficos(m, selecionarAno); selecionarAno(anoFicha); iniciarSens(cod, base, m); };
     if (typeof Chart !== 'undefined') comGraficos();
     else {      // a biblioteca de gráficos só é pedida quando a primeira ficha é aberta (ou em segundo plano, depois da primeira tela)
-        selecionarAno('2033');
+        selecionarAno(anoFicha);
         carregarChart().catch(() => {}).then(() => { if (ATUAL === cod && $('gSerie')) comGraficos(); });
     }
     carregarMalha().then(() => {
@@ -1257,9 +1369,9 @@ function desenharGraficos(m, aoEscolherAno) {
         const cab = ANOS.map(a => `<th>${a}</th>`).join('');
         const corpo = COMP_ROTULOS.map(([k, rot]) => `<tr><td>${rot}</td>${ANOS.map(a => {
             const r = m.componentes_por_ano[a] || {}, tot = (r.origem || 0) + (r.cpt || 0) + (r.destino || 0) + (r.seguro || 0), v = r[k] || 0;
-            return `<td>${pct ? (tot ? (v / tot * 100).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%' : '—') : fmtMoney(v)}</td>`;
+            return `<td data-rotulo="${a}">${pct ? (tot ? (v / tot * 100).toLocaleString('pt-BR', {maximumFractionDigits: 1}) + '%' : '—') : fmtMoney(v)}</td>`;
         }).join('')}</tr>`).join('');
-        return `<table class="dados"><thead><tr><th>Categoria</th>${cab}</tr></thead><tbody>${corpo}</tbody></table>`;
+        return `<table class="dados adaptavel"><thead><tr><th>Categoria</th>${cab}</tr></thead><tbody>${corpo}</tbody></table>`;
     };
     let modo = 'pct';
     $('compTabela').innerHTML = tabelaComp(true);
@@ -1456,6 +1568,7 @@ function renderCadastro() {
 }
 
 function renderMemoria() {
+    if ($('view-memoria').classList.contains('active')) registrarTela('memoria', true);
     document.querySelectorAll('#memoAbas button').forEach(b => b.classList.toggle('active', b.dataset.secao === MEMO.secao));
     const alvo = $('memoConteudo');
     const barrada = precisaCadastro();
@@ -1487,16 +1600,11 @@ function renderMemoria() {
 }
 
 
-/* Botão flutuante do WhatsApp: canal de contato fora das fichas e dos dados. A mensagem leva o município em foco. */
+/* Botão do WhatsApp: canal de contato fora das fichas e dos dados. A mensagem leva o município em foco. */
 function iniciarZap() {
     const zap = $('zap');
     if (!CONFIG.whatsapp) return;
     zap.hidden = false;
-    const celular = window.matchMedia('(max-width: 700px)');
-    const recolher = () => zap.classList.toggle('zap-recolhido', celular.matches && window.scrollY < 480);
-    window.addEventListener('scroll', recolher, {passive: true});
-    celular.addEventListener('change', recolher);
-    recolher();
     const mensagem = () => {
         const m = municipioEmFoco();
         return m ? 'Olá! Vim pelo painel Municípios na Reforma e tenho uma pergunta sobre ' + m.nome + '/' + m.uf + '.'
@@ -1505,7 +1613,7 @@ function iniciarZap() {
     const atualizar = () => { zap.href = 'https://wa.me/' + CONFIG.whatsapp + '?text=' + encodeURIComponent(mensagem()); };
     atualizar();
     ['pointerdown', 'focus', 'mouseover'].forEach(ev => zap.addEventListener(ev, atualizar));      // o link já sai atualizado no toque ou no clique
-    zap.addEventListener('click', () => { atualizar(); const m = municipioEmFoco(); track('clique_contato', {canal: 'whatsapp', municipio_codigo: m ? m.cod : '', local: 'flutuante'}); });
+    zap.addEventListener('click', () => { atualizar(); const m = municipioEmFoco(); track('clique_contato', {canal: 'whatsapp', municipio_codigo: m ? m.cod : '', local: 'cabecalho'}); });
 }
 
 
