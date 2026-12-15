@@ -91,6 +91,16 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
             pointRadius: 3, pointHoverRadius: 5, pointHitRadius: 8, tension: 0};
     }
 
+    // Uma unidade por eixo. Ajustar as casas decimais à distância entre marcas
+    // evita rótulos iguais em projeções com variações pequenas.
+    function eixoMonetario(v, i, marcas) {
+        const max = Math.max(Math.abs(this.min), Math.abs(this.max));
+        const [div, un] = max >= 1e9 ? [1e9, ' bi'] : max >= 1e6 ? [1e6, ' mi'] : max >= 1e3 ? [1e3, ' mil'] : [1, ''];
+        const passo = Math.abs(marcas[1]?.value - marcas[0]?.value) || div;
+        const casas = Math.max(0, Math.min(5, Math.ceil(Math.log10(div / passo)) + 1));
+        return (v < 0 ? '−' : '') + 'R$ ' + (Math.abs(v) / div).toLocaleString('pt-BR', {maximumFractionDigits: casas}) + (v ? un : '');
+    }
+
     function desenhar(id, labels, datasets, ano, escolher, barras = false) {
         $('legenda' + id).innerHTML = datasets.map(d =>
             `<span><i style="border-color:${d.borderColor};border-top-style:${d.borderDash.length ? 'dashed' : 'solid'}"></i>${d.label}</span>`).join('');
@@ -108,7 +118,7 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
                 if (i < 0) return;
                 const {ctx, chartArea, scales} = g, x = scales.x.getPixelForValue(i);
                 ctx.save();
-                ctx.fillStyle = 'rgba(6,34,84,.06)';
+                ctx.fillStyle = 'rgba(6,34,84,.08)';
                 const largura = barras ? chartArea.width / labels.length : 16;
                 ctx.beginPath(); ctx.rect(chartArea.left, chartArea.top, chartArea.width, chartArea.height); ctx.clip();
                 ctx.fillRect(x - largura / 2, chartArea.top, largura, chartArea.height);
@@ -122,16 +132,26 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
                 },
                 plugins: {legend: {display: false}, tooltip: {
                     filter: item => item.dataset.ponte ? intervalo.includes(labels[item.dataIndex]) : !intervalo.includes(labels[item.dataIndex]),
-                    callbacks: {label: c => ' ' + c.dataset.label + '  ' + fmtMoneyFino(c.parsed.y)}
+                    backgroundColor: azul, padding: 11, boxPadding: 4, bodySpacing: 5, cornerRadius: 5,
+                    callbacks: {
+                        label: c => ' ' + c.dataset.label + '  ' + fmtMoneyFino(c.parsed.y),
+                        footer: itens => {
+                            if (barras || !ANOS.includes(itens[0]?.label)) return '';
+                            const [com, sem] = itens.map(c => c.parsed.y);
+                            if (com == null || sem == null) return '';
+                            return 'Diferença  ' + (com > sem ? '+' : '') + fmtMoneyFino(com - sem);
+                        }
+                    }
                 }},
                 scales: {
                     x: {grid: {display: false}, ticks: {maxRotation: 0, autoSkip: false, color: azul, font: {size: 11},
                         callback(i) {
-                            const visiveis = this.chart.width < 42 * labels.length + 70 ? marcas : labels;
+                            const visiveis = this.chart.width < 265 && labels.length === 15
+                                ? ['2019','2025','2029','2033'] : this.chart.width < 42 * labels.length + 70 ? marcas : labels;
                             return visiveis.includes(labels[i]) ? labels[i] : '';
                         }}},
                     y: {beginAtZero: barras, grid: {color: c => c.tick.value === 0 ? '#8b92a3' : '#e9ebef'},
-                        ticks: {maxTicksLimit: 7, callback: v => fmtMoneyFino(v)}}
+                        ticks: {maxTicksLimit: 6, color: '#536176', font: {size: 11}, callback: eixoMonetario}}
                 }
             }
         });
