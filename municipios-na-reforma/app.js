@@ -23,7 +23,7 @@ const UF_POR_PREFIXO = {'11':'RO','12':'AC','13':'AM','14':'RR','15':'PA','16':'
 /* Municípios: sete faixas fixas, as mesmas do painel. A variação vai de −74% a +265%, e num
    degradê contínuo a cauda achataria a cor de quase todos perto do meio. */
 const CLASSES = [
-    {ate: -30, cor: '#9c2222', rotulo: '−30% ou menos'},
+    {ate: -30, cor: '#9c2222', rotulo: 'Abaixo de −30%'},
     {ate: -15, cor: '#c9524f', rotulo: '−30% a −15%'},
     {ate: -5, cor: '#e08a88', rotulo: '−15% a −5%'},
     {ate: 5, cor: '#f0efec', rotulo: '−5% a +5%'},
@@ -31,7 +31,7 @@ const CLASSES = [
     {ate: 30, cor: '#4a8ce0', rotulo: '+15% a +30%'},
     {ate: Infinity, cor: '#1c5cab', rotulo: '+30% ou mais'}
 ];
-const COR_RESSALVA = '#b9bec2', COR_SEM_ESFERA = '#e8ecef', ROTULO_RESSALVA = 'Sem base de 2025';
+const COR_RESSALVA = '#b9bec2', COR_SEM_ESFERA = '#e8ecef', ROTULO_RESSALVA = 'Base de 2025 com ressalva';
 /* Estados: escala contínua divergente, vermelho ↔ cinza ↔ azul, centrada em zero. */
 const COR_NEG = '#a02525', COR_MEIO = '#f0efec', COR_POS = '#1c5cab';
 
@@ -93,7 +93,7 @@ const GEO = {muni: null, uf: null, promessa: null, promessaUF: null};
 
 /* Cada troca de tela gera uma entrada. Ajustes na mesma consulta atualizam a entrada atual. */
 let restaurando = false;
-let anoFicha = '2033';
+let anoFicha = '2033', origemFicha = null;
 function rotaFicha(cod, ano) {
     return '?m=' + cod + (ano === '2033' ? '' : '&ano=' + ano);
 }
@@ -231,10 +231,14 @@ function iniciar(idx, res, nac) {
         .map(u => `<option value="${u}">${NOMES_UF[u]}</option>`).join('');
     $('mapaUF').addEventListener('change', e => { definirEscopo(e.target.value); track('mapa_uf', {uf: e.target.value}); });
     document.querySelectorAll('#toggleNivel button').forEach(b => b.addEventListener('click', () => definirEscopo('BR', b.dataset.nivel)));
+    iniciarLista();
+    botoesAtivos('toggleViz', b => b.dataset.viz === 'mapa');
     document.querySelectorAll('#toggleViz button').forEach(b => b.addEventListener('click', () => {
         const tabela = b.dataset.viz === 'tabela';
-        document.querySelectorAll('#toggleViz button').forEach(x => x.classList.toggle('active', x === b));
+        botoesAtivos('toggleViz', x => x === b);
         $('mapaWrap').hidden = tabela; $('mapaLegenda').hidden = tabela; $('mapaTabela').hidden = !tabela;
+        renderCabecalhoMapa();
+        if (!tabela && filtroFaixa) { filtroFaixa = null; paginaLista = 0; renderTabelaMapa(); renderTrilho(); }
     }));
 
     ativarBusca($('busca'), $('sugestoes'), $('formBusca'), cod => abrirMunicipio(cod), codDoCampo);
@@ -273,24 +277,27 @@ const nivelAtual = () => ESCOPO === 'BR' ? NIVEL : 'muni';
 const noEscopo = () => LISTA.filter(m => ESCOPO === 'BR' || m.uf === ESCOPO);
 
 function definirEscopo(uf, nivel) {
+    paginaLista = 0; filtroFaixa = null;
     ESCOPO = uf;
     if (nivel) NIVEL = nivel;
     $('mapaUF').value = uf;
     $('toggleNivel').hidden = uf !== 'BR';
-    document.querySelectorAll('#toggleNivel button').forEach(b => b.classList.toggle('active', b.dataset.nivel === NIVEL));
+    botoesAtivos('toggleNivel', b => b.dataset.nivel === NIVEL);
     if (MAPA) MAPA.definir(ESCOPO, NIVEL);
     if (uf !== 'BR') municipiosDaUF(uf).catch(() => CACHE_UF.delete(uf));   // alimenta a dica do mapa com R$ e população
     renderCabecalhoMapa(); renderLegenda(); renderTabelaMapa(); renderTrilho(); renderContexto();
 }
 
 function renderCabecalhoMapa() {
-    if (nivelAtual() === 'uf') {
-        $('tituloMapa').textContent = 'Ganhos e perdas dos municípios por estado em 2033';
-        $('subMapa').textContent = 'O mapa compara a receita conjunta dos municípios de cada estado com a que teriam sem a reforma. Selecione um estado para consultar seus municípios.';
-    } else {
-        $('tituloMapa').textContent = ESCOPO === 'BR' ? 'Ganhos e perdas por município em 2033' : 'Ganhos e perdas por município em 2033, ' + emUF(ESCOPO);
-        $('subMapa').textContent = 'A cor indica a diferença percentual entre a receita com a reforma e a que o município receberia com o ISS e a cota-parte do ICMS em 2033.';
-    }
+    const tabela = !$('mapaTabela').hidden;
+    const estados = nivelAtual() === 'uf';
+    const agregado = AGG[ESCOPO];
+    $('tituloMapa').textContent = estados ? 'Receita municipal por estado em 2033' : 'Ganhos e perdas por município em 2033';
+    $('subMapa').textContent = estados
+        ? 'A variação compara a receita conjunta dos municípios de cada estado com a que teriam sem a reforma. Selecione um estado para ver os municípios.'
+        : (agregado != null ? 'A receita conjunta dos municípios ' + emUF(ESCOPO) + ' teria variação de ' + fmtPct(agregado) + ' em relação ao cenário sem reforma. ' : '') +
+          (tabela ? 'Selecione uma faixa para consultar os municípios que a compõem.' : 'A cor indica quanto cada município ganharia ou perderia em relação ao cenário sem reforma. Selecione um município para ver sua ficha.');
+    $('mapaSvg').setAttribute('aria-label', $('tituloMapa').textContent + '. Consulte os valores na lista ou na tabela.');
 }
 
 function limiteEscala() { return Math.max(0.01, ...Object.values(AGG).filter(v => v != null).map(Math.abs)); }
@@ -362,51 +369,120 @@ function renderTabelaMapa() {
     escopo.forEach(x => { const c = classeDe(x); cont[c.rotulo] = (cont[c.rotulo] || 0) + 1; });
     const itens = CLASSES.map(c => [c.cor, c.rotulo]).concat([[COR_RESSALVA, ROTULO_RESSALVA]]);
     alvo.innerHTML = `<table class="dados"><thead><tr><th>Faixa de variação em 2033</th><th>Municípios</th><th>Do total</th></tr></thead><tbody>`
-        + itens.map(([cor, rot]) => `<tr><td class="nome"><i style="background:${cor};display:inline-block;width:.9rem;height:.7rem;border:1px solid rgba(0,0,0,.12);margin-right:.5rem"></i>${rot}</td><td>${fmtInt(cont[rot] || 0)}</td><td>${fmtPctSimples((cont[rot] || 0) / escopo.length)}</td></tr>`).join('') + '</tbody></table>';
+        + itens.map(([cor, rot]) => `<tr><td class="nome"><i style="background:${cor};display:inline-block;width:.9rem;height:.7rem;border:1px solid rgba(0,0,0,.12);margin-right:.5rem"></i>${cont[rot] ? `<button type="button" class="link-btn" data-faixa="${rot}" aria-pressed="false">${rot}</button>` : rot}</td><td>${fmtInt(cont[rot] || 0)}</td><td>${fmtPctSimples((cont[rot] || 0) / escopo.length)}</td></tr>`).join('') + '</tbody></table>';
     rotularTabela(alvo.querySelector('table'));
+    alvo.querySelectorAll('[data-faixa]').forEach(b => b.addEventListener('click', () => filtrarFaixa(filtroFaixa === b.dataset.faixa ? null : b.dataset.faixa)));
 }
 
-/* Lista lateral: no Brasil, os estados pela variação agregada da receita municipal; num estado, os municípios. */
+/* O mapa e a tabela usam o mesmo recorte. A faixa limita só a lista de municípios. */
+let paginaLista = 0, filtroFaixa = null, perdasPrimeiro = false;
+function botoesAtivos(id, ativo) {
+    $(id).querySelectorAll('button').forEach(b => {
+        const ligado = ativo(b);
+        b.classList.toggle('active', ligado);
+        b.setAttribute('aria-pressed', ligado);
+    });
+}
+function iniciarLista() {
+    $('ordemMapa').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        perdasPrimeiro = b.value === 'perdas';
+        botoesAtivos('ordemMapa', x => x === b);
+        paginaLista = 0;
+        renderTrilho();
+    }));
+    $('paginaAntes').addEventListener('click', () => { paginaLista--; renderTrilho(); });
+    $('paginaDepois').addEventListener('click', () => { paginaLista++; renderTrilho(); });
+    $('faixaAtiva').querySelector('button').addEventListener('click', () => filtrarFaixa(null));
+}
+
+function filtrarFaixa(rotulo) {
+    filtroFaixa = rotulo;
+    paginaLista = 0;
+    renderTrilho();
+    $('mapaTabela').querySelectorAll('[data-faixa]').forEach(b => b.setAttribute('aria-pressed', b.dataset.faixa === rotulo));
+    const titulo = $('trilhoHead');
+    titulo.focus({preventScroll: true});
+    titulo.scrollIntoView({block: 'nearest'});
+}
+
 function renderTrilho() {
     const head = $('trilhoHead'), lista = $('trilhoLista');
-    if (ESCOPO === 'BR') {
-        head.textContent = 'Estados, do maior ganho à maior perda';
-        const linhas = linhasUF();
-        const max = Math.max(...linhas.map(l => Math.abs(l.v || 0)), 0.01);
-        lista.innerHTML = linhas.map((l, i) => `<button type="button" class="rail-row" data-uf="${l.uf}">
-            <span class="rk">${i + 1}</span><span class="nm">${NOMES_UF[l.uf]}<small>${txtPerdem(l)}</small></span>
-            <span class="vl ${clsSinal(l.v)}">${fmtPct(l.v)}</span>${l.v != null ? `<i class="bar ${clsSinal(l.v)}" style="width:${Math.max(2, Math.abs(l.v) / max * 62)}%"></i>` : ''}</button>`).join('');
-        lista.querySelectorAll('[data-uf]').forEach(b => b.addEventListener('click', () => { definirEscopo(b.dataset.uf, 'muni'); track('trilho_uf', {uf: b.dataset.uf}); }));
-    } else {
-        head.innerHTML = `<button type="button" id="voltaBR">← Brasil</button>${esc(NOMES_UF[ESCOPO])}: municípios, do maior ganho à maior perda`;
-        $('voltaBR').addEventListener('click', () => definirEscopo('BR', 'uf'));
-        const ok = noEscopo().filter(m => !m.r).sort((a, b) => b.v - a.v);
-        const linha = (m, i) => `<button type="button" class="rail-row" data-cod="${m.cod}">
-            <span class="rk">${i + 1}</span><span class="nm">${esc(m.nome)}</span>
-            <span class="vl ${clsSinal(m.v)}">${fmtPct(m.v)}</span><i class="bar ${clsSinal(m.v)}" style="width:${Math.max(2, Math.min(Math.abs(m.v) / 0.6, 1) * 62)}%"></i></button>`;
-        lista.innerHTML = ok.map(linha).join('');
-        lista.scrollTop = 0;
-        lista.querySelectorAll('[data-cod]').forEach(b => b.addEventListener('click', () => { track('trilho_municipio', {municipio_codigo: b.dataset.cod}); abrirMunicipio(b.dataset.cod); }));
-    }
+    const estados = nivelAtual() === 'uf';
+    const nacional = ESCOPO === 'BR';
+    head.tabIndex = -1;
+    head.innerHTML = (nacional ? '' : '<button type="button" id="voltaBR">← Brasil</button>') +
+        (estados ? 'Estados' : nacional ? 'Municípios do Brasil' : 'Municípios ' + esc(DE_UF[ESCOPO]));
+    if (!nacional) $('voltaBR').addEventListener('click', () => definirEscopo('BR', 'uf'));
+    $('faixaAtiva').hidden = !filtroFaixa;
+    $('faixaAtiva').querySelector('span').textContent = filtroFaixa || '';
+    const itens = estados ? linhasUF() : noEscopo()
+        .filter(m => filtroFaixa ? classeDe(m).rotulo === filtroFaixa : !m.r)
+        .sort((a, b) => filtroFaixa === ROTULO_RESSALVA ? a.nome.localeCompare(b.nome, 'pt-BR') : b.v - a.v);
+    const ressalva = filtroFaixa === ROTULO_RESSALVA;
+    $('ordemMapa').hidden = ressalva;
+    $('ordemMapa').querySelector('[value=ganhos]').textContent = filtroFaixa ? 'Maior variação' : 'Maiores ganhos';
+    $('ordemMapa').querySelector('[value=perdas]').textContent = filtroFaixa ? 'Menor variação' : 'Maiores perdas';
+    if (perdasPrimeiro && !ressalva) itens.reverse();
+    const limite = 30;
+    paginaLista = Math.max(0, Math.min(paginaLista, Math.ceil(itens.length / limite) - 1));
+    const inicio = paginaLista * limite, fim = Math.min(inicio + limite, itens.length);
+    const max = Math.max(...itens.map(m => Math.abs(m.v || 0)), .01);
+    lista.innerHTML = itens.slice(inicio, fim).map((m, i) => {
+        const nome = estados ? NOMES_UF[m.uf] : esc(m.nome) + (nacional ? ' · ' + m.uf : '');
+        const atributo = estados ? 'data-uf="' + m.uf + '"' : 'data-cod="' + m.cod + '"';
+        const classe = clsSinal(m.v);
+        const numero = ressalva ? '' : fmtInt(inicio + i + 1);
+        return `<button type="button" class="rail-row" ${atributo}>
+            <span class="rk">${numero}</span><span class="nm">${nome}${estados ? '<small>' + txtPerdem(m) + '</small>' : ''}</span>
+            <span class="vl ${ressalva ? '' : classe}">${ressalva ? 'Ver ficha' : fmtPct(m.v)}</span>
+            ${ressalva || !m.v ? '' : `<i class="bar ${classe}" style="width:${Math.abs(m.v) / max * 62}%"></i>`}</button>`;
+    }).join('');
+    lista.scrollTop = 0;
+    lista.querySelectorAll('[data-uf]').forEach(b => b.addEventListener('click', () => {
+        definirEscopo(b.dataset.uf, 'muni');
+        track('trilho_uf', {uf: b.dataset.uf});
+    }));
+    lista.querySelectorAll('[data-cod]').forEach(b => b.addEventListener('click', () => {
+        track('trilho_municipio', {municipio_codigo: b.dataset.cod});
+        abrirMunicipio(b.dataset.cod, {semEscopo: true, origem: b});
+    }));
+    $('trilhoPaginas').hidden = itens.length <= limite;
+    $('trilhoContagem').textContent = `${fmtInt(inicio + 1)}–${fmtInt(fim)} de ${fmtInt(itens.length)}`;
+    $('paginaAntes').disabled = inicio === 0;
+    $('paginaDepois').disabled = fim === itens.length;
+}
+
+function balancoMunicipal(base, nota) {
+    const variacoes = base.map(m => m.v).sort((a, b) => a - b);
+    const n = variacoes.length;
+    if (!n) return '<p>Nenhum município atende aos critérios selecionados.</p>';
+    const meio = Math.floor(n / 2);
+    const mediana = n % 2 ? variacoes[meio] : (variacoes[meio - 1] + variacoes[meio]) / 2;
+    const perdas = variacoes.filter(v => v < 0).length;
+    const ganhos = variacoes.filter(v => v > 0).length;
+    const iguais = n - perdas - ganhos;
+    const parcela = valor => `<small>${fmtPctSimples(valor / n)}</small>`;
+    return `<dl><div><dt>Com perda</dt><dd class="neg">${fmtInt(perdas)} ${parcela(perdas)}</dd></div>
+        <div><dt>Com ganho</dt><dd class="pos">${fmtInt(ganhos)} ${parcela(ganhos)}</dd></div>
+        <div><dt><span class="sr-only">Variação </span>Mediana</dt><dd>${fmtPct(mediana)}</dd></div></dl>
+        <div class="proporcao" aria-hidden="true"><i style="width:${perdas / n * 100}%"></i><i style="width:${ganhos / n * 100}%"></i></div>
+        <p>${nota}${iguais ? ' Sem variação em ' + fmtInt(iguais) + (iguais === 1 ? ' município.' : ' municípios.') : ''}</p>`;
 }
 
 function renderContexto() {
-    const escopo = noEscopo(), ok = escopo.filter(m => !m.r), perdem = ok.filter(m => m.v < 0).length;
-    const ord = ok.map(m => m.v).sort((a, b) => a - b);
-    const mediana = ord.length % 2 ? ord[(ord.length - 1) / 2] : (ord[ord.length / 2 - 1] + ord[ord.length / 2]) / 2;
-    const nome = ESCOPO === 'BR' ? 'No Brasil' : emUF(ESCOPO).replace(/^./, c => c.toUpperCase());
-    const partes = [];
-    if (ESCOPO === 'BR' && NAC && NAC.historico && NAC.projecao) {
-        const h = NAC.historico[NAC.historico.length - 1], p = NAC.projecao[NAC.projecao.length - 1];
-        partes.push(`<span>Arrecadação nacional de referência em 2025 (ICMS e ISS): <b>${fmtMoney(h.bolo_nominal)}</b></span>`,
-            `<span>Arrecadação nacional de IBS em 2033, a preços de 2025, estimada em <b>${fmtMoney(p.icms_iss_residual + p.ibs_bruto)}</b></span>`,
-            `<span>IBS repartido pelo critério de destino em 2033: <b>${fmtPctPlain(p.ibs_destino_liquido / p.ibs_bruto * 100, 1)}</b></span>`);
-    }
-    partes.push(`<span>${nome}: <b>${fmtInt(escopo.length)}</b> municípios${ok.length < escopo.length ? ', <b>' + fmtInt(ok.length) + '</b> com base de 2025' : ''}</span>`,
-        `<span><b class="neg">${fmtInt(perdem)}</b> de ${fmtInt(ok.length)} municípios (<b>${fmtPctSimples(perdem / ok.length)}</b>) têm receita menor em 2033 do que teriam sem a reforma</span>`,
-        `<span>Variação mediana: <b class="${clsSinal(mediana)}">${fmtPct(mediana)}</b></span>`);
-    if (ESCOPO !== 'BR' && AGG[ESCOPO] != null) partes.push(`<span>Variação da receita dos municípios em conjunto ${esc(DE_UF[ESCOPO])}: <b class="${clsSinal(AGG[ESCOPO])}">${fmtPct(AGG[ESCOPO])}</b></span>`);
-    $('contexto').innerHTML = partes.join('');
+    const escopo = noEscopo(), base = escopo.filter(m => !m.r);
+    const total = fmtInt(escopo.length), n = fmtInt(base.length);
+    const local = ESCOPO === 'BR' ? 'Brasil' : NOMES_UF[ESCOPO];
+    const nota = base.length === escopo.length ? `${local} · ${total} municípios` :
+        `${local} · ${n} de ${total} municípios com base válida em 2025`;
+    $('contexto').innerHTML = balancoMunicipal(base, nota);
+    $('referenciaPais').hidden = ESCOPO !== 'BR';
+    if (ESCOPO !== 'BR') return;
+    const h = NAC.historico.find(x => Number(x.ano) === 2025);
+    const p = NAC.projecao.find(x => Number(x.ano) === 2033);
+    $('baseNacional').innerHTML = `<div><dt>ICMS e ISS em 2025</dt><dd>${fmtMoney(h.bolo_nominal)}</dd></div>
+        <div><dt>IBS projetado para 2033, a preços de 2025</dt><dd>${fmtMoney(p.ibs_bruto)}</dd></div>
+        <div><dt>Parcela do IBS distribuída pelo destino em 2033</dt><dd>${fmtPctPlain(p.ibs_destino_liquido / p.ibs_bruto * 100, 1)}</dd></div>`;
 }
 
 /* ── rankings: dentro do estado, abrindo no estado do visitante ── */
@@ -442,12 +518,21 @@ async function renderRankUF() {
     if ($('view-rankings').classList.contains('active')) registrarTela('rankings', true);
     $('rankUF').value = uf || '';
     $('rankTitulo').textContent = uf ? 'Comparar municípios em 2033, ' + emUF(uf) : 'Comparar municípios em 2033';
-    $('rankVazio').hidden = !!uf; $('rankBloco').hidden = !uf; $('rankResumo').hidden = !uf;
+    $('rankVazio').hidden = !!uf;
+    if (!uf || !DADOS_UF[uf]) {
+        $('rankBloco').hidden = true;
+        $('rankResumo').hidden = true;
+        $('rankVazio').textContent = uf ? 'Carregando municípios…' : 'Selecione um estado para consultar as maiores perdas e os maiores ganhos estimados.';
+        $('rankVazio').hidden = false;
+    }
     if (!uf) return;
     let munis;
-    try { munis = await municipiosDaUF(uf); } catch (e) { CACHE_UF.delete(uf); $('rankVazio').textContent = 'Não foi possível carregar os municípios deste estado. Tente novamente em instantes.'; $('rankVazio').hidden = false; $('rankBloco').hidden = true; return; }
+    try { munis = await municipiosDaUF(uf); } catch (e) { CACHE_UF.delete(uf); if (ufDoRanking() !== uf) return; $('rankVazio').textContent = 'Não foi possível carregar os municípios deste estado. Tente novamente em instantes.'; $('rankVazio').hidden = false; $('rankBloco').hidden = true; return; }
     if (ufDoRanking() !== uf) return;                         // o usuário já trocou de estado
 
+    $('rankVazio').hidden = true;
+    $('rankBloco').hidden = false;
+    $('rankResumo').hidden = false;
     const todos = Object.entries(munis).map(([cod, m]) => {
         const cf = m.contrafactual_por_ano['2033'], pos = m.pos_por_ano['2033'];
         return {cod, nome: m.nome, pop: m.pop_media, v: m.variacao_por_ano['2033'], dif: pos - cf, ok: !m.neutro_aproximado && !m.neutro_suspeito && m.cobertura_anos >= 5};
@@ -457,19 +542,13 @@ async function renderRankUF() {
     const perdas = base.filter(x => x.dif < 0).sort((a, b) => a[chave] - b[chave]);
     const ganhos = base.filter(x => x.dif > 0).sort((a, b) => b[chave] - a[chave]);
 
-    const noEstado = LISTA.filter(m => m.uf === uf), confiaveis = noEstado.filter(m => !m.r), perdem = confiaveis.filter(m => m.v < 0).length;
-    const ord = confiaveis.map(m => m.v).sort((x, y) => x - y);
-    const mediana = ord.length ? (ord.length % 2 ? ord[(ord.length - 1) / 2] : (ord[ord.length / 2 - 1] + ord[ord.length / 2]) / 2) : null;
-    $('rankResumo').innerHTML = [
-        `<span><b>${fmtInt(noEstado.length)}</b> municípios ${esc(emUF(uf))}</span>`,
-        `<span><b class="neg">${fmtInt(perdem)}</b> de ${fmtInt(confiaveis.length)} municípios (<b>${fmtPctSimples(perdem / Math.max(confiaveis.length, 1))}</b>) receberiam menos com a reforma em 2033</span>`,
-        mediana != null ? `<span>Variação mediana: <b class="${clsSinal(mediana)}">${fmtPct(mediana)}</b></span>` : '',
-        AGG[uf] != null ? `<span>Variação da receita dos municípios em conjunto: <b class="${clsSinal(AGG[uf])}">${fmtPct(AGG[uf])}</b></span>` : ''
-    ].join('');
-
-    const crit = (RANK_PEQ ? 'Municípios com ao menos 5 anos de dados e base de 2025' : 'Municípios com ao menos 10 mil habitantes, 5 anos de dados e base de 2025')
-        + `, ordenados por ${RANK_ORDEM === 'rs' ? 'diferença em reais por ano' : 'variação percentual'}. ${fmtInt(base.length)} de ${fmtInt(todos.length)} entram no ranking.`;
-    $('rankCritPerdas').textContent = crit; $('rankCritGanhos').textContent = 'Mesmos critérios, do maior ganho para baixo.';
+    const tamanho = RANK_PEQ ? '' : ' e população média de 10 mil habitantes ou mais';
+    const alcance = base.length === todos.length ? 'Todos os ' + fmtInt(todos.length) : fmtInt(base.length) + ' de ' + fmtInt(todos.length);
+    const nota = `${alcance} municípios ${esc(emUF(uf))} entram na comparação. A seleção exige base válida em 2025, pelo menos cinco anos de dados${tamanho}.`;
+    $('rankResumo').innerHTML = balancoMunicipal(base, nota);
+    const criterio = RANK_ORDEM === 'rs' ? 'em reais por ano' : 'em percentual';
+    $('rankCritPerdas').textContent = 'Da maior para a menor perda ' + criterio + '.';
+    $('rankCritGanhos').textContent = 'Do maior para o menor ganho ' + criterio + '.';
 
     const N = 10;
     const linhas = (lista, tudo) => (tudo ? lista : lista.slice(0, N)).map((m, i) => `<tr class="clicavel" data-cod="${m.cod}"><td>${i + 1}</td><td class="nome">${esc(m.nome)}</td><td class="col-pop">${fmtInt(m.pop)}</td><td class="${clsSinal(m.dif)}">${m.dif > 0 ? '+' : ''}${fmtMoney(m.dif)}</td><td class="${clsSinal(m.dif)}">${fmtPct(m.v)}</td></tr>`).join('')
@@ -477,7 +556,7 @@ async function renderRankUF() {
     const preenche = (idTab, idBotao, lista, chaveMais) => {
         $(idTab).querySelector('tbody').innerHTML = linhas(lista, RANK_MAIS[chaveMais]);
         rotularTabela($(idTab));
-        $(idTab).querySelectorAll('tr[data-cod]').forEach(tr => tr.addEventListener('click', () => { track('ranking_municipio', {municipio_codigo: tr.dataset.cod}); abrirMunicipio(tr.dataset.cod); }));
+        $(idTab).querySelectorAll('tr[data-cod]').forEach(tr => tr.addEventListener('click', () => { track('ranking_municipio', {municipio_codigo: tr.dataset.cod}); abrirMunicipio(tr.dataset.cod, {origem: tr.querySelector('button'), semEscopo: true}); }));
         const b = $(idBotao);
         b.hidden = lista.length <= N;
         b.textContent = RANK_MAIS[chaveMais] ? 'Mostrar só os ' + N + ' primeiros' : 'Ver todos os ' + fmtInt(lista.length) + ' municípios';
@@ -805,6 +884,10 @@ function criarMapa(svgEl, wrapEl, tipEl, opt) {
 async function abrirMunicipio(cod, opt) {
     opt = opt || {};
     const base = POR_COD[cod];
+    origemFicha = opt.origem || null;
+    const voltar = origemFicha?.closest('#view-rankings') ? 'Voltar à comparação' : origemFicha ? 'Voltar à lista' : 'Voltar ao mapa';
+    $('btnVoltar').setAttribute('aria-label', voltar);
+    $('btnVoltar').querySelector('.voltar-txt').textContent = ' ' + voltar;
     ATUAL = cod;
     anoFicha = ANOS.includes(opt.ano) ? opt.ano : '2033';
     mostrarVisao('municipio', opt.substituir);
@@ -1098,15 +1181,15 @@ function renderFicha(cod, base, m) {
     const posicao = m.neutro_aproximado || m.neutro_suspeito
         ? '<p class="nota">Posição nos rankings indisponível para municípios com ressalva de dados.</p>'
         : `<div class="pos-grid">
-            <div class="pos-item"><b>${fmtInt(posUF)}º</b><span>entre ${fmtInt(nUF)} municípios ${DE_UF[base.uf]}: à frente de ${Math.round((nUF - posUF) / nUF * 100)}% deles</span></div>
-            <div class="pos-item"><b>${fmtInt(posBR)}º</b><span>entre ${fmtInt(N_BR)} municípios do Brasil: à frente de ${Math.round((N_BR - posBR) / N_BR * 100)}% deles</span></div>
-        </div><p class="nota">Do maior ganho (1º) à maior perda, na variação da receita em 2033.</p>`;
+            <div class="pos-item"><b>${fmtInt(posUF)}º</b><span>entre ${fmtInt(nUF)} municípios ${DE_UF[base.uf]}</span></div>
+            <div class="pos-item"><b>${fmtInt(posBR)}º</b><span>entre ${fmtInt(N_BR)} municípios do Brasil</span></div>
+        </div><p class="nota">A classificação ordena os municípios pela variação percentual em 2033, do maior ganho à maior perda. Inclui os municípios com menos de 10 mil habitantes.</p>`;
 
     $('fichaCorpo').innerHTML = `
         <div class="ficha-top">
             <div>
                 <h2 id="fichaTitulo" tabindex="-1">${nomeSeg}<small>${base.uf}</small></h2>
-                <p class="ficha-meta">${esc(NOMES_UF[base.uf])} · <span title="Média 2019–2026, IBGE">${fmtInt(m.pop_media)} habitantes</span></p>
+                <p class="ficha-meta">${esc(NOMES_UF[base.uf])} · <span title="Média 2019–2026, IBGE">${fmtInt(m.pop_media)} habitantes em média (2019–2026)</span></p>
             </div>
             <div class="ficha-acoes">
                 <button class="btn btn-ghost btn-sm" type="button" id="btnCopiar">Copiar link</button>
@@ -1572,7 +1655,13 @@ const municipioEmFoco = () => {
     return cod && POR_COD[cod] ? POR_COD[cod] : null;
 };
 iniciarZap();
-$('btnVoltar').addEventListener('click', () => mostrarVisao('visao-geral'));
+$('btnVoltar').addEventListener('click', () => {
+    mostrarVisao(origemFicha?.closest('#view-rankings') ? 'rankings' : 'visao-geral');
+    if (origemFicha?.isConnected) {
+        origemFicha.focus({preventScroll: true});
+        origemFicha.scrollIntoView({block: 'center'});
+    }
+});
 /* Ao imprimir, os detalhes do cálculo saem abertos; depois voltam ao estado em que estavam. */
 let ABERTOS_ANTES = null;
 window.addEventListener('beforeprint', () => { const ds = [...document.querySelectorAll('.detalhes details')]; ABERTOS_ANTES = ds.map(d => d.open); ds.forEach(d => { d.open = true; }); });
