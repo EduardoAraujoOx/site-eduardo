@@ -1,5 +1,5 @@
 /* Memória de cálculo do município.
-   Funções portadas SEM alteração de texto, fórmula ou ordem de passos de
+   Funções com redação própria e as mesmas fórmulas de
    painel-reforma-tributaria.html (fmtExato, fmtNum2, passoHtml, op, confere,
    memoHistoricoHtml, memoDestinoMuniHtml, memoSeguroHtml). A conta é a mesma
    do painel, o que dá ao portal a mesma auditabilidade.
@@ -93,7 +93,7 @@ function memoHistoricoHtml(ctx){
             <div class="table-wrap" style="margin-top:0.6rem">
                 <table class="data" style="font-size:0.78rem"><thead><tr><th>Ano</th>${cab}</tr></thead><tbody>${linhas}</tbody></table>
             </div>
-            <p style="margin-top:0.5rem">Os valores de cada ano são levados a reais de 2025, para que anos distantes possam ser somados${fatores ? ': a referência corrente multiplicada pelo fator de ajuste do ano (a variação nominal da arrecadação total de ICMS e ISS do país, LC 227, art. 115, §2º) dá a última coluna.' : '.'}${anos.length === 8 ? (ctx.origem2026 === 'rreo' ? ' Em 2026, ainda sem a DCA, o ISS é o observado no RREO de setembro de 2025 a agosto de 2026 e a cota-parte é a de 2025 ajustada pelo crescimento de janeiro a agosto, também do RREO.' : ' Em 2026, ainda sem a DCA, este município não publica o Anexo 3 do RREO e mantém a posição relativa de 2025 no estado.') : ''}</p>`)}
+            <p style="margin-top:0.5rem">Os valores de cada ano são levados a reais de 2025, para que anos distantes possam ser somados${fatores ? ': a referência corrente multiplicada pelo fator de ajuste do ano (a variação nominal da arrecadação total de ICMS e ISS do país, LC 227, art. 115, §2º) dá a última coluna.' : '.'}${anos.length === 8 ? (ctx.origem2026 === 'rreo' ? ' Em 2026, ainda sem a DCA, o ISS é o observado no RREO de setembro de 2025 a agosto de 2026 e a cota-parte é a de 2025 ajustada pelo crescimento de janeiro a agosto, também do RREO.' : ' Para 2026, sem dados suficientes do RREO, mantém-se a participação do município no estado em 2025.') : ''}</p>`)}
 
         ${passoHtml(2, 'Média dos ' + nAnosTxt + ' anos', `
             <div class="formula">${fmtExato(soma)} ${op('÷')} ${anos.length} ${op('=')} <span class="res">${fmtExato(media)}</span>
@@ -202,22 +202,22 @@ function memoSeguroHtml(serie, mediaReferencia, nomeEsfera){
         <h3>Seguro-Receita</h3>
         <p class="panel-sub">O ADCT (art. 132) e os arts. 110 e 117 da LC 227/2026 retêm 5% do IBS que não segue o critério histórico para um fundo que beneficia os entes com as menores razões entre o IBS pelo destino e a receita média de referência. A distribuição é sequencial, não proporcional.</p>
 
-        ${passoHtml(1, 'A razão que ordena a fila', `
-            <p>Para cada ente calcula-se a razão entre o IBS que ele recebe pelo critério de destino naquele ano (média móvel de 12 meses, com as alíquotas de referência) e sua receita de referência ajustada. Quanto menor a razão, mais cedo o ente é atendido. A receita de referência ajustada é a menor entre a média histórica de 2019 a 2026, a mesma do coeficiente histórico, e três vezes a média nacional per capita da esfera ${nomeEsfera} (ADCT, art. 132, II; LC 227/2026, art. 117, ${/estad/i.test(nomeEsfera || '') ? '§ 3º' : '§ 4º'}).</p>
+        ${passoHtml(1, 'Critério de acesso ao Seguro-Receita', `
+            <p>Para cada ente calcula-se a razão entre o IBS que ele recebe pelo critério de destino naquele ano (média móvel de 12 meses, com as alíquotas de referência) e sua receita de referência ajustada. Quanto menor a razão, mais cedo o ente é atendido. A receita de referência ajustada é a menor entre a média histórica de 2019 a 2026, a mesma do coeficiente histórico, e o limite de três vezes a média nacional por habitante da esfera ${nomeEsfera} multiplicada pela população do ente (ADCT, art. 132, II; LC 227/2026, art. 117, ${/estad/i.test(nomeEsfera || '') ? '§ 3º' : '§ 4º'}).</p>
             <div class="table-wrap" style="margin-top:0.6rem">
                 <table class="data" style="font-size:0.78rem"><thead><tr>
                     <th>Ano</th><th class="num">IBS por destino recebido</th><th class="num">Receita de referência ajustada</th>
-                    <th class="num">Razão do ente</th><th class="num">Nível do ano</th><th class="num">Repasse</th>
+                    <th class="num">Razão do ente</th><th class="num">Nível do ano</th><th class="num">Repasse bruto</th>
                 </tr></thead><tbody>${linhas}</tbody></table>
             </div>`)}
 
-        ${passoHtml(2, 'Até onde o fundo alcança', `
-            <p>O fundo eleva, um a um, os entes de menor razão, até se esgotar. O patamar em que ele para é o nível do ano, igual para todos os contemplados. Em 2033 o fundo dispõe de ${fmtExato(nac33.pool)} e alcança ${fmtNum2(nac33.n_beneficiarios, 0)} dos ${fmtNum2(nac33.n_entes, 0)} entes do país (estados, DF e municípios), parando na razão de ${nac33.nivel != null ? fmtNum2(nac33.nivel*100, 4)+'%' : '—'}.</p>
+        ${passoHtml(2, 'Cálculo do repasse bruto', `
+            <p>O fundo eleva as menores razões até o limite dos recursos disponíveis. Cada ente contemplado recebe a diferença entre o nível do ano e a sua razão, multiplicada pela receita de referência ajustada. Em 2033 o fundo dispõe de ${fmtExato(nac33.pool)} e alcança ${fmtNum2(nac33.n_beneficiarios, 0)} dos ${fmtNum2(nac33.n_entes, 0)} entes do país (estados, DF e municípios), parando na razão de ${nac33.nivel != null ? fmtNum2(nac33.nivel*100, 4)+'%' : '—'}.</p>
             ${ultimo ? `<div class="formula">(${fmtExato(ultimo.num)} ${op('+')} ${fmtExato(ultimo.rep)}) ${op('÷')} ${fmtExato(ultimo.den)} ${op('=')} <span class="res">${fmtNum2((ultimo.num+ultimo.rep)/ultimo.den*100, 4)}%</span>
                 <span class="formula-nota">${recebe ? 'Com o repasse, a razão do ente chega exatamente ao nível do ano.' : 'A razão do ente já está no nível do ano ou acima dele, e por isso não há repasse em 2033.'}</span></div>` : ''}`)}
 
         <div class="memo-ressalva">
-            <p><b>O repasse não encolhe sozinho.</b> O fundo é uma fração fixa de 5% do IBS que sobra depois da retenção do critério histórico, e esse IBS cresce enquanto o ICMS e o ISS são extintos, de modo que tanto o montante total quanto o nível de nivelamento sobem a cada ano. Na projeção, o fundo passa de ${fmtExato((MEMO_NAC.seguro_por_ano['2029']||{}).pool)} em 2029 para ${fmtExato(nac33.pool)} em 2033, e o repasse de quase todos os contemplados cresce junto. Um ente deixa de receber quando a própria receita de destino alcança o nível do ano, não pela passagem do tempo.</p>
+            <p><b>Quanto entra na receita do município?</b> A tabela informa o repasse bruto. A ficha municipal desconta a contribuição ao Comitê Gestor do IBS e soma o valor líquido à receita com reforma. O acesso ao fundo é recalculado a cada ano. Um município pode receber em um ano e ficar acima do limite no ano seguinte.</p>
         </div>
     </div>`;
 }

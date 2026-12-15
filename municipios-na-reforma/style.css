@@ -239,12 +239,7 @@ table.dados td.nome { text-align: left; } table.dados td.nome small { color: #6b
 .coef small { display: block; margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .8rem; line-height: 1.45; }
 .memo-link { display: inline-flex; align-items: center; margin-top: .9rem; padding: .55rem .9rem; border: 1px solid var(--navy); border-radius: var(--radius); background: #fff; color: var(--navy); font: 600 .85rem var(--font-body); cursor: pointer; }
 .memo-link:hover { background: var(--navy); color: #fff; }
-.seguro-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.1rem; background: #fff; }
 .seguro-card.recebe { border-color: var(--gold); background: #fbf7ea; }
-.seguro-label { font: 700 .7rem var(--font-head); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: .4rem; }
-.seguro-value { font: 800 1.5rem var(--font-head); color: var(--gold-deep); }
-.seguro-value.muted { color: var(--ink-soft); font-size: 1.15rem; }
-.seguro-note { font-size: .85rem; color: var(--ink-soft); margin-top: .55rem; line-height: 1.55; }
 .comp-controles { display: flex; gap: .5rem; flex-wrap: wrap; }
 
 /* ── memória de cálculo (estilos do painel) ── */
@@ -700,7 +695,6 @@ table.dados.tab-hist tr.media td[colspan] { white-space: normal; }
 /* computador: resposta e explicação lado a lado, em colunas justificadas que ocupam a largura do painel */
 @media (min-width: 900px) {
     .leitura-corpo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2.4rem; align-items: start; }
-    .leitura-lead p, .leitura-resto p { text-align: justify; hyphens: auto; }
     .leitura-resto p.como-ler { text-align: left; }
     .leitura-mais > summary { display: none; }
     .leitura-mais .leitura-resto { margin-top: 0; border-left: 1px solid var(--line); padding-left: 1.4rem; }
@@ -880,4 +874,53 @@ html { scroll-behavior: smooth; }
     #view-rankings table.adaptavel td:last-child:not(:only-child) { grid-column: 1 / -1; }
     #view-rankings table.adaptavel td:last-child::before { display: inline; margin-right: .5rem; }
     #view-rankings table.adaptavel td:only-child { grid-column: 1 / -1; }
+}
+
+/* Série histórica e Seguro-Receita */
+#painelSeguro { scroll-margin-top: 6rem; }
+.modos-serie { margin: .8rem 0; width: fit-content; max-width: 100%; }
+.modos-serie[hidden], #cap-resultado .leitura-dados[hidden] { display: none; }
+.modos-serie button { min-height: 42px; line-height: 1.25; }
+.modos-serie button + button { border-left: 0; }
+#faixaSerie label { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; cursor: pointer; font-size: .87rem; }
+#faixaSerie input { width: 17px; height: 17px; accent-color: var(--navy); }
+.legenda-serie { display: flex; flex-wrap: wrap; gap: .4rem 1rem; margin: .75rem 0; font-size: .82rem; font-weight: 600; color: var(--navy); }
+.legenda-serie span { display: inline-flex; align-items: center; gap: .35rem; }
+.legenda-serie i { width: 22px; border-top-width: 3px; }
+.conferir { border-top: 1px solid var(--line); margin: .9rem 0; }
+.conferir summary { padding: .8rem 0; font-weight: 650; color: var(--navy); font-size: .91rem; cursor: pointer; }
+.conferir caption { text-align: left; font-size: .87rem; font-weight: 600; color: var(--navy); padding: .65rem 0; }
+.conferir .table-wrap + .table-wrap { margin-top: .75rem; }
+.conferir table.dados td:first-child { text-align: left; }
+.conferir p, #resultadoSeguro { font-size: .94rem; line-height: 1.6; margin: .8rem 0; }
+#resultadoSeguro strong { color: var(--navy); }
+@media (max-width: 620px) {
+    .modos-serie { width: 100%; }
+    .modos-serie button { min-height: 44px; flex: 1; padding: .35rem .1rem; font-size: .78rem; }
+    .legenda-serie { gap: .35rem .75rem; font-size: .76rem; }
+    .legenda-serie i { width: 16px; }
+    .conferir caption { display: block; }
+    .conferir table.adaptavel tr { grid-template-columns: 1fr; }
+    .conferir table.adaptavel tr td:not(:first-child) { display: flex; justify-content: space-between; gap: .45rem; }
+    .conferir table.adaptavel td[data-rotulo]::before { text-align: left; }
+}
+@media print {
+    #faixaSerie, .modos-serie, #memoriaSeguro { display: none; }
+}
+.controles-serie { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.2rem; margin: .75rem 0; }
+.controles-serie .modos-serie { margin: 0; }
+#resultadoSeguro .cenarios { margin: .75rem 0 .3rem; }
+#resultadoSeguro small { color: var(--ink-soft); font-size: .8rem; }
+#variacaoHistorica { margin: .85rem 0; color: var(--navy); font-size: .95rem; }
+@media (max-width: 620px) {
+    #legendaSerie { display: grid; grid-template-columns: auto auto; }
+    .controles-serie { gap: .5rem; }
+    .decomp li { grid-template-columns: 1fr; gap: .45rem; }
+    .dc-valor { text-align: left; }
+    .dc-valor small { margin-top: .15rem; }
+    .dc-total { flex-wrap: wrap; gap: .35rem; }
+    .dc-total b { white-space: nowrap; }
+}
+@media (max-width: 375px) {
+    .cap-nav a:last-child { grid-column: 1 / -1; }
 }
