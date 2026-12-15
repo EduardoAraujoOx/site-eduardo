@@ -1,0 +1,59 @@
+// Após o build do portal, executar com node scripts/testar-series-portal.mjs.
+import {readFileSync, readdirSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+import assert from 'node:assert/strict';
+
+const ler = arquivo => readFileSync(new URL('../municipios-na-reforma/' + arquivo, import.meta.url), 'utf8');
+const dados = arquivo => JSON.parse(ler('data/' + arquivo + '.json'));
+const nac = dados('ibs-projecao-nacional');
+const indice = dados('painel-municipios/index');
+const ref = indice.referencia_nacional;
+const ANOS = nac.projecao.map(p => String(p.ano));
+const ANOS_HIST = Object.keys(ref.fatores_ajuste);
+const criar = runInNewContext(ler('series.js') + '\ncriarSeriesMunicipais');
+const {preparar} = criar({ANOS, ANOS_HIST, seloAno: () => ''});
+const pib = ano => nac.macro_path.find(p => p.ano === ano).pib_real;
+function conferir(a, b, cod) {
+    assert.ok(Math.abs(a - b) < 0.01, cod + ' | ' + a + ' ≠ ' + b);
+}
+
+const vistos = new Set();
+let antes = 0, ultimo = 0, semBase = 0;
+for (const nome of readdirSync(new URL('../municipios-na-reforma/data/painel-municipios/', import.meta.url))) {
+    if (!/^[A-Z]{2}\.json$/.test(nome)) continue;
+    const uf = dados('painel-municipios/' + nome.slice(0, 2));
+    for (const [cod, m] of Object.entries(uf.municipios)) {
+        assert.ok(!vistos.has(cod) && indice.municipios[cod]);
+        vistos.add(cod);
+        const {historico, estimativas, projecoes} = preparar(m, nac, ref);
+        for (const h of historico) {
+            const raw = m.historico_por_ano[h.ano];
+            assert.ok(h.enriquecido && h.ipca > 0, cod);
+            if (h.iss == null || h.cota == null) assert.equal(h.total, null);
+            else conferir(h.total, raw.total_reais_2025 * h.ipca / ref.fatores_ajuste[h.ano], cod + '/' + h.ano);
+        }
+        if (m.neutro_aproximado || m.neutro_suspeito) {
+            semBase++;
+            assert.ok(estimativas.every(e => e.total === null));
+        } else {
+            if (historico.at(-1).total != null) conferir(historico.at(-1).total, m.pre_2025, cod);
+            for (const e of estimativas) {
+                const proporcao = e.ano === '2026' ? m.estimativa_2026.total_reais_2025 / m.pre_2025 : 1;
+                if (!proporcao) assert.equal(e.total, null);
+                else conferir(e.total, projecoes[0].sem * pib(Number(e.ano)) / pib(2029) * proporcao, cod + '/' + e.ano);
+            }
+        }
+        for (const p of projecoes) {
+            const c = m.componentes_por_ano[p.ano];
+            assert.ok(p.liquido >= 0 && p.bruto >= p.liquido);
+            conferir(p.com, c.origem + c.cpt + c.destino + c.seguro, cod);
+            conferir(p.efeito, p.com - p.sem, cod);
+            conferir(p.semRepasse, c.origem + c.cpt + c.destino - p.sem, cod);
+            conferir(p.parcela * p.com, c.seguro, cod);
+        }
+        if (projecoes.at(-1).bruto > 0) ultimo++;
+        else if (projecoes.some(p => p.bruto > 0)) antes++;
+    }
+}
+assert.equal(vistos.size, Object.keys(indice.municipios).length);
+console.log({municipios: vistos.size, semBase, recebemEm2033: ultimo, recebemSomenteAntes: antes});

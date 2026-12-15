@@ -63,12 +63,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=51">
+<link rel="stylesheet" href="style.css?v=52">
 <link rel="stylesheet" href="medicao.css?v=2">
 <script src="vendor/d3-7.9.0.min.js" defer></script>
-<script src="memoria.js?v=37" defer></script>
+<script src="memoria.js?v=39" defer></script>
 <script src="medicao.js?v=3" defer></script>
-<script src="app.js?v=56" defer></script>
+<script src="series.js?v=1" defer></script>
+<script src="app.js?v=57" defer></script>
 <script src="agenda.js?v=36" defer></script>
 <script src="noticias.js?v=1" defer></script>
 </head>
@@ -119,12 +120,12 @@
     </div>
     <h2 class="sr-only">Efeito estimado da reforma tributária em 2033</h2>
     <div class="panel accent painel-mapa">
-        <p class="busca-chamada">Consulte as projeções para o seu município.</p>
+        <p class="busca-chamada">Consulte seu município</p>
         <div class="mapa-barra">
             <form class="search search-barra" id="formBusca" role="search" autocomplete="off">
                 <label class="sr-only" for="busca">Nome do município</label>
                 <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-                <input id="busca" type="text" inputmode="search" placeholder="Sua cidade" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list" disabled>
+                <input id="busca" type="text" inputmode="search" placeholder="Nome do município" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list" disabled>
                 <ul class="suggest" id="sugestoes" role="listbox" aria-label="Municípios encontrados" hidden></ul>
                 <button type="submit" class="btn btn-gold btn-sm busca-ir" id="btnVerFicha">Consultar</button>
             </form>
@@ -172,9 +173,9 @@
     <div class="contexto" id="contexto" aria-live="polite"></div>
     <section class="portal-sobre" aria-labelledby="sobre-portal">
         <h2 id="sobre-portal">O que os dados medem?</h2>
-        <p>O percentual indica quanto cada município ganharia ou perderia com a reforma tributária. A base de comparação é a soma do ISS e da cota-parte do ICMS que a prefeitura receberia no mesmo ano sem a reforma.</p>
+        <p>O percentual mede a diferença entre a receita municipal com a reforma e a soma do ISS e da cota-parte do ICMS que a prefeitura receberia no mesmo ano sem a reforma.</p>
         <p>Uma perda de 8% em 2033, por exemplo, significa que o município receberia R$ 92 de IBS para cada R$ 100 que teria de ISS e cota-parte do ICMS naquele ano.</p>
-        <p>O cálculo exclui o IPTU, o Fundo de Participação dos Municípios (FPM) e as demais receitas da prefeitura. Por isso, a perda de 8% se refere apenas às duas receitas substituídas pelo IBS.</p>
+        <p>O cálculo exclui o IPTU, o Fundo de Participação dos Municípios (FPM) e as demais receitas da prefeitura.</p>
         <p>O economista <a href="https://www.eduardoreisaraujo.com.br/" target="_blank" rel="noopener">Eduardo Reis Araújo</a>, mestre em Políticas Públicas pela Universidade de Oxford, desenvolveu o painel com base em seu <a href="https://www.eduardoreisaraujo.com.br/publicacoes/pdf/impactos-redistributivos-reforma-tributaria-es.pdf" target="_blank" rel="noopener">artigo</a> sobre os efeitos da reforma tributária no Espírito Santo. O estudo conquistou o primeiro lugar na categoria Artigo de Economista do <a href="https://corecon-es.org.br/blog/artigo-premiado-pelo-corecon-es-analisa-impactos-da-reforma-tribut%C3%A1ria-no-esp%C3%ADrito-santo.html" target="_blank" rel="noopener">31º Prêmio Espírito Santo de Economia (2026)</a>, promovido pelo Corecon-ES.</p>
         <p>O painel é uma iniciativa independente e utiliza dados da Secretaria do Tesouro Nacional (Siconfi) e do IBGE. <a href="#view-metodologia" data-tab="metodologia">Consulte as fontes e a metodologia</a>.</p>
     </section>
@@ -346,6 +347,7 @@
         <p>Para os municípios, a receita de referência compreende a arrecadação do Imposto sobre Serviços (ISS) e a cota-parte do Imposto sobre Circulação de Mercadorias e Serviços (ICMS) transferida pelo estado. É sobre esse conjunto de receitas que se estima o efeito da reforma. O cálculo não abrange o IPTU, o ITBI, o Fundo de Participação dos Municípios (FPM) ou as demais transferências.</p>
         <p>A Lei Complementar nº 227/2026 estabelece como período de referência os anos de 2019 a 2026. Antes do cálculo da média, os valores de cada ano são corrigidos pela variação nominal da arrecadação nacional de ICMS e ISS (art. 115, III e § 2º).</p>
         <p><strong>Dados de 2019 a 2025.</strong> A principal fonte de informação é a Declaração das Contas Anuais (DCA), disponível no Siconfi, da Secretaria do Tesouro Nacional. A seção 6 descreve o tratamento dos casos em que a declaração está incompleta ou indisponível.</p>
+        <p><strong>Como conferir a série histórica.</strong> Na opção “ISS e ICMS”, os valores nominais correspondem aos registros de cada ano na base municipal. A tabela também informa a cota-parte ajustada para compatibilizar a soma dos valores municipais com o total transferido pelo estado. A trajetória de 2019 a 2033 utiliza essa cota ajustada. Para comparar o poder de compra da receita ao longo do tempo, o gráfico corrige os valores pelo IPCA até 2025. O cálculo do coeficiente histórico segue a regra de atualização do art. 115.</p>
         <p><strong>Estimativa para 2026.</strong> Como a DCA de 2026 só estará consolidada em 2027, utiliza-se, provisoriamente, o Anexo 3 do Relatório Resumido da Execução Orçamentária (RREO). Para o ISS, considera-se a arrecadação acumulada de setembro de 2025 a agosto de 2026. Para a cota-parte do ICMS, aplica-se ao valor de 2025 a taxa de crescimento observada de janeiro a agosto de 2026.</p>
         <p>Esse procedimento abrange 50% dos municípios, que respondem por 85% da receita de referência. Na ausência do anexo, situação frequente entre os municípios que adotam o RREO simplificado, mantém-se a participação relativa do município no estado em 2025.</p>
         <p class="metodo-nota">Nos testes realizados com os dados de 2024 e 2025, o erro na estimativa da participação municipal foi de aproximadamente 2%. Com a simples repetição do valor do ano anterior, o erro foi de cerca de 6%. A DCA de 2026 substituirá a estimativa provisória assim que estiver disponível.</p>
@@ -354,7 +356,8 @@
     <article class="metodo-sec" id="met-2">
         <h3><span class="metodo-n">2</span>Como é projetada a arrecadação do IBS?</h3>
         <p>A projeção parte da relação entre a arrecadação nacional de ICMS e ISS e o Produto Interno Bruto (PIB). A média dessa relação em 2024, 2025 e 2026 orienta a definição das alíquotas de referência do IBS (LC nº 214/2025, arts. 361 a 365, com as alterações da LC nº 227/2026).</p>
-        <p>Com os dados ainda preliminares de 2026, estima-se que a arrecadação desses dois impostos corresponda, em média, a 8,02% do PIB. Aplica-se esse percentual ao PIB real projetado, com base no Boletim Focus para o curto prazo e nas projeções da Instituição Fiscal Independente para os anos seguintes.</p>
+        <p>Com os dados ainda preliminares de 2026, estima-se que a arrecadação desses dois impostos corresponda, em média, a <span id="razaoPIB">8,04%</span> do PIB. Aplica-se esse percentual ao PIB real projetado, com base no Boletim Focus para o curto prazo e nas projeções da Instituição Fiscal Independente para os anos seguintes.</p>
+        <p><strong>Estimativas de 2026 a 2028 no gráfico.</strong> Para estimar a arrecadação nacional de cada ano, aplica-se ao PIB real projetado a mesma relação entre receita e PIB adotada para 2029. Sobre esse total, aplica-se a participação municipal provisória em 2026 e a participação de 2025 em 2027 e 2028. Esses três pontos são ilustrativos. O leitor pode ocultá-los sem alterar os coeficientes ou as projeções de 2029 a 2033.</p>
         <p>A passagem do ICMS e do ISS para o IBS envolve duas transições, com prazos distintos.</p>
         <p><strong>Substituição dos tributos.</strong> Na simulação, o IBS responde por 10% da arrecadação de referência em 2029, 20% em 2030, 30% em 2031 e 40% em 2032. A parcela restante corresponde ao ICMS e ao ISS. Em 2033, com a extinção dos dois impostos, a substituição se completa (ADCT, arts. 128 e 129).</p>
         <p><strong>Repartição da receita.</strong> A transição federativa é mais longa. De 2029 a 2032, 80% do IBS são distribuídos com base na participação histórica dos entes. Em 2033, embora o ICMS e o ISS já estejam extintos, esse percentual sobe para 90%. A partir de 2034, reduz-se em dois pontos percentuais ao ano, até 2077 (LC nº 227/2026, art. 109, e ADCT, art. 131).</p>
@@ -386,7 +389,7 @@
         <p>Apesar da redução percentual, o montante disponível aumenta, uma vez que o IBS passa a substituir integralmente o ICMS e o ISS em 2033. A estimativa para o conjunto do país passa de R$ 1,10 bilhão em 2029 para R$ 5,99 bilhões em 2033, a preços de 2025. O percentual de 5% sobre a parcela remanescente vigora até 2077. De 2078 a 2096, a redução anual corresponde a um vigésimo do percentual original.</p>
         <p><strong>Quais entes recebem a compensação?</strong> Para cada ente, divide-se o IBS que lhe caberia pelo critério de destino pela respectiva receita média de referência ajustada. No numerador, considera-se a média móvel de 12 meses, com as alíquotas de referência e a repartição da cota-parte de 25% do IBS estadual. No denominador, a receita média histórica fica limitada, em termos per capita, a três vezes a média nacional da respectiva esfera de governo (LC nº 227/2026, art. 117, §§ 3º a 6º).</p>
         <p>A distribuição começa pelo ente com a menor razão. Sua receita é complementada até que a razão alcance a do segundo colocado. A partir daí, ambos recebem recursos até alcançar o terceiro, e assim sucessivamente, enquanto houver saldo. O limite para o recebimento da compensação depende, portanto, dos recursos disponíveis em cada ano.</p>
-        <p class="metodo-nota">O critério de acesso ao Seguro-Receita é distinto da comparação entre os cenários com e sem reforma. Por essa razão, um município pode receber a compensação e apresentar ganho de receita. Em alguns casos, o próprio repasse explica o ganho. No cálculo, a compensação é acrescida à receita após a dedução da contribuição ao CGIBS.</p>
+        <p class="metodo-nota">O critério de acesso ao Seguro-Receita é distinto da comparação entre os cenários com e sem reforma. Por essa razão, um município pode receber a compensação e apresentar ganho de receita. Em alguns casos, o próprio repasse explica o ganho. A receita com reforma inclui o repasse líquido da contribuição ao CGIBS. Para medir quanto o repasse altera o resultado do município, a ficha subtrai esse valor da receita com reforma e mantém a reserva para o fundo e as demais regras de distribuição.</p>
     </article>
 
     <article class="metodo-sec" id="met-5">
