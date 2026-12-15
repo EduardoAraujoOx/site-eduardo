@@ -1,0 +1,17 @@
+# IBS 2027–2028 | pesquisa e memória de cálculo
+
+**Em elaboração. Não é previsão oficial nem base de produção.** Ponto de partida: minuta v5 da Nota Técnica sobre receitas de IBS e retenção para financiamento do CGIBS. A minuta institucional integral (PDF/LaTeX) permanece fora deste repositório público; esta pasta guarda a documentação técnica reutilizável.
+
+## Reproduzir
+Execute `python calcular.py` neste diretório. Os CSVs usam ponto decimal, coeficientes em fração e valores monetários em reais correntes. Identificador municipal: código IBGE. A origem dos insumos do modelo é a revisão `c2b5e0d700bee7c9db91ec159bf73863da103116`, arquivos `data/phi-dest-pof-censo.json`, `data/rateio-destino-municipios.json`, `data/compras-calibracao.json`. Os pesos de compras por UF foram recuperados algebricamente das ponderações originais; o script recalibra a participação por competência para as alíquotas de 2027–2028. A parcela estadual para municípios é 25% da base simplificada; DF acumula competências sem repartição municipal. Não reaplicar cota-parte sobre coeficiente final. A normalização inclui 5569 municípios com dados; falta Boa Esperança do Norte (MT), código 5101837. Fechamento agregado não demonstra precisão econômica.
+
+## Fontes e lacunas
+- CGIBS: Resolução 14/2026, quadro 4 (estimativa nacional de 2027); https://cgibs.gov.br/resolucoes . 2028: projeção própria com Focus de 11/12/2026; retenção de 50% é cenário, não confirmação de aprovação.
+- Constituição, art. 158; LC 214/2025, arts. 344, 370, 372, 472 e 473; LC 227/2026, arts. 48, 51, 118, 119 e 128. Redutor de compras de 39,7% é hipótese de reprodução v5, não parâmetro do IBS confirmado. Sem detalhamento de exceções, consórcios e demais deduções.
+- População 2026: https://www.ibge.gov.br/estatisticas/sociais/populacao/9103-estimativas-de-populacao.html ; total ES 4.150.692: https://www.ibge.gov.br/cidades-e-estados/es . Snapshot municipal recuperado da apuração de 14/12/2026; conferir edição e arquivo de origem antes de publicar.
+- PL 580/2026 (proposta, sanção não confirmada): https://hubpolitico.com.br/legislativo/ales/proposicao/PL-580-2026 . Art. 23: média dos ODS 6,7,11,12,13,14,15 da edição mais recente do IDSC-BR; na falta de valor, edição anterior e depois indicador similar, segundo avaliação técnica. Normalizar as médias estaduais. Não substituir lacunas por zero.
+- IQE: Lei ES 11.227/2020 e Decreto 5735-R/2024; https://sedu.es.gov.br/Noticia/sedu-publica-guia-tecnico-icms-da-educacao . Solicitar IQE_IPM individualizado e ano de referência; não confundir pontuação IQE com participação normalizada. Verificar contribuição efetiva do IQE no IPM-ICMS antes de converter.
+- IPA: https://idsc.cidadessustentaveis.org.br/ ; edição 2026. Pontuações individuais ainda não obtidas. IQE e IPA permanecem vazios, não zero. Cenários uniformemente distribuído e populacional são apenas sensibilidade para os 15% pendentes. 2028 usa os mesmos insumos como hipótese, não índice oficial.
+
+## Integração futura
+Manter os resultados 2027–2028 separados dos modelos 2029+. Após validar as fontes e obter autorização de publicação, expor uma versão com metadados e os campos ano, código, coeficiente final nacional, IBS bruto pertencente ao ente, retenção CGIBS, saldo antes das demais deduções. O Município na Reforma e Vertex devem consumir o mesmo arquivo. Não há alterações de interface, workflow ou publicação nesta branch.
