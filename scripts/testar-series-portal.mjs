@@ -17,6 +17,16 @@ function conferir(a, b, cod) {
     assert.ok(Math.abs(a - b) < 0.01, cod + ' | ' + a + ' ≠ ' + b);
 }
 
+// Isola as funções de apresentação da ficha sem precisar da interface do navegador.
+const app = ler('app.js');
+const trecho = (inicio, fim) => app.slice(app.indexOf(inicio), app.indexOf(fim, app.indexOf(inicio)));
+const analisar = runInNewContext([
+    trecho('const fmtPct =', 'const fmtInt ='),
+    trecho('const seguroEfetivo =', 'function decompHtml'),
+    trecho('function diagnosticoMunicipal(', '/* Marcador do município'),
+    'diagnosticoMunicipal'
+].join('\n'), {NAC: nac});
+let casos = 0, reversoes = 0;
 const vistos = new Set();
 let antes = 0, ultimo = 0, semBase = 0;
 for (const nome of readdirSync(new URL('../municipios-na-reforma/data/painel-municipios/', import.meta.url))) {
@@ -44,6 +54,15 @@ for (const nome of readdirSync(new URL('../municipios-na-reforma/data/painel-mun
             }
         }
         for (const p of projecoes) {
+            const d = analisar(m, p.ano);
+            casos++;
+            assert.ok(d.titulo && d.texto && !/NaN|undefined|Infinity/.test(d.resumo + d.texto));
+            assert.equal(d.partes.length, 4, cod + '/' + p.ano);
+            conferir(d.partes.reduce((s, x) => s + x.v, 0), p.efeito, cod);
+            conferir(d.semRepasse, p.semRepasse, cod);
+            assert.equal(d.inverte, p.efeito > 0 && p.semRepasse < 0);
+            if (d.inverte) reversoes++;
+            if (m.neutro_aproximado || m.neutro_suspeito) assert.ok(d.ressalvas.length);
             const c = m.componentes_por_ano[p.ano];
             assert.ok(p.liquido >= 0 && p.bruto >= p.liquido);
             conferir(p.com, c.origem + c.cpt + c.destino + c.seguro, cod);
@@ -56,4 +75,4 @@ for (const nome of readdirSync(new URL('../municipios-na-reforma/data/painel-mun
     }
 }
 assert.equal(vistos.size, Object.keys(indice.municipios).length);
-console.log({municipios: vistos.size, semBase, recebemEm2033: ultimo, recebemSomenteAntes: antes});
+console.log({municipios: vistos.size, casos, reversoes, semBase, recebemEm2033: ultimo, recebemSomenteAntes: antes});

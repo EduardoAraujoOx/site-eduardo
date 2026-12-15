@@ -1,6 +1,7 @@
 """Exercita a lista e a comparação no portal após a cópia dos dados para o build."""
 import json
 import shutil
+import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -39,6 +40,20 @@ def testar(browser, largura):
     codigo = item.get_attribute('data-cod')
     item.click()
     campo('#fichaTitulo').wait_for()
+    campo('#anoSel [data-ano="2030"]').click()
+    expect(campo('#leituraTitulo')).to_be_visible()
+    with page.expect_download() as evento:
+        campo('#btnRelatorio').click()
+    pdf = evento.value
+    assert pdf.suggested_filename.endswith('-2030.pdf')
+    assert pdf.path().read_bytes().startswith(b'%PDF-')
+    if shutil.which('pdftotext'):
+        texto = subprocess.check_output(['pdftotext', str(pdf.path()), '-'], text=True)
+        paginas = [p for p in texto.split('\f') if p.strip()]
+        assert len(paginas) == 2
+        for pagina in paginas:
+            assert codigo in pagina and '2030' in pagina
+            assert 'NaN' not in pagina and 'undefined' not in pagina
     campo('#btnVoltar').click()
     expect(item).to_be_focused()
     expect(item).to_have_attribute('data-cod', codigo)
