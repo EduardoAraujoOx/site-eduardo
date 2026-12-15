@@ -66,8 +66,7 @@ async function gerarNota({m, cod, atual: a, dados, fmtMoneyFino, fmtPct, url}) {
         caixa(margem, 75, largura, 1.5, azul);
         caixa(margem, 75, 74, 1.5, ouro);
         linha(margem, 788, direita, 788);
-        texto('Eduardo Reis Araújo', margem, 807, 9, azul, forte);
-        link('municipiosnareforma.com.br', url, 224, 807);
+        link('municipiosnareforma.com.br', url, margem, 807);
         texto('0' + n + '   /   02', direita, 807, 9, cinza, forte, 'right');
     }
     function indicadores(y, lista) {
@@ -181,7 +180,7 @@ async function gerarNota({m, cod, atual: a, dados, fmtMoneyFino, fmtPct, url}) {
     paragrafo('Siconfi/STN (DCA e RREO), IBGE (Censo e POF), Banco Central e IFI. Base legal na EC nº 132/2023 e nas LCs nº 214/2025 e nº 227/2026. As estimativas são independentes e podem mudar com a arrecadação, o consumo e os coeficientes oficiais.', 710, 9.5, cinza);
     link('Consultar a ficha municipal', url, margem, 769);
     link('Metodologia e fontes', 'https://municipiosnareforma.com.br/?aba=metodologia', 216, 769);
-    link('Eduardo Reis Araújo', 'https://www.eduardoreisaraujo.com.br/', 411, 769);
+    link('Perfil do autor', 'https://www.eduardoreisaraujo.com.br/', 411, 769);
     return doc.save();
 }
 
