@@ -260,6 +260,67 @@ def nacional_ate_2097(nacional):
     return por_ano
 
 
+CENARIOS_PIB = [("conservador", 0.012), ("central", PIB_REAL_LONGO_PRAZO), ("favoravel", 0.032)]
+ALPHA_2033, ANO_ALPHA_BASE, PASSOS_ALPHA = 0.90, 2033, 45
+
+
+def nacional_cenario(nacional, g):
+    """Trajetória nacional 2029-2097 com PIB real de g ao ano a partir de 2034 (2029-2033 não muda: é o Estudo 11).
+    Mesmas fórmulas de build-ibs-projecao-longo-prazo.py (peso histórico, Seguro-Receita, CGIBS)."""
+    por_ano = {r["ano"]: dict(r) for r in nacional["projecao"] if r["ano"] <= ANO_ALPHA_BASE}
+    razao = nacional["_meta"]["razao_bolo_pib_base"] / 100
+    pib = por_ano[ANO_ALPHA_BASE]["pib_real"]
+    for a in range(ANO_ALPHA_BASE + 1, ANO_FIM + 1):
+        pib *= (1 + g)
+        bolo = razao * pib
+        alpha = ALPHA_2033 * (1 - min(a - ANO_ALPHA_BASE, PASSOS_ALPHA) / PASSOS_ALPHA)
+        rho = rho_seguro(a)
+        ibs_bruto = bolo
+        destino_bruto = ibs_bruto * (1 - alpha)
+        seguro = destino_bruto * rho
+        destino_liq_seguro = destino_bruto * (1 - rho)
+        por_ano[a] = {"ano": a, "bolo_projetado": bolo, "pib_real": pib, "icms_iss_residual": 0.0, "ibs_bruto": ibs_bruto,
+                      "alpha_a": alpha, "ca": CA, "ibs_historico": ibs_bruto * alpha,
+                      "ibs_destino_liquido": destino_liq_seguro * (1 - CA), "ibs_seguro_receita": seguro,
+                      "ibs_cgibs": destino_liq_seguro * CA}
+    return por_ano
+
+
+def nivel_water_fill(pares, pool):
+    """Mesma busca de slp.water_fill, mas devolve o NÍVEL L de equalização (repasse = max(0, L*d - n)); None se não há fundo."""
+    if pool <= 0 or not pares:
+        return None
+    total_pago = lambda L: sum(max(0.0, L * d - n) for n, d in pares)
+    lo = min(n / d for n, d in pares if d > 0)
+    hi = lo + 1.0
+    total_denom = sum(d for _, d in pares)
+    while total_pago(hi) < pool:
+        hi = lo + (hi - lo) * 2 if hi > lo else hi + pool / total_denom + 1
+    for _ in range(100):
+        mid = (lo + hi) / 2
+        if total_pago(mid) < pool:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def seguro_ano_niveis(denoms, phis, nac_by_year, ano):
+    """Mesma regra de seguro_lei.seguro_ano (média móvel mensal, art. 117), guardando o nível de cada mês."""
+    nac = nac_by_year[ano]
+    ibs_ref = nac["ibs_bruto"] * (1 - nac["ca"])
+    pool = nac["ibs_seguro_receita"]
+    fat = seguro_lei.fatores_mes(seguro_lei.g_prev(nac_by_year, ano))
+    niveis = [nivel_water_fill([(ibs_ref * f * p, d) for p, d in zip(phis, denoms)], pool) for f in fat]
+    reps = [0.0] * len(denoms)
+    for L, f in zip(niveis, fat):
+        if L is None:
+            continue
+        for i, (p, d) in enumerate(zip(phis, denoms)):
+            reps[i] += max(0.0, L * d - ibs_ref * f * p) / len(fat)
+    return reps, niveis, ibs_ref, fat
+
+
 def entidades_nivelamento(ref_data, coeficientes_uf, coef_muni_data, phi_dest_data,
                           rateio_muni, pop_uf, pop_muni):
     """Mesma montagem de build-seguro-receita-repasses-longo-prazo.py (main())."""
@@ -346,10 +407,16 @@ def main():
     repasse = {}                      # {ano: lista de repasses alinhada a entidades}
     resumo_ano = {}
     agregado_uf_calc = {}             # só para a conferência com o arquivo existente
+    niveis_ano = {}
+    denoms_e = [e["denom_capado"] for e in entidades]
+    phis_e = [e["phi_dest"] for e in entidades]
     for a in anos:
-        reps, nums = seguro_lei.seguro_ano(
-            [e["denom_capado"] for e in entidades], [e["phi_dest"] for e in entidades],
-            nac, a, slp.water_fill)
+        reps, niveis, ibs_ref, fat = seguro_ano_niveis(denoms_e, phis_e, nac, a)
+        niveis_ano[a] = (niveis, ibs_ref, fat)
+        if a in (2029, 2033, 2050, 2077, 2090):       # conferência contra a implementação original em anos de amostra
+            ref_reps, _ = seguro_lei.seguro_ano(denoms_e, phis_e, nac, a, slp.water_fill)
+            dif = max(abs(x - y) for x, y in zip(reps, ref_reps))
+            assert dif < 1.0, f"Nivelamento com níveis difere de seguro_lei em {a}: R$ {dif:.2f}"
         repasse[a] = reps
         benef = [r for r in reps if r > 1e-6]
         mun_benef = sum(1 for e, r in zip(entidades, reps) if e["esfera"] == "municipio" and r > 1e-6)
@@ -377,29 +444,33 @@ def main():
     assert maior < 1e-6, "O nivelamento não reproduz o agregado já publicado."
 
     # ── Série por município ──
-    municipios = {}
-    for cod, cm in coef_muni.items():
-        rd = rateio_muni.get(cod)
-        if rd is None:
-            continue
-        coef_cpt = (cm.get("coeficiente_pct") or 0) / 100
-        coef_pleno = (rd.get("phi_dest_pct") or 0) / 100
-        r0 = r0_neutro_muni.get(cod)
-        if r0 is None:
-            r0 = coef_cpt * total_br_2025
-        coef_neutro = r0 / total_br_2025 if total_br_2025 else 0
-        i_ent = idx_mun.get(f"MUN-{cod}")
-        serie = {"origem": [], "cpt": [], "destino": [], "seguro": [], "contra": []}
-        for a in anos:
-            n = nac[a]
-            ca = n.get("ca", 0.0)
-            rep = repasse[a][i_ent] if i_ent is not None else 0.0
-            serie["origem"].append(round(n["icms_iss_residual"] * coef_neutro))
-            serie["cpt"].append(round((1 - ca) * n["ibs_historico"] * coef_cpt))
-            serie["destino"].append(round(n["ibs_destino_liquido"] * coef_pleno))
-            serie["seguro"].append(round((1 - ca) * rep))
-            serie["contra"].append(round((n["icms_iss_residual"] + n["ibs_bruto"]) * coef_neutro))
-        municipios[cod] = {"uf": cm["uf"], "serie": serie}
+    def monta_municipios(nac_x, repasse_x):
+        out = {}
+        for cod, cm in coef_muni.items():
+            rd = rateio_muni.get(cod)
+            if rd is None:
+                continue
+            coef_cpt = (cm.get("coeficiente_pct") or 0) / 100
+            coef_pleno = (rd.get("phi_dest_pct") or 0) / 100
+            r0 = r0_neutro_muni.get(cod)
+            if r0 is None:
+                r0 = coef_cpt * total_br_2025
+            coef_neutro = r0 / total_br_2025 if total_br_2025 else 0
+            i_ent = idx_mun.get(f"MUN-{cod}")
+            serie = {"origem": [], "cpt": [], "destino": [], "seguro": [], "contra": []}
+            for a in anos:
+                n = nac_x[a]
+                ca = n.get("ca", 0.0)
+                rep = repasse_x[a][i_ent] if i_ent is not None else 0.0
+                serie["origem"].append(round(n["icms_iss_residual"] * coef_neutro))
+                serie["cpt"].append(round((1 - ca) * n["ibs_historico"] * coef_cpt))
+                serie["destino"].append(round(n["ibs_destino_liquido"] * coef_pleno))
+                serie["seguro"].append(round((1 - ca) * rep))
+                serie["contra"].append(round((n["icms_iss_residual"] + n["ibs_bruto"]) * coef_neutro))
+            out[cod] = {"uf": cm["uf"], "serie": serie}
+        return out
+
+    municipios = monta_municipios(nac, repasse)
 
     # ── Conferência 2: 2029-2033 contra painel-municipios/<UF>.json ──
     # A saída é arredondada ao real; por isso a diferença absoluta admitida é de 1 real
@@ -445,6 +516,70 @@ def main():
             ind["qualidade"] = qualidade_base(m, len(alertas.get(cod, [])), versao)
             ind["grupo"] = grupo_de(cod, uf, m)
             indicadores[cod] = ind
+    # ── Sensibilidade ──
+    # (a) Crescimento do PIB: refaz a trajetória nacional e o nivelamento com PIB real de 1,2% e de 3,2% ao ano a partir de 2034 e mede
+    #     quanto muda a VARIAÇÃO frente ao cenário sem a reforma do mesmo cenário. O resultado é guardado só como estatística: a
+    #     variação quase não depende do PIB, porque a receita com e sem a reforma crescem juntas.
+    print("Sensibilidade ao PIB:", flush=True)
+    nac_central = nacional_cenario(nacional_arq, PIB_REAL_LONGO_PRAZO)
+    maior_c = max(abs(nac_central[a][k] - nac[a][k]) / max(1.0, abs(nac[a][k]))
+                  for a in range(2034, ANO_FIM_MODELO_ATUAL + 1)
+                  for k in ("bolo_projetado", "ibs_historico", "ibs_destino_liquido", "ibs_seguro_receita"))
+    print(f"  central vs arquivo publicado (2034-2077): maior diferença relativa = {maior_c:.2e}")
+    assert maior_c < 1e-6, "O cenário central não reproduz a trajetória nacional publicada."
+    var_pib = {}
+    for nome, g in (("baixo", 0.012), ("alto", 0.032)):
+        nac_c = nacional_cenario(nacional_arq, g)
+        rep_c = {}
+        for a in anos:
+            rep_c[a], _ = seguro_lei.seguro_ano(denoms_e, phis_e, nac_c, a, slp.water_fill)
+        var_pib[nome] = {}
+        for cod, mc in monta_municipios(nac_c, rep_c).items():
+            ic = indicadores_serie(mc["serie"])
+            if ic is not None:
+                var_pib[nome][cod] = ic["var"]
+    dif_pib = [abs(var_pib["alto"][c][str(a)] - var_pib["baixo"][c][str(a)]) * 100 for c in var_pib["alto"] for a in (2050, 2077, 2097)]
+    dif_pib.sort()
+    invariancia_pib = {"pib_baixo_pct": 1.2, "pib_alto_pct": 3.2, "anos": [2050, 2077, 2097],
+                       "diferenca_mediana_pp": round(st.median(dif_pib), 3), "diferenca_p99_pp": round(dif_pib[int(len(dif_pib) * 0.99)], 2),
+                       "diferenca_maxima_pp": round(dif_pib[-1], 2)}
+    print("  diferença na variação entre PIB 1,2% e 3,2% (p.p.):", invariancia_pib, flush=True)
+
+    # (b) Coeficiente de destino do município ±10%: é onde mora a incerteza que mexe na variação. Equilíbrio parcial: só o φ deste município
+    #     muda; os demais e o fundo do Seguro-Receita ficam como estão (o nível de equalização de cada mês é o do caso-base).
+    print("Sensibilidade ao coeficiente de destino (±10%):", flush=True)
+    ERRO_PHI = 0.10
+    ent_idx = {e["id"]: k for k, e in enumerate(entidades)}
+    def seguro_phi(k_ent, x):
+        out = []
+        for a in anos:
+            niveis, ibs_ref, fat = niveis_ano[a]
+            d, p0 = denoms_e[k_ent], phis_e[k_ent]
+            s_ = sum(max(0.0, L * d - ibs_ref * f * p0 * (1 + x)) for L, f in zip(niveis, fat) if L is not None) / len(fat)
+            out.append(s_)
+        return out
+    for nome, x in (("destino_menos_10", -ERRO_PHI), ("destino_mais_10", ERRO_PHI)):
+        for cod, base_m in municipios.items():
+            if cod not in indicadores:
+                continue
+            k_ent = ent_idx.get(f"MUN-{cod}")
+            s0 = base_m["serie"]
+            sc = {"origem": s0["origem"], "cpt": s0["cpt"], "contra": s0["contra"],
+                  "destino": [round(v * (1 + x)) for v in s0["destino"]],
+                  "seguro": [round((1 - CA) * v) for v in seguro_phi(k_ent, x)] if k_ent is not None else s0["seguro"]}
+            ic = indicadores_serie(sc)
+            if ic is None:
+                continue
+            indicadores[cod].setdefault("cenarios", {})[nome] = {
+                "risco": ic["risco"], "dep_seguro": ic["dep_seguro"], "dep_max_pct": ic["dep_max_pct"],
+                "var": ic["var"], "var_antes": ic["var_antes"]}
+        print(f"  {nome}: calculado", flush=True)
+    for cod, i in indicadores.items():
+        i.setdefault("cenarios", {})["central"] = {"risco": i["risco"], "dep_seguro": i["dep_seguro"], "dep_max_pct": i["dep_max_pct"],
+                                                    "var": i["var"], "var_antes": i["var_antes"]}
+    muda = sum(1 for i in indicadores.values() if len({i["cenarios"][k]["risco"] for k in ("destino_menos_10", "central", "destino_mais_10")}) > 1)
+    print(f"  municípios cuja classe de risco muda dentro da faixa de ±10%: {muda}", flush=True)
+
     cont = lambda f: {k: sum(1 for i in indicadores.values() if f(i) == k)
                       for k in dict.fromkeys(f(i) for i in indicadores.values())}
     contagens = {"risco": cont(lambda i: i["risco"]), "dep_seguro": cont(lambda i: i["dep_seguro"]),
@@ -547,6 +682,16 @@ def main():
         "grupos": ("Estatísticas por grupo de referência (porte, região, perfil de dependência do ISS, capitais), sem os municípios de base "
                    "insuficiente, só para grupos com 5 municípios ou mais. Perfil: ISS com 40% ou mais da receita de referência, cota-parte "
                    "quando o ISS tem 15% ou menos, misto no meio."),
+        "sensibilidade": ("Faixa de sensibilidade do coeficiente de destino: cada município é recalculado com o seu φ de destino 10% menor e "
+                          "10% maior (a margem de erro do consumo no destino que a ficha já usa para 2033). Equilíbrio parcial: só o φ deste "
+                          "município muda; os demais e o fundo do Seguro-Receita ficam como no caso-base. A comparação é sempre com a receita "
+                          "sem a reforma do mesmo ano. Para quem recebe Seguro-Receita, um coeficiente de destino maior não eleva a receita: a lei "
+                          "nivela a razão entre o IBS por destino e a receita de referência (LC 227/2026, art. 117), e o repasse cai mais do que "
+                          "a parte de destino sobe (essa recebe só o IBS que sobra depois das retenções); por isso a faixa pode aparecer invertida. Não cobre incerteza sobre compras públicas, alíquota do CGIBS, crescimento diferencial "
+                          "nem a base de cada município."),
+        "sensibilidade_pib": ("O crescimento do PIB real (1,2%, 2,2% ou 3,2% ao ano a partir de 2034) altera os valores em R$, mas quase não altera a "
+                              "variação frente ao cenário sem a reforma, porque as duas receitas crescem juntas; só o Seguro-Receita reage, pouco."),
+        "sensibilidade_pib_medida": invariancia_pib,
         "contagens": contagens,
     }
     with open(OUT_DIR / "index.json", "w", encoding="utf-8") as f:

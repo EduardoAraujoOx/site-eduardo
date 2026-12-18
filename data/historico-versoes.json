@@ -4,8 +4,26 @@
   "como_atualizar": "Acrescente a nova versão no topo de 'versoes' e atualize 'versao_atual'. Para 'municipios_alterados', rode python3 data/compara-versoes-painel.py <commit_anterior> e cole a saída.",
   "formato_da_versao": "AAAA.MM ou AAAA.MM.N, com N crescente no mês."
  },
- "versao_atual": "2026.12.2",
+ "versao_atual": "2026.12.3",
  "versoes": [
+  {
+   "versao": "2026.12.3",
+   "data": "2026-12-18",
+   "titulo": "Faixa de sensibilidade e contexto orçamentário",
+   "resumo": "Acrescenta à trajetória de cada município a faixa de sensibilidade do coeficiente de destino (10% a menos e a mais) e a receita corrente (RCL do RREO e receita corrente bruta da DCA) para medir o efeito da reforma no orçamento. Nenhum resultado do caso central, de 2029 a 2097, foi alterado.",
+   "bases_substituidas": [],
+   "premissas_alteradas": [],
+   "mudancas_metodologicas": [
+    "Nova faixa de sensibilidade: coeficiente de destino 10% menor e 10% maior, em equilíbrio parcial (só o φ do município muda). Para quem recebe Seguro-Receita, φ maior não eleva a receita, porque o repasse cai mais do que a parte de destino sobe; a faixa pode aparecer invertida.",
+    "Medida da sensibilidade ao PIB: variando o PIB real de 2034 em diante entre 1,2% e 3,2% ao ano, a variação dos municípios frente ao cenário sem a reforma muda, no máximo, 0,6 ponto percentual (mediana zero).",
+    "Nova base: receita corrente líquida do RREO Anexo 03, 6º bimestre de 2025 (municípios que entregam o demonstrativo), e receita corrente bruta da DCA 2025, Anexo I-C, para os demais.",
+    "O nivelamento do Seguro-Receita passa a guardar os níveis mensais de equalização; o resultado é idêntico ao anterior (conferido contra seguro_lei.py em anos de amostra)."
+   ],
+   "municipios_alterados": {
+    "observacao": "Nenhum resultado do caso central foi alterado. A faixa de sensibilidade e a receita corrente são informações novas.",
+    "total_municipios": 0
+   }
+  },
   {
    "versao": "2026.12.2",
    "data": "2026-12-18",
