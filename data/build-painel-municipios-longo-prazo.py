@@ -37,6 +37,7 @@ Uso: python3 build-painel-municipios-longo-prazo.py
 
 import importlib.util
 import json
+import statistics as st
 from pathlib import Path
 
 import seguro_lei
@@ -55,6 +56,158 @@ ANO_RHO_INICIO_QUEDA = 2078           # art. 110, II
 ANO_RHO_ULTIMO = 2096                 # art. 110 / art. 117: retenção vai até 2096
 ANO_RHO_ZERO = 2097                   # ADCT art. 132, §3º: extinção até 2097
 PASSOS_RHO = 20                       # 1/20 por ano
+
+
+
+# ── Indicadores (risco fiscal, qualidade da base, grupos de referência) ──
+CAPITAIS = {'AC': '1200401', 'AL': '2704302', 'AM': '1302603', 'AP': '1600303', 'BA': '2927408', 'CE': '2304400',
+            'ES': '3205309', 'GO': '5208707', 'MA': '2111300', 'MG': '3106200', 'MS': '5002704', 'MT': '5103403',
+            'PA': '1501402', 'PB': '2507507', 'PE': '2611606', 'PI': '2211001', 'PR': '4106902', 'RJ': '3304557',
+            'RN': '2408102', 'RO': '1100205', 'RR': '1400100', 'RS': '4314902', 'SC': '4205407', 'SE': '2800308',
+            'SP': '3550308', 'TO': '1721000'}
+COD_CAPITAIS = set(CAPITAIS.values())
+REGIOES = {'N': ['AC', 'AM', 'AP', 'PA', 'RO', 'RR', 'TO'],
+           'NE': ['AL', 'BA', 'CE', 'MA', 'PB', 'PE', 'PI', 'RN', 'SE'],
+           'CO': ['DF', 'GO', 'MS', 'MT'],
+           'SE': ['ES', 'MG', 'RJ', 'SP'],
+           'S': ['PR', 'RS', 'SC']}
+UF_REGIAO = {uf: r for r, ufs in REGIOES.items() for uf in ufs}
+NOMES_REGIAO = {'N': 'Norte', 'NE': 'Nordeste', 'CO': 'Centro-Oeste', 'SE': 'Sudeste', 'S': 'Sul'}
+PORTES = [(5000, 'até 5 mil hab.'), (10000, '5 a 10 mil hab.'), (20000, '10 a 20 mil hab.'), (50000, '20 a 50 mil hab.'),
+          (100000, '50 a 100 mil hab.'), (500000, '100 a 500 mil hab.'), (float('inf'), 'mais de 500 mil hab.')]
+NIVEIS = ['baixo', 'moderado', 'elevado', 'critico']
+ANOS_REF = (2033, 2050, 2077, 2097)
+# Limiares das classificações. Estão aqui, e descritos no index.json, para poderem ser revistos num só lugar.
+LIM_DEP = (0.001, 0.10, 0.30, 0.50)          # parcela máxima do Seguro-Receita na receita: nenhuma | baixa | moderada | alta | muito alta
+LIM_PENHASCO_PP = (5, 15, 30)                  # queda da variação entre 2077 e 2097, em pontos percentuais
+LIM_ESTRUTURAL = (-0.05, -0.15, -0.30)         # variação em 2097 frente ao cenário sem a reforma
+LIM_NEUTRO = 0.01                              # |variação| <= 1%: posição estrutural neutra
+TOL = 0.0005                                   # tolerância de 0,05 p.p. para "ganho" e "perda" (mesma da tela)
+QUEDA_MATERIAL = 0.005                         # queda de 0,5 p.p. abaixo do pico para considerar que o ganho começou a cair
+
+
+def porte_de(pop):
+    if pop is None:
+        return 'sem população'
+    for lim, nome in PORTES:
+        if pop < lim:
+            return nome
+    return PORTES[-1][1]
+
+
+def classe_dep(d):
+    if d <= LIM_DEP[0]:
+        return 'nenhuma'
+    return 'baixa' if d < LIM_DEP[1] else 'moderada' if d < LIM_DEP[2] else 'alta' if d < LIM_DEP[3] else 'muito_alta'
+
+
+def indicadores_serie(s):
+    """Indicadores de risco calculados só a partir da série do município (origem, cpt, destino, seguro, contra)."""
+    n = len(s['contra'])
+    con, seg = s['contra'], s['seguro']
+    if con[0] <= 0:
+        return None
+    res = [s['origem'][i] + s['cpt'][i] + s['destino'][i] + s['seguro'][i] for i in range(n)]
+    antes = [res[i] - seg[i] for i in range(n)]
+    ix = lambda a: a - ANO_INI
+    var = [(res[i] - con[i]) / con[i] for i in range(n)]
+    var_antes = [(antes[i] - con[i]) / con[i] for i in range(n)]
+    parcela = [seg[i] / res[i] if res[i] > 0 else 0.0 for i in range(n)]
+    i96 = ix(ANO_RHO_ULTIMO)
+    dep_max = max(parcela[:i96 + 1])
+    seg_max = max(seg)
+    ano_pico_seguro = (ANO_INI + seg.index(seg_max)) if seg_max > 1 else None
+    anos_com_seguro = sum(1 for v in seg if v > 1)
+    v77, v97 = var[ix(2077)], var[ix(2097)]
+    queda_pp = (v77 - v97) * 100
+    # penhasco: só faz sentido para quem depende do Seguro-Receita
+    nv_penhasco = 0 if dep_max < 0.01 else (0 if queda_pp < LIM_PENHASCO_PP[0] else 1 if queda_pp < LIM_PENHASCO_PP[1]
+                                            else 2 if queda_pp < LIM_PENHASCO_PP[2] else 3)
+    nv_estrutural = (0 if v97 > LIM_ESTRUTURAL[0] else 1 if v97 > LIM_ESTRUTURAL[1] else 2 if v97 > LIM_ESTRUTURAL[2] else 3)
+    risco = max(nv_penhasco, nv_estrutural)
+    # primeiro ano de redução do ganho: depois do pico, o primeiro ano 0,5 p.p. abaixo dele
+    pico = max(var[:i96 + 1])
+    ano_pico = ANO_INI + var.index(pico)
+    ano_queda = None
+    if pico > TOL:
+        for j in range(var.index(pico) + 1, n):
+            if var[j] < pico - QUEDA_MATERIAL:
+                ano_queda = ANO_INI + j
+                break
+    v33 = var[ix(2033)]
+    ano_inicio_perda = ano_recuperacao = None
+    for j in range(ix(2033) + 1, n):
+        if v33 > TOL and var[j] < -TOL:
+            ano_inicio_perda = ANO_INI + j
+            break
+        if v33 < -TOL and var[j] > TOL:
+            ano_recuperacao = ANO_INI + j
+            break
+    posicao = 'ganho' if v97 > LIM_NEUTRO else 'neutra' if v97 >= -LIM_NEUTRO else 'perda'
+    return {
+        'risco': NIVEIS[risco], 'risco_penhasco': NIVEIS[nv_penhasco], 'risco_estrutural': NIVEIS[nv_estrutural],
+        'dep_seguro': classe_dep(dep_max), 'dep_max_pct': round(dep_max * 100, 1),
+        'parcela_seguro_2077_pct': round(parcela[ix(2077)] * 100, 1),
+        'ano_pico_seguro': ano_pico_seguro, 'anos_com_seguro': anos_com_seguro,
+        'var': {str(a): round(var[ix(a)], 4) for a in ANOS_REF},
+        'var_antes': {str(a): round(var_antes[ix(a)], 4) for a in ANOS_REF},
+        'queda_2077_2097_pp': round(queda_pp, 1),
+        'ano_pico_ganho': ano_pico if pico > TOL else None, 'ano_inicio_queda': ano_queda,
+        'ano_inicio_perda': ano_inicio_perda, 'ano_recuperacao': ano_recuperacao,
+        'posicao_estrutural': posicao,
+    }
+
+
+def qualidade_base(m, n_alertas, versao):
+    """Classificação da base fiscal (ISS e cota-parte do ICMS, DCA 2019-2025) de um município."""
+    n_dca = n_rreo = n_est = n_desc = 0
+    for h in m['historico_por_ano'].values():
+        o = h.get('origem') or {}
+        d = o.get('descartado') or {}
+        for k in ('iss', 'cota'):
+            if o.get(k) == 'rreo':
+                n_rreo += 1
+            elif o.get(k) == 'estimativa_serie':
+                n_est += 1
+            else:
+                n_dca += 1
+            if d.get(k):
+                n_desc += 1
+    aprox, susp = bool(m['neutro_aproximado']), bool(m['neutro_suspeito'])
+    if susp or n_est >= 3:
+        classe = 'insuficiente'
+    elif aprox or n_alertas > 0 or n_desc > 0 or n_est >= 1 or n_rreo > 2:
+        classe = 'com_ressalvas'
+    elif n_rreo >= 1:
+        classe = 'satisfatoria'
+    else:
+        classe = 'robusta'
+    return {'classe': classe, 'componentes_dca': n_dca, 'componentes_rreo': n_rreo, 'componentes_estimados': n_est,
+            'valores_descartados': n_desc, 'alertas': n_alertas, 'neutro_aproximado': aprox, 'neutro_suspeito': susp,
+            'anos_historico': '2019-2025', 'atualizado_em': versao['data']}
+
+
+def grupo_de(cod, uf, m):
+    pop = m.get('pop_media')
+    h25 = (m['historico_por_ano'].get('2025') or {})
+    tot = h25.get('total_reais_2025') or 0
+    iss_pct = (h25.get('iss_reais_2025') or 0) / tot * 100 if tot > 0 else None
+    perfil = None if iss_pct is None else ('iss' if iss_pct >= 40 else 'cota' if iss_pct <= 15 else 'misto')
+    return {'porte': porte_de(pop), 'regiao': UF_REGIAO.get(uf), 'capital': cod in COD_CAPITAIS,
+            'perfil': perfil, 'iss_pct': None if iss_pct is None else round(iss_pct)}
+
+
+def resumo_grupo(itens):
+    med = lambda xs: round(st.median(xs), 4) if xs else None
+    n = len(itens)
+    return {'n': n,
+            'mediana_var_2033': med([i['var']['2033'] for i in itens]),
+            'mediana_var_2077': med([i['var']['2077'] for i in itens]),
+            'mediana_var_2097': med([i['var']['2097'] for i in itens]),
+            'pct_ganha_2033': round(100 * sum(1 for i in itens if i['var']['2033'] > TOL) / n, 1) if n else None,
+            'pct_ganha_2097': round(100 * sum(1 for i in itens if i['var']['2097'] > TOL) / n, 1) if n else None,
+            'pct_risco_elevado_critico': round(100 * sum(1 for i in itens if i['risco'] in ('elevado', 'critico')) / n, 1) if n else None,
+            'pct_depende_seguro': round(100 * sum(1 for i in itens if i['dep_seguro'] != 'nenhuma') / n, 1) if n else None}
 
 
 def _carrega(nome, arquivo):
@@ -252,11 +405,12 @@ def main():
     # A saída é arredondada ao real; por isso a diferença absoluta admitida é de 1 real
     # (meio real de arredondamento, com folga). Em valores grandes, vale também o relativo.
     max_abs, max_rel_grandes, n_comp = 0.0, 0.0, 0
+    existentes = {}
     for uf in UFS:
         arq = HERE / "painel-municipios" / f"{uf}.json"
-        if not arq.exists():
-            continue
-        existente = json.load(open(arq, encoding="utf-8"))["municipios"]
+        if arq.exists():
+            existentes[uf] = json.load(open(arq, encoding="utf-8"))["municipios"]
+    for uf, existente in existentes.items():
         for cod, m in existente.items():
             novo = municipios.get(cod)
             if novo is None:
@@ -274,16 +428,57 @@ def main():
           f"maior diferença absoluta = R$ {max_abs:.2f} | maior relativa (valores > R$ 10 mil) = {max_rel_grandes:.2e}")
     assert n_comp > 0 and max_abs <= 1.0, "A decomposição 2029-2033 não reproduz o painel atual."
 
+    # ── Indicadores por município: risco fiscal, qualidade da base e grupo de referência ──
+    hist_versoes = json.load(open(HERE / "historico-versoes.json", encoding="utf-8"))
+    v_atual = next(v for v in hist_versoes["versoes"] if v["versao"] == hist_versoes["versao_atual"])
+    versao = {"versao": v_atual["versao"], "data": v_atual["data"]}
+    alertas = json.load(open(HERE / "alertas-dados.json", encoding="utf-8"))["municipios"]
+    indicadores = {}
+    for uf, existente in existentes.items():
+        for cod, m in existente.items():
+            novo = municipios.get(cod)
+            if novo is None:
+                continue
+            ind = indicadores_serie(novo["serie"])
+            if ind is None:
+                continue
+            ind["qualidade"] = qualidade_base(m, len(alertas.get(cod, [])), versao)
+            ind["grupo"] = grupo_de(cod, uf, m)
+            indicadores[cod] = ind
+    cont = lambda f: {k: sum(1 for i in indicadores.values() if f(i) == k)
+                      for k in dict.fromkeys(f(i) for i in indicadores.values())}
+    contagens = {"risco": cont(lambda i: i["risco"]), "dep_seguro": cont(lambda i: i["dep_seguro"]),
+                 "qualidade": cont(lambda i: i["qualidade"]["classe"]),
+                 "posicao_estrutural": cont(lambda i: i["posicao_estrutural"])}
+    print("Indicadores:", {k: v for k, v in contagens.items()})
+
+    # Grupos de referência: só municípios sem ressalva forte de dados entram nas estatísticas do grupo
+    grupos = {}
+    for cod, i in indicadores.items():
+        if i["qualidade"]["classe"] == "insuficiente" or i["qualidade"]["neutro_suspeito"]:
+            continue
+        g = i["grupo"]
+        chaves = [f"porte:{g['porte']}", f"regiao:{g['regiao']}", f"porte_regiao:{g['porte']}|{g['regiao']}"]
+        if g["perfil"]:
+            chaves += [f"perfil:{g['perfil']}", f"porte_perfil:{g['porte']}|{g['perfil']}"]
+        if g["capital"]:
+            chaves.append("capitais")
+        for c in chaves:
+            grupos.setdefault(c, []).append(i)
+    grupos_resumo = {c: resumo_grupo(v) for c, v in sorted(grupos.items()) if len(v) >= 5}
+
     # ── Saída ──
     OUT_DIR.mkdir(exist_ok=True)
     por_uf = {}
     for cod, m in municipios.items():
-        por_uf.setdefault(m["uf"], {})[cod] = m["serie"]
+        por_uf.setdefault(m["uf"], {})[cod] = dict(m["serie"], ind=indicadores.get(cod))
     meta_curta = {"ano_inicial": ANO_INI, "ano_final": ANO_FIM,
                   "unidade": "R$ de 2025 (constantes), arredondado ao real",
                   "partes": ["origem", "cpt", "destino", "seguro", "contra"],
                   "resultado": "origem + cpt + destino + seguro",
-                  "contra": "receita sem a reforma (ICMS+ISS crescendo com o bolo nacional)"}
+                  "contra": "receita sem a reforma (ICMS+ISS crescendo com o bolo nacional)",
+                  "versao_modelo": versao["versao"], "atualizado_em": versao["data"],
+                  "ind": "indicadores do município: risco fiscal, dependência do Seguro-Receita, qualidade da base e grupo de referência (regras em index.json, _meta.indicadores)"}
     for uf, muns in por_uf.items():
         with open(OUT_DIR / f"{uf}.json", "w", encoding="utf-8") as f:
             json.dump({"_meta": meta_curta, "uf": uf, "municipios": muns}, f,
@@ -330,8 +525,33 @@ def main():
             "decomposicao_2029_2033": "idêntica a painel-municipios/<UF>.json (componentes_por_ano)",
         },
     }
+    meta["indicadores"] = {
+        "risco": ("É o maior entre o risco de penhasco e o risco estrutural. Penhasco: só para quem depende do Seguro-Receita "
+                  f"(parcela máxima na receita de 1% ou mais); mede a queda da variação frente ao cenário sem a reforma entre 2077 e 2097, "
+                  f"em pontos percentuais: baixo abaixo de {LIM_PENHASCO_PP[0]}, moderado de {LIM_PENHASCO_PP[0]} a {LIM_PENHASCO_PP[1]}, "
+                  f"elevado de {LIM_PENHASCO_PP[1]} a {LIM_PENHASCO_PP[2]}, crítico de {LIM_PENHASCO_PP[2]} ou mais. Estrutural: a variação "
+                  f"em 2097, quando não há mais nenhuma compensação: baixo acima de {LIM_ESTRUTURAL[0]*100:.0f}%, moderado de "
+                  f"{LIM_ESTRUTURAL[0]*100:.0f}% a {LIM_ESTRUTURAL[1]*100:.0f}%, elevado de {LIM_ESTRUTURAL[1]*100:.0f}% a "
+                  f"{LIM_ESTRUTURAL[2]*100:.0f}%, crítico abaixo de {LIM_ESTRUTURAL[2]*100:.0f}%."),
+        "dependencia_seguro": (f"Maior parcela do Seguro-Receita na receita projetada, de 2029 a 2096: nenhuma (até {str(round(LIM_DEP[0]*100, 1)).replace('.', ',')}%), baixa "
+                               f"(abaixo de {LIM_DEP[1]*100:.0f}%), moderada (abaixo de {LIM_DEP[2]*100:.0f}%), alta (abaixo de {LIM_DEP[3]*100:.0f}%), "
+                               "muito alta (acima disso)."),
+        "ano_inicio_queda": f"Primeiro ano em que a variação fica {str(round(QUEDA_MATERIAL*100, 1)).replace('.', ',')} ponto percentual abaixo do seu pico, para quem teve ganho.",
+        "ano_inicio_perda": "Primeiro ano, depois de 2033, em que a variação passa de ganho para perda (só para quem tem ganho em 2033).",
+        "ano_recuperacao": "Primeiro ano, depois de 2033, em que a variação passa de perda para ganho (só para quem tem perda em 2033).",
+        "posicao_estrutural": f"Variação em 2097: ganho acima de {LIM_NEUTRO*100:.0f}%, neutra entre -{LIM_NEUTRO*100:.0f}% e {LIM_NEUTRO*100:.0f}%, perda abaixo disso.",
+        "qualidade": ("Base fiscal (ISS e cota-parte do ICMS, 2019-2025; 14 valores por município): robusta quando todos os valores vêm da DCA, sem alertas; "
+                      "satisfatória com até 2 valores completados pelo RREO; com ressalvas quando há valor estimado pela série, descartado, alerta "
+                      "de dados, mais de 2 valores do RREO ou participação neutra aproximada; insuficiente com 3 ou mais valores estimados ou "
+                      "participação neutra suspeita."),
+        "grupos": ("Estatísticas por grupo de referência (porte, região, perfil de dependência do ISS, capitais), sem os municípios de base "
+                   "insuficiente, só para grupos com 5 municípios ou mais. Perfil: ISS com 40% ou mais da receita de referência, cota-parte "
+                   "quando o ISS tem 15% ou menos, misto no meio."),
+        "contagens": contagens,
+    }
     with open(OUT_DIR / "index.json", "w", encoding="utf-8") as f:
-        json.dump({"_meta": meta, "caminho_nacional": caminho_nacional,
+        json.dump({"_meta": dict(meta, versao_modelo=versao["versao"], atualizado_em=versao["data"]),
+                   "caminho_nacional": caminho_nacional, "grupos": grupos_resumo,
                    "n_municipios": len(municipios)}, f, ensure_ascii=False, separators=(",", ":"))
 
     tam = sum(p.stat().st_size for p in OUT_DIR.glob("*.json"))
