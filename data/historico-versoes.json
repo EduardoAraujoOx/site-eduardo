@@ -1,0 +1,128 @@
+{
+ "_meta": {
+  "descricao": "Registro de atualizações do modelo e dos dados do Municípios na Reforma e do Painel Vertex: versão, bases substituídas, premissas alteradas, mudanças metodológicas e municípios cujo resultado mudou.",
+  "como_atualizar": "Acrescente a nova versão no topo de 'versoes' e atualize 'versao_atual'. Para 'municipios_alterados', rode python3 data/compara-versoes-painel.py <commit_anterior> e cole a saída.",
+  "formato_da_versao": "AAAA.MM ou AAAA.MM.N, com N crescente no mês."
+ },
+ "versao_atual": "2026.12.2",
+ "versoes": [
+  {
+   "versao": "2026.12.2",
+   "data": "2026-12-18",
+   "titulo": "Trajetória até 2097 e indicadores por município",
+   "resumo": "Estende a projeção municipal de 2033 até 2097, o fim da transição federativa, com o resultado antes e depois do Seguro-Receita; acrescenta indicadores de risco fiscal e de qualidade da base e grupos de referência. Não altera nenhum resultado de 2029 a 2033.",
+   "bases_substituidas": [],
+   "premissas_alteradas": [
+    "Novas, apenas para 2034-2097: PIB real de +2,2% ao ano (mesma taxa da IFI usada até 2033), valores em R$ constantes de 2025, receita de referência e participação no destino de cada município fixas no dado de 2025, CGIBS em 0,2%."
+   ],
+   "mudancas_metodologicas": [
+    "Seguro-Receita de 2078 a 2097: percentual de 5% reduzido em 1/20 ao ano de 2078 a 2096 (LC 227/2026, art. 110, II) e extinto em 2097 (ADCT art. 132, §3º).",
+    "Nivelamento do Seguro-Receita passa a ser gravado município a município até 2097 (antes só o agregado por UF até 2077).",
+    "Classificações novas: risco fiscal (baixo, moderado, elevado, crítico), dependência do Seguro-Receita e qualidade da base (robusta, satisfatória, com ressalvas, insuficiente); regras em painel-municipios-longo-prazo/index.json."
+   ],
+   "municipios_alterados": {
+    "observacao": "Nenhum resultado de 2029 a 2033 foi alterado (conferência embutida no script: diferença máxima de R$ 0,50, de arredondamento). As classificações são novas para todos os municípios.",
+    "total_municipios": 0
+   }
+  },
+  {
+   "versao": "2026.12.1",
+   "data": "2026-12-14",
+   "titulo": "φ de destino com a POF 2024-25 e dados de dezembro",
+   "resumo": "Atualiza o critério de destino com a POF 2024-25 e a coleta de dezembro de 2026 da DCA e do RREO; regenera toda a cadeia do modelo.",
+   "bases_substituidas": [
+    "Coleta de dezembro de 2026 da DCA e do RREO (SICONFI)",
+    "POF 2024-25 (base monetária) para o φ de destino"
+   ],
+   "premissas_alteradas": [
+    "Elasticidade do consumo de 0,86 no φ de destino."
+   ],
+   "mudancas_metodologicas": [
+    "Agregados nacionais passam a ser iguais à soma dos municípios.",
+    "Regra específica do Amazonas em 2023.",
+    "Alerta de qualidade dos dados (valor repetido ou fora da série da DCA) na ficha municipal."
+   ],
+   "municipios_alterados": {
+    "comparado_com": "resultado de 2033 em 0bb9481",
+    "indicador": "variação da receita em 2033 frente ao cenário sem a reforma, em pontos percentuais",
+    "total_municipios": 5569,
+    "mais_de_0_5_pp": 4470,
+    "mais_de_2_pp": 2441,
+    "mais_de_5_pp": 681,
+    "mais_de_10_pp": 283,
+    "mudaram_de_sinal": 452,
+    "mediana_da_mudanca_pp": 1.8,
+    "maiores_mudancas": [
+     {
+      "cod": "4109609",
+      "nome": "Guaratuba",
+      "uf": "PR",
+      "antes": 0.2295,
+      "depois": -0.1562
+     },
+     {
+      "cod": "1506112",
+      "nome": "Quatipuru",
+      "uf": "PA",
+      "antes": 0.2412,
+      "depois": -0.0642
+     },
+     {
+      "cod": "2515609",
+      "nome": "Serra da Raiz",
+      "uf": "PB",
+      "antes": 0.5936,
+      "depois": 0.8969
+     },
+     {
+      "cod": "2702603",
+      "nome": "Feira Grande",
+      "uf": "AL",
+      "antes": 0.3013,
+      "depois": 0.012
+     },
+     {
+      "cod": "2504207",
+      "nome": "Catingueira",
+      "uf": "PB",
+      "antes": 0.5777,
+      "depois": 0.8643
+     },
+     {
+      "cod": "2503555",
+      "nome": "Cacimbas",
+      "uf": "PB",
+      "antes": 0.371,
+      "depois": 0.6335
+     },
+     {
+      "cod": "2505808",
+      "nome": "Duas Estradas",
+      "uf": "PB",
+      "antes": 0.491,
+      "depois": 0.7506
+     },
+     {
+      "cod": "2514453",
+      "nome": "São José dos Ramos",
+      "uf": "PB",
+      "antes": 0.2142,
+      "depois": 0.4718
+     }
+    ]
+   }
+  },
+  {
+   "versao": "2026.10",
+   "data": "2026-10-20",
+   "titulo": "Primeira versão do Painel Vertex",
+   "resumo": "Painel Vertex criado a partir da cópia do Municípios na Reforma; projeção municipal de 2029 a 2033.",
+   "bases_substituidas": [],
+   "premissas_alteradas": [],
+   "mudancas_metodologicas": [],
+   "municipios_alterados": {
+    "observacao": "Versão inicial; não há versão anterior para comparar."
+   }
+  }
+ ]
+}
