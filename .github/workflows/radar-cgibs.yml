@@ -30,13 +30,14 @@ jobs:
           if git diff --quiet -- data/cgibs-publicacoes.json; then
             echo "Sem novidades."; exit 0
           fi
-          RAMO="bot/radar-cgibs-$(date +%Y%m%d)"
+          # Ramo fixo: cada coleta reaproveita o mesmo ramo em vez de criar um novo a cada execução.
+          RAMO="bot/radar-cgibs"
           git config user.name "radar-cgibs"
           git config user.email "radar-cgibs@users.noreply.github.com"
           git checkout -b "$RAMO"
           git add data/cgibs-publicacoes.json
           git commit -m "Radar do CGIBS: novos atos publicados"
-          git push -u origin "$RAMO"
+          git push --force -u origin "$RAMO"
           {
             echo "A leitura periódica do site do CGIBS encontrou mudanças na lista de atos."
             echo
@@ -46,4 +47,9 @@ jobs:
             echo
             echo "Antes de mesclar: escrever a ficha de cada ato novo em data/cgibs-editorial.json (o que é, por que importa ao município, relevância) e, se o ato criar prazo, incluir o marco em data/cronograma-municipal.json. Sem ficha, o ato aparece só com título, data e link oficial."
           } > corpo.md
-          gh pr create --draft --base main --head "$RAMO" --title "Radar do CGIBS: novos atos publicados" --body-file corpo.md
+          if [ -n "$(gh pr list --head "$RAMO" --state open --json number --jq '.[0].number')" ]; then
+            echo "Já existe PR aberto para $RAMO; o ramo foi atualizado."; exit 0
+          fi
+          if ! gh pr create --draft --base main --head "$RAMO" --title "Radar do CGIBS: novos atos publicados" --body-file corpo.md; then
+            echo "::warning::O ramo $RAMO foi atualizado, mas o PR não pôde ser criado. Se o erro for 'GitHub Actions is not permitted to create or approve pull requests', habilitar em Settings > Actions > General > Workflow permissions. Enquanto isso, abrir o PR manualmente."
+          fi

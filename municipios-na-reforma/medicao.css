@@ -20,10 +20,13 @@
 .medicao-aviso a { text-underline-offset: .15em; }
 .medicao-acoes { display: flex; flex-wrap: wrap; gap: .6rem; }
 .medicao-acoes .btn { font-size: .85rem; }
-.medicao-pendente .zap { visibility: hidden; }
+
 @media (max-width: 560px) {
-    .medicao-aviso { padding: 1rem; bottom: .75rem; }
-    .medicao-acoes .btn { width: 100%; }
+    .medicao-aviso { padding: .7rem .85rem; bottom: max(.4rem, env(safe-area-inset-bottom)); width: calc(100% - 1rem); }
+    .medicao-aviso h2 { font-size: .96rem; }
+    .medicao-aviso p { font-size: .83rem; line-height: 1.35; margin: .3rem 0 .55rem; }
+    .medicao-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+    .medicao-acoes .btn { padding: .35rem; font-size: .8rem; line-height: 1.2; white-space: normal; min-height: 44px; }
 }
 @media print {
     .medicao-aviso, #medicaoPreferencias { display: none !important; }

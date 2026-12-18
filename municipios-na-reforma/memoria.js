@@ -1,5 +1,5 @@
 /* Memória de cálculo do município.
-   Funções portadas SEM alteração de texto, fórmula ou ordem de passos de
+   Funções com redação própria e as mesmas fórmulas de
    painel-reforma-tributaria.html (fmtExato, fmtNum2, passoHtml, op, confere,
    memoHistoricoHtml, memoDestinoMuniHtml, memoSeguroHtml). A conta é a mesma
    do painel, o que dá ao portal a mesma auditabilidade.
@@ -52,7 +52,7 @@ function memoHistoricoHtml(ctx){
     const validos = valores.filter(v => v != null);
     const media = validos.length ? validos.reduce((x,y)=>x+y, 0) / anos.length : null;
     const coef = media != null ? media / totalBr * 100 : null;
-    const ref2025 = ctx.historico['2025'] ? ctx.historico['2025'][ctx.campoTotal] : null;
+    const ref2025 = !ctx.neutroAproximado && ctx.historico['2025'] ? ctx.historico['2025'][ctx.campoTotal] : null;
     // Quando 2025 falta no SICONFI (município novo, ausente da DCA daquele ano),
     // a rotina usa o próprio φCPT no lugar da participação neutra, em vez de
     // deixar o contrafactual desse ente sem base nenhuma. É a mesma regra por
@@ -86,28 +86,28 @@ function memoHistoricoHtml(ctx){
     return `
     <div class="panel">
         <h3>Coeficiente histórico</h3>
-        <p class="panel-sub">É a fatia do ente no critério histórico, que rege 80% do IBS de 2029 a 2032 e 90% em 2033, e depois perde 2 pontos percentuais por ano, até 2077, para o critério de destino (ADCT, art. 131, §1º; LC 227/2026, art. 109). A base é a receita de referência média de ${nAnosTxt} anos, definida no art. 115 da LC 227/2026.</p>
+        <p class="panel-sub">O coeficiente histórico determina a participação do município na parcela do IBS distribuída com base na receita média de referência dos ${nAnosTxt} anos. Essa parcela corresponde a 80% do IBS de 2029 a 2032 e a 90% em 2033. De 2034 a 2077, cai dois pontos percentuais por ano (ADCT, art. 131, § 1º, e LC nº 227/2026, arts. 109 e 115).</p>
 
         ${passoHtml(1, 'Receita de referência, ano a ano', `
             <p>${ctx.descricaoReferencia}</p>
             <div class="table-wrap" style="margin-top:0.6rem">
                 <table class="data" style="font-size:0.78rem"><thead><tr><th>Ano</th>${cab}</tr></thead><tbody>${linhas}</tbody></table>
             </div>
-            <p style="margin-top:0.5rem">Os valores de cada ano são levados a reais de 2025, para que anos distantes possam ser somados${fatores ? ': a referência corrente multiplicada pelo fator de ajuste do ano (a variação nominal da arrecadação total de ICMS e ISS do país, LC 227, art. 115, §2º) dá a última coluna.' : '.'}${anos.length === 8 ? (ctx.origem2026 === 'rreo' ? ' Em 2026, ainda sem a DCA, o ISS é o observado no RREO de setembro de 2025 a agosto de 2026 e a cota-parte é a de 2025 ajustada pelo crescimento de janeiro a agosto, também do RREO.' : ' Em 2026, ainda sem a DCA, este município não publica o Anexo 3 do RREO e mantém a posição relativa de 2025 no estado.') : ''}</p>`)}
+            <p style="margin-top:0.5rem">A última coluna informa a receita de referência em reais de 2025.${fatores ? ' O fator de ajuste reflete a variação nominal da arrecadação nacional de ICMS e ISS (LC nº 227/2026, art. 115, § 2º).' : ''}${anos.length === 8 ? (ctx.origem2026 === 'rreo' ? ' Em 2026, ainda sem a DCA, o ISS é o observado no RREO de setembro de 2025 a agosto de 2026 e a cota-parte é a de 2025 ajustada pelo crescimento de janeiro a agosto, também do RREO.' : ' Para 2026, sem dados suficientes do RREO, mantém-se a participação do município no estado em 2025.') : ''}</p>`)}
 
         ${passoHtml(2, 'Média dos ' + nAnosTxt + ' anos', `
             <div class="formula">${fmtExato(soma)} ${op('÷')} ${anos.length} ${op('=')} <span class="res">${fmtExato(media)}</span>
-                <span class="formula-nota">O dividendo é a soma da última coluna da tabela acima.</span></div>`)}
+                <span class="formula-nota">A soma das receitas ajustadas é dividida pelo número de anos do período.</span></div>`)}
 
         ${passoHtml(3, 'Divisão pelo total nacional', `
-            <p>O denominador é a receita de referência de todos os entes do país somada, no mesmo conceito e na mesma moeda.</p>
+            <p>O coeficiente histórico é a razão entre a receita média de referência do município e o total nacional de referência.</p>
             <div class="formula">${fmtExato(media)} ${op('÷')} ${fmtExato(totalBr)} ${op('=')} <span class="res">${fmtPctPlain(coef, 6)}</span>
                 ${confere(coef, ctx.coefPublicado)}</div>`)}
 
         ${passoHtml(4, 'Participação de referência de 2025, para comparação', neutroAproximado ? `
-            <p>A participação de referência de 2025 usa só esse ano, em vez da média de ${nAnosTxt} anos, e é a fatia com que o painel monta o cenário sem reforma de cada ano. Este ente não tem registro individualizado de 2025 no SICONFI, então a rotina usa em seu lugar o próprio coeficiente histórico do passo 3, calculado com os anos disponíveis.</p>
-            <div class="formula">${fmtPctPlain(neutro, 6)} <span class="formula-nota">Igual ao coeficiente histórico acima, por construção: é a aproximação que o painel adota quando falta 2025, não um segundo cálculo.</span></div>` : `
-            <p>A participação de referência de 2025 não é o coeficiente histórico: usa só esse ano, em vez da média de ${nAnosTxt} anos, e é a fatia com que o painel monta o cenário sem reforma de cada ano.</p>
+            <p>O município não dispõe de registro individualizado de 2025 no Siconfi. Para estimar a receita sem reforma, o modelo adota a participação média obtida no passo 3.</p>
+            <div class="formula">${fmtPctPlain(neutro, 6)} <span class="formula-nota">Participação aproximada pelo coeficiente histórico.</span></div>` : `
+            <p>No cenário sem reforma, a participação do município em cada ano da projeção é a observada em 2025. Para calculá-la, divide-se a receita municipal de referência de 2025 pelo total nacional do mesmo ano.</p>
             <div class="formula">${fmtExato(ref2025)} ${op('÷')} ${fmtExato(totalBr)} ${op('=')} <span class="res">${fmtPctPlain(neutro, 6)}</span></div>`)}
     </div>`;
 }
@@ -137,17 +137,17 @@ function memoDestinoMuniHtml(refs, m, cod){
     return `
     <div class="panel">
         <h3>Coeficiente de destino</h3>
-        <p class="panel-sub">O destino municipal chega por dois caminhos separados, com critérios legais distintos, e o coeficiente do município é a soma dos dois.</p>
+        <p class="panel-sub">O coeficiente de destino soma a participação na cota-parte do IBS estadual e a participação no IBS destinado diretamente ao município.</p>
 
-        ${passoHtml(1, 'Caminho A: cota-parte do destino estadual', `
+        ${passoHtml(1, 'Cota-parte do IBS estadual', `
             <p>A cota-parte corresponde a 25% da receita de destino do estado (CF art. 158, IV, "b") e é repartida entre os municípios pelo art. 128 da LC 227/2026: 80% por população, 10% por educação e equidade, 5% por critério ambiental e 5% em partes iguais. Como os indicadores de educação e ambientais dependem de lei estadual ainda não editada na maior parte das UFs, o painel aplica os dois critérios já definidos e aproxima os 15% pendentes pela população, o que resulta em 95% por população e 5% em partes iguais.</p>
             <div class="formula">0,95 ${op('×')} (${fmtNum2(m.pop_media, 1)} ${op('÷')} ${fmtNum2(refs.pop_uf, 1)}) ${op('+')} 0,05 ${op('×')} (1 ${op('÷')} ${refs.n_municipios}) ${op('=')} <span class="res">${fmtNum2(pesoCota*100, 6)}%</span>
-                <span class="formula-nota">Peso deste município dentro da cota-parte da UF.</span></div>
+                <span class="formula-nota">Participação do município na cota-parte estadual.</span></div>
             <div class="formula">${fmtNum2(pesoCota*100, 6)}% ${op('×')} ${fmtPctPlain(refs.cota_parte_municipios_pct, 6)} ${op('=')} <span class="res">${fmtPctPlain(cotaPct, 6)}</span>
-                <span class="formula-nota">Fatia do IBS nacional que chega por este caminho.</span>${confere(cotaPct, m.cota_parte_pct)}</div>`)}
+                <span class="formula-nota">Participação no IBS nacional por meio da cota-parte estadual.</span>${confere(cotaPct, m.cota_parte_pct)}</div>`)}
 
-        ${cg ? passoHtml(2, 'Caminho B: destino próprio, no lugar do ISS', `
-            <p>A parcela que substitui o ISS é rateada por dois critérios. O primeiro é o consumo estimado do município. O painel parte da renda domiciliar per capita do Censo 2022, média e mediana, e aproxima a distribuição de renda por uma lognormal. O consumo cresce menos que a renda: a elasticidade-renda estimada nos microdados da POF 2017–2018 é de ${fmtNum2(eps, 2)}, e o consumo esperado do município é a população multiplicada por mediana<sup>${fmtNum2(eps, 2)}</sup> × exp(${fmtNum2(eps, 2)}² × σ² ÷ 2), com σ² = 2 × ln(média ÷ mediana).</p>
+        ${cg ? passoHtml(2, 'IBS destinado diretamente ao município', `
+            <p>A parcela que substitui o ISS é rateada por dois critérios. O primeiro é o consumo estimado do município. O painel parte da renda domiciliar per capita do Censo 2022, média e mediana, e aproxima a distribuição de renda por uma lognormal. O consumo cresce menos que a renda: a elasticidade-renda estimada nos microdados da POF 2024–2025 (aquisições monetárias) é de ${fmtNum2(eps, 2)}, e o consumo esperado do município é a população multiplicada por mediana<sup>${fmtNum2(eps, 2)}</sup> × exp(${fmtNum2(eps, 2)}² × σ² ÷ 2), com σ² = 2 × ln(média ÷ mediana).</p>
             <div class="formula">σ² = 2 ${op('×')} ln(${fmtExato(renda)} ${op('÷')} ${fmtExato(med)}) ${op('=')} <span class="res">${fmtNum2(sigma2, 4)}</span></div>
             <div class="formula">${fmtNum2(m.pop_media, 1)} ${op('×')} ${fmtExato(med)}<sup>${fmtNum2(eps, 2)}</sup> ${op('×')} exp(${fmtNum2(eps, 2)}² ${op('×')} ${fmtNum2(sigma2, 4)} ÷ 2) ${op('=')} <span class="res">${fmtExato(brutoCons)}</span>${confere(brutoCons, m.peso_consumo_bruto)}</div>
             <div class="formula">${fmtExato(m.peso_consumo_bruto)} ${op('÷')} ${fmtExato(cg.soma_peso_consumo_uf)} ${op('=')} <span class="res">${fmtNum2(pesoCons*100, 6)}%</span>
@@ -158,7 +158,7 @@ function memoDestinoMuniHtml(refs, m, cod){
             <p>As compras pesam ${fmtNum2(theta*100, 1)}% do destino próprio desta UF (${fmtNum2(cg.theta_municipal*100, 0)}% do IBS municipal na estimativa nacional, ajustado pela participação da UF nas compras).</p>
             <div class="formula">(1 ${op('−')} ${fmtNum2(theta, 4)}) ${op('×')} ${fmtNum2(pesoCons*100, 6)}% ${op('+')} ${fmtNum2(theta, 4)} ${op('×')} ${fmtNum2(pesoCompras*100, 6)}% ${op('=')} <span class="res">${fmtNum2(pesoPropria*100, 6)}%</span></div>
             <div class="formula">${fmtNum2(pesoPropria*100, 6)}% ${op('×')} ${fmtPctPlain(refs.propria_municipios_pct, 6)} ${op('=')} <span class="res">${fmtPctPlain(propriaPct, 6)}</span>
-                ${confere(propriaPct, m.propria_pct)}</div>`) : passoHtml(2, 'Caminho B: destino próprio, no lugar do ISS', `
+                ${confere(propriaPct, m.propria_pct)}</div>`) : passoHtml(2, 'IBS destinado diretamente ao município', `
             <p>A parcela que substitui o ISS é rateada pelo consumo estimado do município. Sem medida direta, o painel usa a renda domiciliar per capita do Censo 2022 multiplicada pela população média, como proxy da massa de consumo local.</p>
             <div class="formula">${fmtExato(renda)} ${op('×')} ${fmtNum2(m.pop_media, 1)} habitantes ${op('=')} <span class="res">${fmtExato(produto)}</span></div>
             <div class="formula">${fmtExato(produto)} ${op('÷')} ${fmtExato(refs.soma_renda_pop_uf)} ${op('=')} <span class="res">${fmtNum2(pesoPropria*100, 6)}%</span>
@@ -166,12 +166,12 @@ function memoDestinoMuniHtml(refs, m, cod){
             <div class="formula">${fmtNum2(pesoPropria*100, 6)}% ${op('×')} ${fmtPctPlain(refs.propria_municipios_pct, 6)} ${op('=')} <span class="res">${fmtPctPlain(propriaPct, 6)}</span>
                 ${confere(propriaPct, m.propria_pct)}</div>`)}
 
-        ${passoHtml(3, 'Soma dos dois caminhos', `
+        ${passoHtml(3, 'Coeficiente de destino do município', `
             <div class="formula">${fmtPctPlain(cotaPct, 6)} ${op('+')} ${fmtPctPlain(propriaPct, 6)} ${op('=')} <span class="res">${fmtPctPlain(cotaPct + propriaPct, 6)}</span>
                 <span class="formula-nota">Coeficiente de destino pleno do município.</span>${confere(cotaPct + propriaPct, m.coef_pleno_pct)}</div>`)}
 
         <div class="memo-ressalva">
-            ${cg ? `<p><b>Duas ressalvas que afetam este número.</b> A primeira é que a elasticidade-renda do consumo é um valor único (${fmtNum2(eps, 2)}), estimado em microdados da POF 2017–2018, mas a curva real não é de elasticidade constante, e a distribuição de renda de cada município é aproximada por uma lognormal. As compras são uma proxy bruta, a soma de elementos de despesa, que não desconta fornecedores do Simples Nacional nem dispensas de licitação presenciais.</p>` : `<p><b>Duas ressalvas que afetam este número.</b> A primeira é que o consumo é função côncava da renda: famílias mais pobres consomem quase tudo o que ganham e as mais ricas poupam uma fração maior. Usar renda per capita de forma linear como proxy tende, portanto, a superestimar a fatia dos municípios mais ricos dentro da UF.</p>`}
+            ${cg ? `<p><b>Duas ressalvas que afetam este número.</b> A primeira é que a elasticidade-renda do consumo é um valor único (${fmtNum2(eps, 2)}), estimado em microdados da POF 2024–2025 (aquisições monetárias), mas a curva real não é de elasticidade constante, e a distribuição de renda de cada município é aproximada por uma lognormal. A estimativa de compras públicas soma elementos de despesa sem excluir os fornecedores do Simples Nacional e as dispensas presenciais de licitação.</p>` : `<p><b>Duas ressalvas que afetam este número.</b> A primeira é que o consumo é função côncava da renda: famílias mais pobres consomem quase tudo o que ganham e as mais ricas poupam uma fração maior. Usar renda per capita de forma linear como proxy tende, portanto, a superestimar a fatia dos municípios mais ricos dentro da UF.</p>`}
             <p>A segunda é que os 10% de educação e equidade e os 5% ambientais do art. 128 ainda não têm indicadores fixados por lei estadual na maior parte das unidades da federação. Enquanto não tiverem, o rateio da cota-parte exibido aqui é uma aproximação, e municípios com desempenho educacional ou ambiental acima da média tendem a receber mais do que este cálculo indica.</p>
         </div>
     </div>`;
@@ -200,24 +200,24 @@ function memoSeguroHtml(serie, mediaReferencia, nomeEsfera){
     return `
     <div class="panel">
         <h3>Seguro-Receita</h3>
-        <p class="panel-sub">O ADCT (art. 132) e os arts. 110 e 117 da LC 227/2026 retêm 5% do IBS que não segue o critério histórico para um fundo que beneficia os entes com as menores razões entre o IBS pelo destino e a receita média de referência. A distribuição é sequencial, não proporcional.</p>
+        <p class="panel-sub">O Seguro-Receita destina 5% do IBS que resta após a retenção pelo critério histórico aos entes com menor receita de destino em relação à receita média de referência ajustada (ADCT, art. 132, e LC nº 227/2026, arts. 110 e 117).</p>
 
-        ${passoHtml(1, 'A razão que ordena a fila', `
-            <p>Para cada ente calcula-se a razão entre o IBS que ele recebe pelo critério de destino naquele ano (média móvel de 12 meses, com as alíquotas de referência) e sua receita de referência ajustada. Quanto menor a razão, mais cedo o ente é atendido. A receita de referência ajustada é a menor entre a média histórica de 2019 a 2026, a mesma do coeficiente histórico, e três vezes a média nacional per capita da esfera ${nomeEsfera} (ADCT, art. 132, II; LC 227/2026, art. 117, ${/estad/i.test(nomeEsfera || '') ? '§ 3º' : '§ 4º'}).</p>
+        ${passoHtml(1, 'Critério de acesso ao Seguro-Receita', `
+            <p>Para cada ente calcula-se a razão entre o IBS que ele recebe pelo critério de destino naquele ano (média móvel de 12 meses, com as alíquotas de referência) e sua receita de referência ajustada. Quanto menor a razão, mais cedo o ente é atendido. A receita de referência ajustada é a menor entre a média histórica de 2019 a 2026, a mesma do coeficiente histórico, e o limite de três vezes a média nacional por habitante da esfera ${nomeEsfera} multiplicada pela população do ente (ADCT, art. 132, II; LC 227/2026, art. 117, ${/estad/i.test(nomeEsfera || '') ? '§ 3º' : '§ 4º'}).</p>
             <div class="table-wrap" style="margin-top:0.6rem">
                 <table class="data" style="font-size:0.78rem"><thead><tr>
                     <th>Ano</th><th class="num">IBS por destino recebido</th><th class="num">Receita de referência ajustada</th>
-                    <th class="num">Razão do ente</th><th class="num">Nível do ano</th><th class="num">Repasse</th>
+                    <th class="num">Razão do ente</th><th class="num">Nível do ano</th><th class="num">Repasse bruto</th>
                 </tr></thead><tbody>${linhas}</tbody></table>
             </div>`)}
 
-        ${passoHtml(2, 'Até onde o fundo alcança', `
-            <p>O fundo eleva, um a um, os entes de menor razão, até se esgotar. O patamar em que ele para é o nível do ano, igual para todos os contemplados. Em 2033 o fundo dispõe de ${fmtExato(nac33.pool)} e alcança ${fmtNum2(nac33.n_beneficiarios, 0)} dos ${fmtNum2(nac33.n_entes, 0)} entes do país (estados, DF e municípios), parando na razão de ${nac33.nivel != null ? fmtNum2(nac33.nivel*100, 4)+'%' : '—'}.</p>
+        ${passoHtml(2, 'Cálculo do repasse bruto', `
+            <p>O fundo eleva as menores razões até o limite dos recursos disponíveis. Cada ente contemplado recebe a diferença entre o nível do ano e a sua razão, multiplicada pela receita de referência ajustada. Em 2033 o fundo dispõe de ${fmtExato(nac33.pool)} e alcança ${fmtNum2(nac33.n_beneficiarios, 0)} dos ${fmtNum2(nac33.n_entes, 0)} entes do país (estados, DF e municípios), parando na razão de ${nac33.nivel != null ? fmtNum2(nac33.nivel*100, 4)+'%' : '—'}.</p>
             ${ultimo ? `<div class="formula">(${fmtExato(ultimo.num)} ${op('+')} ${fmtExato(ultimo.rep)}) ${op('÷')} ${fmtExato(ultimo.den)} ${op('=')} <span class="res">${fmtNum2((ultimo.num+ultimo.rep)/ultimo.den*100, 4)}%</span>
                 <span class="formula-nota">${recebe ? 'Com o repasse, a razão do ente chega exatamente ao nível do ano.' : 'A razão do ente já está no nível do ano ou acima dele, e por isso não há repasse em 2033.'}</span></div>` : ''}`)}
 
         <div class="memo-ressalva">
-            <p><b>O repasse não encolhe sozinho.</b> O fundo é uma fração fixa de 5% do IBS que sobra depois da retenção do critério histórico, e esse IBS cresce enquanto o ICMS e o ISS são extintos, de modo que tanto o montante total quanto o nível de nivelamento sobem a cada ano. Na projeção, o fundo passa de ${fmtExato((MEMO_NAC.seguro_por_ano['2029']||{}).pool)} em 2029 para ${fmtExato(nac33.pool)} em 2033, e o repasse de quase todos os contemplados cresce junto. Um ente deixa de receber quando a própria receita de destino alcança o nível do ano, não pela passagem do tempo.</p>
+            <p><b>Quanto entra na receita do município?</b> A tabela informa o repasse bruto. A ficha municipal desconta a contribuição ao Comitê Gestor do IBS e soma o valor líquido à receita com reforma. O acesso ao fundo é recalculado a cada ano. Um município pode receber em um ano e ficar acima do limite no ano seguinte.</p>
         </div>
     </div>`;
 }

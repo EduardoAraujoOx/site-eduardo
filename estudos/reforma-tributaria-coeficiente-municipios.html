@@ -160,6 +160,7 @@
             <strong>qualquer UF</strong>: escolha um estado abaixo e veja o CPT individual de cada um dos
             seus municípios, a partir do mesmo Demonstrativo de Contas Anuais (DCA/SICONFI) usado no Estudo 02.
         </p>
+        <aside class="ressalva-editorial" role="note" aria-label="Ressalva" style="max-width:860px;margin:1.25rem 0 0;padding:.85rem 1rem;border:1px solid rgba(212,175,55,.35);border-left:3px solid #d4af37;border-radius:6px;background:rgba(212,175,55,.07);font-size:.86rem;line-height:1.55;color:inherit;text-align:left"><strong>Ressalva.</strong> Os estudos publicados neste site têm caráter técnico e analítico e não representam posicionamentos oficiais das instituições às quais o autor está vinculado. As estimativas apresentadas não constituem projeções oficiais. As fontes de informação, premissas e limitações metodológicas são identificadas em cada estudo.</aside>
         <p style="font-size:0.9rem;border-left:3px solid #c8553d;padding:0.4rem 0.8rem;margin:0.8rem 0;background:rgba(200,85,61,0.06)"><strong>Atualização de 5/10/2026.</strong> Esta página usa os sete exercícios observados (2019 a 2025). O modelo de projeção do painel passou a incluir 2026, ainda não fechado no DCA, na média do coeficiente histórico: a cota-parte de cada município segue o fator do nowcast do RREO da sua UF (não há nowcast municipal) e o ISS repete 2025. Num teste de previsão de 2022 a 2025, esse tratamento foi o melhor em todas as faixas de população, inclusive nos municípios com menos de 10 mil habitantes (data/teste-cpt-2026-municipios.py).</p>
         <p class="study-meta">
             Uma diferença em relação ao Estudo 02: nem todo município entrega o DCA em todos os anos, e
@@ -264,7 +265,7 @@
                     O procedimento reaproveita integralmente a metodologia do
                     <a href="/estudos/reforma-tributaria-coeficiente.html">Estudo 02</a> (LC 227/2026, arts.
                     114, 115 e 129): um índice de atualização único, Índice_t = Total_BR_2025 / Total_BR_t
-                    (Total_BR = ICMS + ISS agregados nacionais), aplicado à receita de cada ano antes de
+                    (Total_BR = ICMS + ISS + FECOP agregados nacionais), aplicado à receita de cada ano antes de
                     tirar a média aritmética simples de 2019–2025. Fonte: SICONFI/STN, DCA Anexo I-C. A
                     novidade aqui é generalizar esse procedimento, no nível de município, para qualquer UF.
                 </p>
@@ -272,8 +273,9 @@
                 <p class="meto-section-title">1. Como se calcula o numerador de cada município</p>
                 <p class="meto-note">
                     Para cada ano t: ISS bruto do município (DCA) mais sua fatia da cota-parte do ICMS. A
-                    cota-parte teórica de todos os municípios da UF é <code>ICMS_UF_t × 0,25</code> (art.
-                    158, IV, CF); ela é dividida entre os municípios na proporção do rateio real do DCA
+                    cota-parte de todos os municípios da UF é a que o Estado declara ter transferido
+                    (DCA Anexo I-C), como no Estudo 02; só na falta dessa declaração usa-se o valor teórico
+                    <code>ICMS_UF_t × 0,25</code> (art. 158, IV, CF). Ela é dividida entre os municípios na proporção do rateio real do DCA
                     (<code>cota_parte_icms</code> declarada por cada um), o que preserva a participação
                     relativa de cada ente. O resultado é multiplicado pelo Índice_t, e a média dos 7 anos
                     corrigidos, dividida pelo Total_BR_2025, é o CPT do município.
@@ -283,7 +285,7 @@
                 <p class="meto-note">
                     O denominador do rateio (a soma da <code>cota_parte_icms</code> declarada por todos os
                     municípios da UF naquele ano) é calculado apenas com quem entregou o DCA naquele ano.
-                    Como a cota-parte teórica (<code>ICMS_UF × 0,25</code>) é um total fixo, a ausência de
+                    Como a cota-parte total da UF (declarada pelo Estado ou, na falta, <code>ICMS_UF × 0,25</code>) é um valor fixo, a ausência de
                     um município reduz artificialmente esse denominador, e infla, na mesma proporção, a
                     fatia calculada para os municípios que reportaram naquele ano. O item 4 explica até que
                     ponto essa distorção é tratada.
@@ -293,7 +295,7 @@
                 <p class="meto-note">
                     Para cada município e cada ano sem dado no DCA, esse ano simplesmente não entra na
                     soma daquele município, que continua sendo dividida sempre por 7 (mesmo critério do
-                    Estudo 02 e da Nota Técnica). Isso deixa o CPT histórico de um município com poucos
+                    Estudo 02). Isso deixa o CPT histórico de um município com poucos
                     anos de dado mais baixo, refletindo a cobertura real da série, em vez de estimar os
                     anos ausentes a partir do ano disponível mais próximo. A linha correspondente é
                     sinalizada com <strong>†</strong>, e a coluna "Anos c/ dado" mostra quantos dos 7 anos
@@ -305,7 +307,7 @@
                     <strong>Correção:</strong> uma versão anterior desta página repunha o ano ausente pelo
                     valor do ano disponível mais próximo. Para municípios que pararam de reportar há vários
                     anos, isso chegou a dobrar o coeficiente calculado (ex.: Cariacica/ES saía em 0,041%,
-                    ante 0,018% na Nota Técnica nº 02/2026 e no Estudo 02): o valor do último ano
+                    ante 0,018% no Estudo 02): o valor do último ano
                     disponível, já mais alto, era estendido por anos seguidos sem correspondência real. O
                     critério atual, sem reposição, corrige essa distorção.
                 </p>
@@ -313,8 +315,8 @@
                 <p class="meto-section-title">4. Uma distorção menor que permanece</p>
                 <p class="meto-note">
                     O denominador do rateio de cada ano (item 2) segue calculado apenas com quem reportou
-                    naquele ano específico: se um município não reportou em determinado ano, o total
-                    teórico daquele ano é dividido por uma base menor, o que infla ligeiramente a fatia dos
+                    naquele ano específico: se um município não reportou em determinado ano, a cota-parte
+                    total daquele ano é dividido por uma base menor, o que infla ligeiramente a fatia dos
                     que reportaram, só para a contribuição daquele ano. Ao longo da média de 7 anos, esse
                     efeito tende a ser pequeno, mas não é nulo. Vale notar: o próprio Estudo 02 registrava
                     "78/78 municípios" cobertos para o Espírito Santo, mas na prática o dado bruto do DCA
@@ -380,12 +382,28 @@
         return `<span class="${v > 0 ? 'td-pos' : v < 0 ? 'td-neg' : ''}">${s}</span>`;
     }
 
+    function foldFundosArt115b(ref) {
+        // Soma ao FECOP o ajuste dos fundos estaduais do art. 115, I, "b" (LC 227/2026), gravado em
+        // ajuste_fundos_art115b por data/build-fundos-art115-b.py. Igual ao Estudo 02.
+        const aj = ref && ref.ajuste_fundos_art115b;
+        if (!aj || ref._fundosArt115bAplicado) return ref;
+        ref.dca_fecop_por_uf = ref.dca_fecop_por_uf || {};
+        for (const [ano, ufs] of Object.entries(aj.fecop_por_uf || {})) {
+            ref.dca_fecop_por_uf[ano] = ref.dca_fecop_por_uf[ano] || {};
+            for (const [uf, v] of Object.entries(ufs)) ref.dca_fecop_por_uf[ano][uf] = (ref.dca_fecop_por_uf[ano][uf] || 0) + v;
+        }
+        ref.dca_fecop_br = ref.dca_fecop_br || {};
+        for (const [ano, v] of Object.entries(aj.fecop_br || {})) ref.dca_fecop_br[ano] = (ref.dca_fecop_br[ano] || 0) + v;
+        ref._fundosArt115bAplicado = true;
+        return ref;
+    }
+
     async function loadData() {
         let data;
         try {
             const resp = await fetch('/data/reforma-tributaria.json?t=' + Date.now());
             if (!resp.ok) throw new Error('not found');
-            data = await resp.json();
+            data = foldFundosArt115b(await resp.json());
         } catch (e) {
             document.getElementById('status-text').textContent = 'Dados ainda não disponíveis.';
             return;
@@ -408,10 +426,14 @@
             outras_br[ano] = Object.values(dca_outras_deducoes_br_raw[String(ano)] || {})
                 .reduce((acc, v) => acc + (v || 0), 0);
         }
+        // FECOP nacional (art. 82 do ADCT), já com o ajuste do art. 115, I, "b": entra no Total_BR
+        // como no Estudo 02 (ICMS + ISS + FECOP, art. 115, §§ 1º e 2º, LC 227/2026).
+        const dca_fecop_br_raw = data.dca_fecop_br || {};
         const totalBR = {};
         for (const ano of ANOS) {
+            const fecop = dca_fecop_br_raw[String(ano)] ?? 0;
             totalBR[ano] = (icms_br[ano] != null && iss_br[ano] != null)
-                ? (icms_br[ano] - outras_br[ano]) + iss_br[ano] : null;
+                ? (icms_br[ano] - outras_br[ano]) + iss_br[ano] + fecop : null;
         }
         const totalB = totalBR[2025];
         const deflators = {};
@@ -423,6 +445,7 @@
         STATE.totalB = totalB;
         STATE.deflators = deflators;
         STATE.dca_icms_uf_raw = data.dca_icms_por_uf || {};
+        STATE.dca_transf_uf_raw = data.dca_transf_munis_por_uf || {};
         STATE.dca_detalhes = data.dca_detalhes || {};
 
         // UFs presentes nos dados
@@ -471,7 +494,7 @@
     // Cálculo puro do CPT de cada município de uma UF (sem tocar no DOM), reaproveitado
     // tanto pela tela por-UF (renderUF) quanto pela exportação de todas as UFs (exportAllUFs).
     function computeMuniRows(uf) {
-        const { totalB, deflators, dca_icms_uf_raw, dca_detalhes } = STATE;
+        const { totalB, deflators, dca_icms_uf_raw, dca_transf_uf_raw, dca_detalhes } = STATE;
 
         const icmsUF = {};
         for (const ano of ANOS) icmsUF[ano] = dca_icms_uf_raw[String(ano)]?.[uf] ?? null;
@@ -490,7 +513,7 @@
         if (codes.length === 0) return { muniRows: [], reportantesPorAno: {} };
 
         // Denominador do rateio por ano: soma da cota-parte só de quem reportou naquele ano
-        // (sem estimar município ausente; mesmo critério do Estudo 02 e da Nota Técnica).
+        // (sem estimar município ausente; mesmo critério do Estudo 02).
         const cotaTotalDCA = {};
         const reportantesPorAno = {};
         for (const ano of ANOS) {
@@ -506,8 +529,11 @@
         function cptDoAno(r, ano) {
             const def = deflators[ano];
             if (!r || def == null) return null;
+            // Cota-parte total da UF: a que o Estado declara ter transferido (DCA Anexo I-C); 25% do
+            // ICMS bruto só quando não há declaração. Mesmo critério do Passo 3 do Estudo 02.
             const icms = icmsUF[ano];
-            const cotaTeo = icms != null ? icms * 0.25 : null;
+            const cotaDeclarada = dca_transf_uf_raw[String(ano)]?.[uf] ?? null;
+            const cotaTeo = cotaDeclarada ?? (icms != null ? icms * 0.25 : null);
             const cotaTotal = cotaTotalDCA[ano];
             const cotaMuni = (cotaTeo != null && cotaTotal > 0) ? cotaTeo * (r.cota / cotaTotal) : r.cota;
             return (r.iss + cotaMuni) * def;
@@ -517,7 +543,7 @@
         // resultado divide sempre por 7 (ANOS.length), tratando o ano ausente como
         // contribuição zero, e não como uma média só dos anos disponíveis. Isso evita
         // extrapolar (via reposição) o dado de um município para anos em que ele não
-        // reportou, e é o mesmo critério usado no Estudo 02 e na Nota Técnica.
+        // reportou, e é o mesmo critério usado no Estudo 02.
         const muniRows = codes.map(cod => {
             const m = muniMap[cod];
             let soma = 0, anosComDado = 0;
