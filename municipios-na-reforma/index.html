@@ -63,13 +63,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 <link rel="stylesheet" href="medicao.css?v=2">
 <script src="vendor/d3-7.9.0.min.js" defer></script>
 <script src="memoria.js?v=40" defer></script>
-<script src="medicao.js?v=3" defer></script>
-<script src="series.js?v=2" defer></script>
-<script src="app.js?v=60" defer></script>
+<script src="medicao.js?v=4" defer></script>
+<script src="series.js?v=3" defer></script>
+<script src="ficha-resumo.js?v=1" defer></script>
+<script src="app.js?v=61" defer></script>
 <script src="agenda.js?v=36" defer></script>
 <script src="noticias.js?v=1" defer></script>
 </head>
@@ -116,18 +117,23 @@
 <section class="view active" id="view-visao-geral">
     <div class="portal-intro">
         <h1>Municípios na Reforma</h1>
-        <p>Quanto seu município ganharia ou perderia com a substituição do ISS e do ICMS pelo Imposto sobre Bens e Serviços (IBS)? Consulte a série histórica e as projeções de 2029 a 2033.</p>
+        <p class="pergunta">Quanto o seu município ganha ou perde com a reforma tributária?</p>
+        <label class="busca-chamada" for="busca">Digite o nome do município para ver o resultado em 2033 e em 2078.</label>
+        <div class="busca-linha">
+            <form class="search search-barra busca-grande" id="formBusca" role="search" autocomplete="off">
+                <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input id="busca" type="text" inputmode="search" placeholder="Nome do município" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list" disabled>
+                <ul class="suggest" id="sugestoes" role="listbox" aria-label="Municípios encontrados" hidden></ul>
+                <button type="submit" class="btn btn-gold busca-ir" id="btnVerFicha">Consultar</button>
+            </form>
+            <button type="button" class="ctl-btn" id="btnLocal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Usar a minha localização</button>
+        </div>
+        <p class="search-hint" id="dicaBusca" role="status"></p>
+        <p class="search-hint" id="localMsg" role="status"></p>
     </div>
     <h2 class="sr-only">Efeito estimado da reforma tributária em 2033</h2>
     <div class="panel accent painel-mapa">
-        <label class="busca-chamada" for="busca">Buscar município</label>
         <div class="mapa-barra">
-            <form class="search search-barra" id="formBusca" role="search" autocomplete="off">
-                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-                <input id="busca" type="text" inputmode="search" placeholder="Nome do município" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list" disabled>
-                <ul class="suggest" id="sugestoes" role="listbox" aria-label="Municípios encontrados" hidden></ul>
-                <button type="submit" class="btn btn-gold btn-sm busca-ir" id="btnVerFicha">Consultar</button>
-            </form>
             <div class="controles">
                 <label class="sr-only" for="mapaUF">Estado</label>
                 <select id="mapaUF" aria-label="Estado"><option value="BR">Brasil</option></select>
@@ -139,12 +145,8 @@
                     <button type="button" data-viz="mapa" class="active">Mapa</button>
                     <button type="button" data-viz="tabela">Tabela</button>
                 </div>
-                <button type="button" class="ctl-btn" id="btnLocal" aria-label="Usar a minha localização"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="ctl-txt">Minha localização</span></button>
             </div>
         </div>
-        <p class="search-hint" id="dicaBusca" role="status"></p>
-        <p class="search-hint" id="localMsg" role="status"></p>
-
         <div class="panel-head titulo-mapa">
             <div>
                 <h3 id="tituloMapa">Ganhos e perdas dos municípios por estado em 2033</h3>
@@ -423,6 +425,13 @@
         </div>
         <p>Para obter a variação percentual, divide-se o ganho ou a perda em reais pela receita sem reforma e multiplica-se o resultado por 100. A adoção de 2025, último exercício com dados anuais consolidados, é uma escolha metodológica. Se a participação do município tiver variado ao longo do tempo, a escolha de outro ano de referência poderá alterar o resultado.</p>
         <div class="metodo-exemplo"><b class="metodo-exemplo-n">−8%</b><p>Suponha que, em 2033, um município recebesse R$ 100 milhões sem a reforma e R$ 92 milhões com a reforma. A perda estimada seria de R$ 8 milhões, ou 8%. Se, em 2025, a receita tivesse sido de R$ 85 milhões, haveria, ao mesmo tempo, crescimento real de R$ 7 milhões entre 2025 e 2033. Todos os valores do exemplo estão a preços de 2025.</p></div>
+        <h4 id="met-longo">O horizonte de 2078</h4>
+        <p>A ficha apresenta o resultado em dois anos. Em 2033, o IBS já substituiu o ISS e o ICMS, mas 90% dele ainda é dividido conforme a receita de 2019 a 2026. Essa parcela diminui a cada ano e se extingue em 2078, quando a divisão passa a seguir o destino do consumo. O resultado de um ano pode, portanto, ter sinal oposto ao do outro.</p>
+        <p>O valor de 2078 é um cenário. Ele supõe crescimento real do PIB de 2,2% ao ano depois de 2033 e mantém fixas, em todo o período, a receita de referência e a participação do município no consumo. O modelo não projeta migração, mudança de renda nem novas empresas. A comparação continua a ser feita com o cenário sem reforma do mesmo ano, a preços de 2025.</p>
+        <p>O Seguro-Receita ainda existe em 2078 e se reduz até deixar de ser pago em 2097. Por isso, a ficha informa quanto da receita de 2078 vem desse fundo e qual seria o resultado sem ele em 2097. O ano indicado para a mudança de sinal é o primeiro a partir do qual o resultado permanece oposto ao de 2033 até 2078. Diferenças de até 0,05% são tratadas como nulas.</p>
+        <h4 id="met-semelhantes">Como são escolhidos os municípios semelhantes</h4>
+        <p>A ficha lista os cinco municípios de perfil mais próximo em todo o país. A escolha usa quatro medidas de igual peso: população, soma do ISS e da cota-parte do ICMS por habitante, parcela do ISS nessa soma e renda domiciliar por habitante. As receitas são de 2025, a renda é a do Censo de 2022 e a população é a média de 2019 a 2026. População, receita e renda entram em logaritmo, e cada medida é dividida pelo seu desvio padrão.</p>
+        <p>O ganho ou a perda com a reforma não entra na escolha. Se entrasse, os semelhantes teriam resultado parecido por construção, e a comparação nada informaria. Municípios sem base completa em 2025 ficam de fora.</p>
     </article>
 
     <article class="metodo-sec" id="met-6">
@@ -435,6 +444,8 @@
         <p>O painel mantém os valores declarados ao Siconfi e só os substitui quando outro relatório do próprio Siconfi comprova o erro, segundo o critério descrito adiante. Cabe aos entes, em conjunto com o Comitê Gestor do IBS, apurar as divergências. Os municípios podem retificar suas declarações. A ficha do município sinaliza as séries em que o ISS ou a cota-parte aparece com o mesmo valor em dois anos seguidos, ou muito distante da mediana dos demais anos, para que o ente confira a declaração.</p>
         <p><strong>Informações ausentes ou incompletas.</strong> Quando a DCA de determinado ano está incompleta ou indisponível, consulta-se novamente a declaração. Persistindo a lacuna, recorre-se ao RREO, desde que haja informação para os 12 meses. Na falta desses dados, estima-se a receita pela média dos anos vizinhos, ajustados pela taxa de crescimento da receita no estado.</p>
         <p>Nesse procedimento, o valor encontrado deve ficar entre a metade e o dobro do que indica a série histórica do município. Fora desse intervalo, passa-se à fonte seguinte. A tabela de receita de referência identifica os anos preenchidos e assinala com asterisco os casos em que houve descarte de valor.</p>
+        <p id="met-qualidade"><strong>Selo de qualidade dos dados.</strong> O cálculo de cada município parte de 14 valores, o ISS e a cota-parte do ICMS de 2019 a 2025. O selo no alto da ficha resume a origem deles. Os dados são <em>completos</em> quando os 14 valores vêm da DCA e nenhum gera alerta, situação de 4.758 municípios. São <em>quase completos</em> quando até dois valores vêm do RREO, como em 261 municípios.</p>
+        <p>Há <em>ressalvas</em> em 537 municípios, com valor estimado ou descartado, alerta, mais de dois valores do RREO ou participação de 2025 aproximada. Os dados são <em>insuficientes</em> em 13, por terem três ou mais valores estimados ou um registro de 2025 que destoa da série. O selo avalia a declaração usada no cálculo, e não a gestão fiscal do município.</p>
         <p>O total nacional de ISS e de cota-parte do ICMS, que serve de denominador do coeficiente histórico, é a soma dos valores municipais da base, inclusive dos anos preenchidos. Assim, em cada ano, a soma das partes coincide com o total.</p>
         <p><strong>Conferência dos repasses estaduais.</strong> A simulação ajusta as cotas municipais para que a soma coincida com o total que o estado informa ter repassado. Quando o estado não informa esse total, usa-se a soma das cotas declaradas pelos municípios. O mesmo vale quando o total informado se afasta mais de 10% dessa soma. Até a versão 2026.12.4, a estimativa nesses casos era de 25% do ICMS bruto, percentual que nem sempre coincide com o repasse efetivo.</p>
         <p>De 2019 a 2025, a informação estadual falta em 41 dos 182 pares de estado e ano, entre eles todos os do Acre e de São Paulo. Fora da margem de 10% há dois casos. O Amazonas informou R$ 12 milhões em 2023, e os municípios, em conjunto, R$ 3,6 bilhões. Roraima informou em 2020 um repasse equivalente a 19,9% do ICMS, um quinto abaixo da soma municipal.</p>

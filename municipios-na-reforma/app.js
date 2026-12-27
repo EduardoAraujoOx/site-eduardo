@@ -33,7 +33,7 @@ const CLASSES = [
 ];
 const COR_RESSALVA = '#b9bec2', COR_SEM_ESFERA = '#e8ecef', ROTULO_RESSALVA = 'Base de 2025 com ressalva';
 /* Estados: escala contínua divergente, vermelho ↔ cinza ↔ azul, centrada em zero. */
-const COR_NEG = '#a02525', COR_MEIO = '#f0efec', COR_POS = '#1c5cab';
+const COR_NEG = CORES_PORTAL.perda, COR_MEIO = '#f0efec', COR_POS = CORES_PORTAL.ganho;
 
 /* ── formatação (mesmas regras do painel) ── */
 const fmtPct = v => {
@@ -79,7 +79,8 @@ if (window.MnrMedicao) window.MnrMedicao.iniciar(CONFIG.gaId);
 /* ── estado ── */
 let LISTA = [], POR_COD = {}, RESULT = null, NAC = null, AGG = {};
 const SeriesMunicipais = criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtMoneyFino, rotularTabela});
-let seriesFicha = null;
+const FichaResumo = criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc, $});
+let seriesFicha = null, GTRAJ = null;
 let ESCOPO = 'BR', NIVEL = 'uf', ATUAL = null, MAPA = null, MINI = null, graficos = [];
 const MEMO = {cod: null, secao: 'historico'};
 const RANK = {}, DADOS_UF = {};
@@ -898,13 +899,15 @@ async function abrirMunicipio(cod, opt) {
     const corpo = $('fichaCorpo');
     corpo.innerHTML = '<p class="nota" role="status">Carregando a ficha de ' + esc(base.nome) + '…</p>';
     let m;
+    const pedidoResumo = resumoDaUF(base.uf);
     try { m = (await municipiosDaUF(base.uf))[cod]; } catch (e) { CACHE_UF.delete(base.uf); m = null; }
     if (ATUAL !== cod) return;                              // o usuário já escolheu outro município
     if (!m) { corpo.innerHTML = '<p class="aviso">Não foi possível carregar os dados deste município. Tente novamente em instantes.</p>'; return; }
     ALERTAS_DADOS = await alertasDados();
     PESO_REFORMA = await pesoReforma();
+    const resumo = (await pedidoResumo)[cod] || null;
     if (ATUAL !== cod) return;
-    renderFicha(cod, base, m);
+    renderFicha(cod, base, m, resumo);
 }
 
 /* Metodologia, seção 6: tabela das correções da DCA, montada quando o leitor abre a lista. */
@@ -984,6 +987,13 @@ function avisoDadosHtml(itens) {
 function municipiosDaUF(uf) {
     if (!CACHE_UF.has(uf)) CACHE_UF.set(uf, getJSON('/data/painel-municipios/' + uf + '.json?v=2').then(j => { DADOS_UF[uf] = j.municipios; return j.municipios; }));
     return CACHE_UF.get(uf);
+}
+
+/* Resumo da abertura da ficha (data/build-resumo-fichas.py). Sem ele a ficha abre só com 2033. */
+const CACHE_RESUMO = new Map();
+function resumoDaUF(uf) {
+    if (!CACHE_RESUMO.has(uf)) CACHE_RESUMO.set(uf, getJSON('/data/resumo-fichas/' + uf + '.json').then(j => j.municipios).catch(() => { CACHE_RESUMO.delete(uf); return {}; }));
+    return CACHE_RESUMO.get(uf);
 }
 
 function coefTilesHtml(m) {
@@ -1245,11 +1255,12 @@ function marcarPin() {
 }
 window.addEventListener('resize', () => { if (PIN) marcarPin(); });
 
-function renderFicha(cod, base, m) {
+function renderFicha(cod, base, m, resumo) {
     graficos.forEach(g => g.destroy()); graficos = [];
     seriesFicha?.destruir(); seriesFicha = null;
     if (GSENS) { GSENS.destroy(); GSENS = null; }
     if (GPART) { GPART.destroy(); GPART = null; }
+    if (GTRAJ) { GTRAJ.destroy(); GTRAJ = null; }
     const posBR = POS_BR[cod] || 0, rkUF = RANK[cod] || {pos: 0, n: 0}, posUF = rkUF.pos, nUF = rkUF.n;
 
     let aviso = '';
@@ -1264,11 +1275,9 @@ function renderFicha(cod, base, m) {
     }).join('');
 
     const posicao = m.neutro_aproximado || m.neutro_suspeito
-        ? '<p class="nota">Posição nos rankings indisponível para municípios com ressalva de dados.</p>'
-        : `<div class="pos-grid">
-            <div class="pos-item"><b>${fmtInt(posUF)}º</b><span>entre ${fmtInt(nUF)} municípios ${DE_UF[base.uf]}</span></div>
-            <div class="pos-item"><b>${fmtInt(posBR)}º</b><span>entre ${fmtInt(N_BR)} municípios do Brasil</span></div>
-        </div><p class="nota">A classificação ordena os municípios pela variação percentual em 2033, do maior ganho à maior perda. Inclui os municípios com menos de 10 mil habitantes.</p>`;
+        ? 'Município fora da classificação, por ressalva nos dados de 2025.'
+        : `Na variação de 2033, é o <b>${fmtInt(posUF)}º</b> entre ${fmtInt(nUF)} municípios ${DE_UF[base.uf]} e o <b>${fmtInt(posBR)}º</b> entre ${fmtInt(N_BR)} do Brasil, do maior ganho à maior perda.`;
+    const avisos = [aviso, avisoDadosHtml(ALERTAS_DADOS[cod]), CORRECOES_DADOS[cod] ? '<strong>Valores da DCA corrigidos no cálculo.</strong> ' + esc(CORRECOES_DADOS[cod]) : ''];
 
     $('fichaCorpo').innerHTML = `
         <div class="ficha-top">
@@ -1281,13 +1290,18 @@ function renderFicha(cod, base, m) {
                 <button class="btn btn-gold btn-sm" type="button" id="btnRelatorio">Relatório PDF</button><span role="status" class="pdf-status"></span>
             </div>
         </div>
-        ${aviso ? `<div class="aviso" role="note">${aviso}</div>` : ''}
-        ${avisoDadosHtml(ALERTAS_DADOS[cod]) ? `<div class="aviso" role="note">${avisoDadosHtml(ALERTAS_DADOS[cod])}</div>` : ''}
-        ${CORRECOES_DADOS[cod] ? `<div class="aviso" role="note" id="avisoCorrecao"><strong>Valores da DCA corrigidos no cálculo.</strong> ${esc(CORRECOES_DADOS[cod])}</div>` : ''}
-        <nav class="cap-nav" aria-label="Seções desta página"><a href="#cap-resultado">Resultado</a><a href="#painelSeguro">Seguro-Receita</a><a href="#cap-porque">Por quê</a><a href="#cap-compara">Comparação</a><a href="#cap-detalhes">Cálculo</a></nav>
-        <div class="panel accent panel-grafico" id="cap-resultado">
-            <div class="efeito-linha" id="efeitoLinha" aria-live="polite" aria-atomic="true"></div>
+        ${FichaResumo.seloHtml(m, resumo, avisos)}
+        <section class="panel accent abertura" id="cap-resultado" aria-labelledby="conclusao">
+            <h3 class="conclusao" id="conclusao">${esc(FichaResumo.conclusao(m, resumo))}</h3>
+            ${FichaResumo.doisTempos(m, resumo)}
+            <p class="nota">Comparação com o ISS e a cota-parte do ICMS que o município teria no mesmo ano sem a reforma. Valores a preços de 2025.</p>
+            ${FichaResumo.trajetoriaHtml(m, resumo)}
+        </section>
+        <nav class="cap-nav" aria-label="Seções desta página"><a href="#painelAnos">2029 a 2033</a><a href="#painelSeguro">Seguro-Receita</a><a href="#cap-porque">Por quê</a><a href="#cap-compara">Comparação</a><a href="#cap-fazer">O que fazer</a><a href="#cap-detalhes">Cálculo</a></nav>
+        <div class="panel panel-grafico" id="painelAnos">
+            <h3>A transição de 2029 a 2033</h3>
             <div class="ano-sel" id="anoSel" role="group" aria-label="Ano da projeção">${ANOS.map(a => `<button type="button" data-ano="${a}" aria-pressed="${a === '2033'}">${a}</button>`).join('')}</div>
+            <div class="efeito-linha" id="efeitoLinha" aria-live="polite" aria-atomic="true"></div>
             <div class="diagnostico" aria-live="polite" aria-atomic="true">
                 <h3 id="leituraTitulo"></h3><p id="leituraAno"></p>
             </div>
@@ -1329,10 +1343,11 @@ function renderFicha(cod, base, m) {
         </div>
         <h3 class="capitulo" id="cap-compara">Como ${nomeSeg} se compara</h3>
         <div class="ficha-grid ficha-contexto">
-            <div class="panel"><h3>Posição no ranking</h3><p class="panel-sub">Posição na variação da receita em 2033.</p>${posicao}</div>
-            <div class="panel"><h3>${nomeSeg} no mapa ${DE_UF[base.uf]}</h3><p class="panel-sub">Contornado; a cor mostra a variação em 2033.</p>
+            <div class="panel"><h3>Municípios semelhantes</h3><p class="panel-sub">Variação da receita com a reforma em municípios de perfil próximo.</p>${FichaResumo.semelhantesHtml(cod, m, resumo, POR_COD)}</div>
+            <div class="panel"><h3>${nomeSeg} no mapa ${DE_UF[base.uf]}</h3><p class="panel-sub">${posicao}</p>
                 <div class="map-wrapper" id="miniWrap"><svg id="miniSvg" role="img" aria-label="Mapa dos municípios ${DE_UF[base.uf]} com ${nomeSeg} contornado."></svg><div class="map-tip" id="miniTip" role="tooltip"></div></div></div>
         </div>
+        <section class="panel" id="cap-fazer"><h3>O que a prefeitura pode fazer</h3>${FichaResumo.providenciasHtml(m, resumo, seguroEfetivo(m, '2033'))}</section>
         <div class="detalhes" id="cap-detalhes">
             <h3 class="detalhes-tit">Detalhes do cálculo</h3>
             <details><summary>Ano a ano, 2029–2033</summary>
@@ -1352,6 +1367,11 @@ function renderFicha(cod, base, m) {
         e.preventDefault();
         $(a.hash.slice(1)).scrollIntoView({block: 'start'});
     }));
+    document.querySelectorAll('[data-semelhante]').forEach(b => b.addEventListener('click', () => {
+        track('municipio_semelhante', {municipio_codigo: b.dataset.semelhante});
+        abrirMunicipio(b.dataset.semelhante);
+        window.scrollTo({top: 0});
+    }));
     $('memoriaSeguro').addEventListener('click', () => { track('abrir_memoria', {municipio_codigo: cod}); abrirMemoria(cod, 'seguro'); });
     $('btnMemoria').addEventListener('click', () => { track('abrir_memoria', {municipio_codigo: cod}); abrirMemoria(cod); });
     document.querySelectorAll('#cap-proximos [data-contato]').forEach(a => a.addEventListener('click', () => track('clique_contato', {canal: a.dataset.contato, municipio_codigo: cod, local: 'ficha'})));
@@ -1368,7 +1388,7 @@ function renderFicha(cod, base, m) {
         botoesPdf.forEach(b => { b.disabled = true; b.nextElementSibling.textContent = ''; });
         estado.textContent = 'Gerando relatório…';
         try {
-            const {baixarNota} = await import('./relatorio.js?v=2');
+            const {baixarNota} = await import('./relatorio.js?v=3');
             await baixarNota({cod, m, atual, dados: SeriesMunicipais.preparar(m, NAC, REF_NAC),
                 fmtMoneyFino, fmtPct, url: 'https://municipiosnareforma.com.br/' + rotaFicha(cod, atual.ano)});
             estado.textContent = '';
@@ -1394,7 +1414,7 @@ function renderFicha(cod, base, m) {
                 <div><dt>Com reforma</dt><dd>${fmtMoneyFino(m.pos_por_ano[ano])}</dd></div>
                 <div><dt>Sem reforma</dt><dd>${fmtMoneyFino(m.contrafactual_por_ano[ano])}</dd></div>
             </dl>
-            <div class="base-efeito"><span>A diferença tem como base o ISS e a cota-parte do ICMS que o município receberia no mesmo ano sem a reforma. Valores a preços de 2025.</span></div>`;
+            `;
     };
     const selecionarAno = ano => {
         if (ano !== anoFicha) {
@@ -1417,6 +1437,7 @@ function renderFicha(cod, base, m) {
     seriesFicha = instancia;
     const comGraficos = () => {
         desenharGraficos(m);
+        GTRAJ = FichaResumo.desenharTrajetoria(m, resumo);
         instancia.graficos();
         selecionarAno(anoFicha);
         iniciarSens(cod, base, m);
@@ -1557,7 +1578,7 @@ function desenharSens() {
     });
 }
 
-const COMP_ROTULOS = [['origem', 'ISS e cota-parte do ICMS residuais', '#858384'], ['cpt', 'IBS pelo critério histórico*', '#0f508e'], ['destino', 'IBS por destino*', '#6aa8dd'], ['seguro', 'Seguro-Receita', '#249266']];
+const COMP_ROTULOS = [['origem', 'ISS e cota-parte do ICMS residuais', '#858384'], ['cpt', 'IBS pelo critério histórico*', '#0f508e'], ['destino', 'IBS por destino*', '#6aa8dd'], ['seguro', 'Seguro-Receita', CORES_PORTAL.seguro]];
 
 function desenharGraficos(m) {
     const tabelaComp = pct => {

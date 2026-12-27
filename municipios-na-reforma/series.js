@@ -1,3 +1,6 @@
+/* Cores com significado fixo em todo o portal. Azul e vermelho só indicam ganho e perda; o
+   cenário com reforma é marinho, o cenário sem reforma é cinza tracejado, e o verde é do Seguro-Receita. */
+const CORES_PORTAL = {ganho: '#1c5cab', perda: '#a02525', com: '#062254', sem: '#7b8496', seguro: '#1f7f5a', seguroClaro: '#8cc7ac', estimativa: '#9aa3b5', cota: '#996400', tinta: '#151c33', apoio: '#4f566b'};
 /* Ficha municipal. A série temporal usa o IPCA. O ajuste do art. 115 só entra no
    coeficiente histórico e precisa ser desfeito antes de comparar anos. */
 function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtMoneyFino, rotularTabela}) {
@@ -85,10 +88,16 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
             <tbody>${linhas.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
 
-    const azul = '#062254', ouro = '#996400', verde = '#147257', cinza = '#596781';
+    const azul = CORES_PORTAL.com;
     function linha(label, cor, data, traco = []) {
         return {label, data, borderColor: cor, backgroundColor: cor, borderDash: traco, borderWidth: 2.6,
             pointRadius: 3, pointHoverRadius: 5, pointHitRadius: 8, tension: 0};
+    }
+
+    // Barras de ganho ou perda: a cor vem do sinal; o tom (cheio ou claro) separa as duas séries.
+    function porSinal(serie, alfa) {
+        serie.backgroundColor = serie.data.map(v => (v < 0 ? CORES_PORTAL.perda : CORES_PORTAL.ganho) + alfa);
+        return serie;
     }
 
     // Uma unidade por eixo. Ajustar as casas decimais à distância entre marcas
@@ -172,7 +181,7 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
             $('faixaSerie').hidden = !completa || !temEst;
             $('precosSerie').hidden = !individual;
             $('variacaoHistorica').hidden = true;
-            document.querySelector('#cap-resultado .leitura-dados').hidden = individual;
+            document.querySelector('#painelAnos .leitura-dados').hidden = individual;
             let anos, series, nota, dados;
             const unidade = individual && nominal ? 'R$ correntes' : 'R$ de 2025';
             if (individual) {
@@ -193,7 +202,7 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
                 }
                 anos = ANOS_HIST;
                 series = [linha('ISS', azul, historico.map(h => preco(h, 'iss'))),
-                    linha('Cota-parte do ICMS', ouro, historico.map(h => preco(h, 'cota')), [6, 3])];
+                    linha('Cota-parte do ICMS', CORES_PORTAL.cota, historico.map(h => preco(h, 'cota')), [6, 3])];
                 nota = (nominal ? 'Valores do próprio ano.' : 'Valores a preços de 2025, corrigidos pelo IPCA.') +
                     ' O gráfico mostra a cota-parte antes do ajuste aos repasses do estado. A tabela mostra também a cota ajustada usada na simulação.';
                 if (!original) nota = 'Nesta prévia, a cota-parte do ICMS já inclui o ajuste aos repasses estaduais.';
@@ -207,13 +216,13 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
                 nota = 'Valores a preços de 2025. ';
                 if (completa) {
                     const totais = historico.map(h => h.total);
-                    series.push(linha('ISS + cota do ICMS', azul, totais));
+                    series.push(linha('ISS + cota do ICMS', CORES_PORTAL.apoio, totais));
                     dados = tabela('ISS e cota-parte ajustada do ICMS em R$ de 2025', ['Ano', 'ISS', 'Cota ajustada', 'Total'],
                         historico.map(h => [h.ano + h.selo, valor(h.iss == null ? null : h.iss * h.ipca),
                             valor(h.ajustada == null ? null : h.ajustada * h.ipca), valor(h.total)]));
                     nota += 'Até 2025, somam-se o ISS e a cota-parte do ICMS ajustada aos repasses estaduais. ';
                     if (incluir) {
-                        const ponte = linha('Estimativas', cinza, [...ANOS_HIST.slice(1).map(() => null), totais.at(-1),
+                        const ponte = linha('Estimativas', CORES_PORTAL.estimativa, [...ANOS_HIST.slice(1).map(() => null), totais.at(-1),
                             ...estimativas.map(e => e.total), projecoes[0].sem], [2, 4]);
                         ponte.ponte = true;
                         series.push(ponte);
@@ -227,9 +236,9 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
                 const trajetoria = k => anos.map(a => projecoes.find(p => p.ano === a)?.[k] ?? null);
                 const com = trajetoria('com');
                 if (incluir) com[anos.indexOf('2028')] = estimativas.at(-1).total;
-                const reformada = linha('Com reforma', verde, com);
+                const reformada = linha('Com reforma', azul, com);
                 if (incluir) reformada.segment = {borderDash: c => anos[c.p0DataIndex] === '2028' ? [2, 4] : undefined};
-                series.push(reformada, linha('Sem reforma', ouro, trajetoria('sem'), [7, 4]));
+                series.push(reformada, linha('Sem reforma', CORES_PORTAL.sem, trajetoria('sem'), [7, 4]));
                 dados += tabela('Projeções em R$ de 2025', ['Ano', 'Com reforma', 'Sem reforma', 'Ganho ou perda'],
                     projecoes.map(p => [p.ano, valor(p.com), valor(p.sem), assinado(p.efeito)]));
             }
@@ -247,11 +256,11 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
         function atualizarSeguro() {
             if (!$('modoSeguro')) return;
             const series = repasse
-                ? [linha('Repasse bruto', azul, projecoes.map(p => p.bruto)), linha('Repasse líquido', verde, projecoes.map(p => p.liquido))]
-                : [linha('Com repasse', verde, projecoes.map(p => p.efeito)), linha('Sem repasse', ouro, projecoes.map(p => p.semRepasse))];
+                ? [linha('Repasse bruto', CORES_PORTAL.seguroClaro, projecoes.map(p => p.bruto)), linha('Repasse líquido', CORES_PORTAL.seguro, projecoes.map(p => p.liquido))]
+                : [porSinal(linha('Com repasse', CORES_PORTAL.apoio, projecoes.map(p => p.efeito)), ''), porSinal(linha('Sem repasse', '#b9bec9', projecoes.map(p => p.semRepasse)), '66')];
             $('notaSeguro').textContent = (repasse
                 ? 'A contribuição ao Comitê Gestor do IBS é deduzida do repasse bruto. O valor líquido integra a receita com reforma.'
-                : 'As barras mostram o ganho ou a perda em relação ao cenário sem reforma no mesmo ano. Para isolar o efeito do repasse, subtrai-se apenas o valor líquido recebido pelo município. As demais regras de repartição permanecem iguais.') + ' Valores a preços de 2025.';
+                : 'As barras azuis mostram ganho e as vermelhas, perda, em relação ao cenário sem reforma no mesmo ano. O tom cheio inclui o repasse, e o tom claro o exclui. Para isolar o efeito do repasse, subtrai-se apenas o valor líquido recebido pelo município. As demais regras de repartição permanecem iguais.') + ' Valores a preços de 2025.';
             compensacao?.destroy();
             compensacao = desenhar('Seguro', ANOS, series, ano, escolher, true);
         }
