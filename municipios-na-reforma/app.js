@@ -907,10 +907,23 @@ async function abrirMunicipio(cod, opt) {
     renderFicha(cod, base, m);
 }
 
+/* Metodologia, seção 6: tabela das correções da DCA, montada quando o leitor abre a lista. */
+document.getElementById('listaCorrecoes')?.addEventListener('toggle', async e => {
+    if (!e.target.open || e.target.dataset.pronta) return;
+    const alvo = document.getElementById('listaCorrecoesCorpo');
+    await alertasDados();
+    if (!CORRECOES_LISTA.length) { alvo.innerHTML = '<p class="nota">Não foi possível carregar a lista. Atualize a página em instantes.</p>'; return; }
+    const mil = v => (v / 1e3).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+    alvo.innerHTML = `<table class="dados"><thead><tr><th class="nome">Município</th><th>Ano</th><th>Receita</th><th>Na DCA (R$ mil)</th><th>Adotado (R$ mil)</th><th>Fonte</th></tr></thead><tbody>`
+        + CORRECOES_LISTA.map(c => `<tr><td class="nome">${esc(c.nome)} (${esc(c.uf)})</td><td>${esc(c.ano)}</td><td>${esc(c.receita)}</td><td>${mil(c.declarado)}</td><td>${mil(c.adotado)}</td><td>${c.fonte === 'rreo' ? 'RREO' : 'Estimativa'}</td></tr>`).join('')
+        + '</tbody></table>';
+    e.target.dataset.pronta = '1';
+});
+
 /* Alertas de qualidade dos dados da DCA (data/build-alertas-dados.py): valor repetido em anos seguidos ou muito fora da série do município. */
-let CACHE_ALERTAS = null, ALERTAS_DADOS = {}, CORRECOES_DADOS = {};
+let CACHE_ALERTAS = null, ALERTAS_DADOS = {}, CORRECOES_DADOS = {}, CORRECOES_LISTA = [];
 function alertasDados() {
-    if (!CACHE_ALERTAS) CACHE_ALERTAS = getJSON('/data/alertas-dados.json').then(j => { CORRECOES_DADOS = j.correcoes || {}; return j.municipios || {}; }).catch(() => ({}));
+    if (!CACHE_ALERTAS) CACHE_ALERTAS = getJSON('/data/alertas-dados.json').then(j => { CORRECOES_DADOS = j.correcoes || {}; CORRECOES_LISTA = j.lista_correcoes || []; return j.municipios || {}; }).catch(() => ({}));
     return CACHE_ALERTAS;
 }
 
@@ -947,7 +960,7 @@ function pesoReformaHtml(cod, m, base) {
             ${tileEfeito}
         </div>
         ${refs.length ? `<p class="leitura">Para comparar, a mediana desse peso é de ${esc(refs.join(', ').replace(/, ([^,]*)$/, ' e $1'))}.</p>` : ''}
-        <p class="nota nota-grafico">Peso: dado observado de 2025, sem hipótese do modelo. Efeito: estimativa que multiplica a variação projetada pelo peso e supõe estáveis as demais receitas; não é previsão. Denominador: ${fonteRC}. Numerador: ISS e cota-parte do ICMS brutos, a base da receita de referência do art. 115 da LC nº 227/2026. As medianas excluem os municípios com ressalva nos dados.</p>
+        <p class="nota nota-grafico">Peso: dado observado de 2025, sem hipótese do modelo. Efeito: estimativa que multiplica a variação projetada pelo peso e supõe estáveis as demais receitas; não é previsão. Denominador: ${fonteRC}. Numerador: ISS, descontadas as outras deduções, e cota-parte do ICMS, a base da receita de referência do art. 115 da LC nº 227/2026. As medianas excluem os municípios com ressalva nos dados.</p>
     </div>`;
 }
 
@@ -1705,7 +1718,7 @@ function renderMemoria() {
                 historico: Object.assign({}, m.historico_por_ano, m.estimativa_2026 ? {'2026': m.estimativa_2026} : {}), origem2026: m.estimativa_2026 ? m.estimativa_2026.origem : null,
                 neutroAproximado: m.neutro_aproximado, campoTotal: 'total_reais_2025', coefPublicado: m.coef_cpt_pct, fatores: REF_NAC ? REF_NAC.fatores_ajuste : null,
                 descricaoReferencia: 'A receita de referência soma o ISS e a cota-parte do ICMS ajustada aos repasses do estado. O fator anual reflete a variação da arrecadação nacional de ICMS e ISS.',
-                colunas: [{rotulo: 'ISS bruto', campo: 'iss_reais_2025'}, {rotulo: '+ Cota-parte de ICMS', campo: 'cota_parte_reais_2025'}, {rotulo: '= Referência', campo: 'total_reais_2025', total: true}]
+                colunas: [{rotulo: 'ISS', campo: 'iss_reais_2025'}, {rotulo: '+ Cota-parte de ICMS', campo: 'cota_parte_reais_2025'}, {rotulo: '= Referência', campo: 'total_reais_2025', total: true}]
             });
         } else if (MEMO.secao === 'destino') {
             corpo = window.MemoriaCalculo.destinoMuni(memo.refs, m, cod);

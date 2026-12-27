@@ -59,7 +59,7 @@ def resumo(v):
 meta = {
     'descricao': 'Peso do ISS e da cota-parte do ICMS na receita corrente municipal, 2025. Dado observado (DCA/Siconfi); não depende das hipóteses do modelo.',
     'formula': 'peso = (ISS + cota-parte do ICMS) de 2025 / receita corrente bruta de 2025',
-    'numerador': 'ISS e cota-parte do ICMS de 2025 brutos, base da receita de referência do art. 115 da LC 227/2026 (painel-municipios, historico_por_ano 2025)',
+    'numerador': 'ISS (descontadas as outras deduções da receita) e cota-parte do ICMS de 2025, base da receita de referência do art. 115 da LC 227/2026 (painel-municipios, historico_por_ano 2025)',
     'denominador': 'Receitas correntes da DCA 2025, Anexo I-C, conta 1.0.0.0.00.0.0, receitas brutas realizadas; na falta, RREO Anexo 03 (12 meses até o 6º bimestre) com f="rreo"',
     'regras': 'Fica de fora quem não tem ISS, cota-parte ou receita corrente, e quem passa de 100% (erro provável de lançamento). q="ressalva" quando há alerta de dados, valor aproximado ou suspeito, ou menos de 5 anos de série; as ressalvas não entram nas medianas.',
     'portes': {k: n for k, n, _, _ in PORTES},

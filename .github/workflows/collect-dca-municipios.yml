@@ -187,6 +187,8 @@ jobs:
                   for campo in ("valor", "cota_parte_icms"):
                       if v.get(campo) is not None:
                           origem.pop(campo, None)
+                  if v.get("valor") is not None:
+                      reg.pop("iss_bruto", None)   # veio a receita bruta; a dedução é descontada de novo por aplica-correcoes-dca.py
                   if origem: reg["origem"] = origem
                   else: reg.pop("origem", None)
                   novo[cod] = reg
@@ -225,6 +227,9 @@ jobs:
               print(f"{a_s:<6} {fmt(ib):>16} {fmt(ie):>16} {nm:>8}")
           PYEOF
 
+      - name: Coletar as outras deduções do ISS dos mesmos anos
+        run: python3 data/collect-dca-iss-deducoes.py $(echo "${{ inputs.anos }}" | tr ',' ' ') --workers 10
+
       - name: Aplicar correções documentadas e conferir distorções
         run: python3 data/aplica-correcoes-dca.py
 
@@ -233,10 +238,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           cp data/reforma-tributaria.json /tmp/reforma-tributaria-new.json
+          cp data/dca-iss-deducoes.json /tmp/dca-iss-deducoes-new.json
           git fetch origin main
           git reset --hard origin/main
           cp /tmp/reforma-tributaria-new.json data/reforma-tributaria.json
-          git add data/reforma-tributaria.json
+          cp /tmp/dca-iss-deducoes-new.json data/dca-iss-deducoes.json
+          git add data/reforma-tributaria.json data/dca-iss-deducoes.json
           if git diff --staged --quiet; then
             echo "Sem alterações, nada a commitar."
             exit 0

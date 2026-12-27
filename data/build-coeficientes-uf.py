@@ -4,7 +4,7 @@ Coeficiente de participação de transição do IBS por UF (estado + componente
 municipal agregado), replicando em Python a mesma lógica já implementada em
 JS na Tabela 3 de estudos/reforma-tributaria-coeficiente.html.
 
-Estado: (ICMS bruto DCA - cota-parte declarada/25% teórico + FECOP) × deflator,
+Estado: (ICMS bruto DCA - cota-parte declarada/soma municipal + FECOP) × deflator,
 média 2019-2026 (2026 ainda não fechado no DCA: tratamento em data/parametros-cpt-2026.json e data/cpt2026.py;
 o campo *_obs_2019_2025 traz a média só dos sete anos observados, DCA 2019-2025),
 dividida pelo agregado nacional A_2025.

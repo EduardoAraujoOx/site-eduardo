@@ -13,7 +13,7 @@ Como a cota-parte somada pelos próprios municípios diverge do valor que o
 Estado declara ter deduzido do ICMS (a partir de 2022, ~11% abaixo no ES;
 ver nota da Tabela 4 do HTML), a cota-parte de cada município é
 proporcionalizada pela distribuição relativa real do DCA municipal, mas
-reescalada para o total declarado pelo Estado (ou, na ausência, 25% teórico
+reescalada para o total declarado pelo Estado (ou, sem declaração válida, a soma municipal: fundos_art115b.py; em último caso, 25% teórico
 do ICMS bruto). Isso garante Σ cpt_município = cpt_municipal da UF (Tabela 3),
 por construção.
 
@@ -82,7 +82,7 @@ def main():
     fat26, r_renorm = cpt2026.fatores(cpt2026.componentes_2025(d))
     n_anos = cpt2026.n_anos()
 
-    # ── Cota-parte alvo por UF (declarada pelo estado, ou 25% teórico) ─────
+    # ── Cota-parte alvo por UF (declarada pelo estado ou, sem valor válido, soma municipal; ver fundos_art115b) ─────
     cota_alvo_uf = {}  # {ano: {uf: valor}}
     for ano in ANOS:
         s = str(ano)

@@ -10,6 +10,10 @@ O valor corrigido entra em dca_detalhes com a fonte em "origem"; o declarado fic
 dca_cota_icms_por_uf) recebem a diferença. Idempotente: rodar de novo não altera nada. Se o ente retificar a DCA (valor coletado diferente do
 "declarado"), a correção é ignorada, com aviso.
 
+Deduções do ISS: dca-iss-deducoes.json (collect-dca-iss-deducoes.py) traz as "Outras Deduções da Receita" do ISS na DCA. O "valor" passa a
+ser a receita bruta menos a dedução, e a bruta fica em "iss_bruto". Só vale para valor vindo da DCA e igual à receita bruta consultada junto
+com a dedução; se a base mudou depois, avisa e não desconta. Dedução maior ou igual à receita bruta é ignorada, com aviso.
+
 Trava: em cada UF e ano, nenhum município pode ter cota-parte declarada na DCA de pelo menos 3 vezes a mediana da sua própria participação na
 UF e, ao mesmo tempo, excesso superior a 10% do total da UF. Se houver, o script termina com erro, para conferência antes de publicar.
 
@@ -23,6 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "reforma-tributaria.json"
 COR = HERE / "correcoes-dca.json"
+DED = HERE / "dca-iss-deducoes.json"
 ANOS = [str(a) for a in range(2019, 2026)]
 LIM_RAZAO, LIM_EXCESSO = 3.0, 0.10
 
@@ -76,6 +81,32 @@ def aplica(ref, correcoes):
     return feitas
 
 
+def deducoes(ref, por_ano):
+    n = 0
+    for ano, entes in por_ano.items():
+        for cod, (ded, bruta) in entes.items():
+            reg = ref["dca_detalhes"][ano].get(cod) or {}
+            atual, orig = reg.get("valor"), (reg.get("origem") or {}).get("valor")
+            if atual is None or not bruta or orig not in (None, "dca"):
+                continue
+            liquido = round(bruta - ded, 2)
+            if abs(atual - liquido) < 0.01 and reg.get("iss_bruto"):
+                n += 1
+                continue
+            if abs(atual - bruta) >= 0.01 or liquido <= 0:
+                print(f"AVISO: {reg['ente']}/{reg['uf']} {ano}: dedução do ISS não aplicada (base {atual:,.2f}; bruta {bruta:,.2f}; dedução {ded:,.2f}).",
+                      file=sys.stderr)
+                reg.pop("iss_bruto", None)
+                continue
+            reg["valor"], reg["iss_bruto"] = liquido, atual
+            ref["dca_iss_br"][ano] += liquido - atual
+            ref["dca_iss_por_uf"][ano][reg["uf"]] += liquido - atual
+            if reg["uf"] == "ES" and (ref.get("dca_iss_es") or {}).get(ano) is not None:
+                ref["dca_iss_es"][ano] += liquido - atual
+            n += 1
+    return n
+
+
 def distorcoes(ref):
     det, tot = ref["dca_detalhes"], {}
     for a in ANOS:
@@ -99,6 +130,7 @@ def main():
     ref = json.loads(texto)
     for n, uf, ano, campo, d, novo, f in aplica(ref, json.loads(COR.read_text(encoding="utf-8"))["correcoes"]):
         print(f"{n}/{uf} {ano} {campo}: {d:,.2f} -> {novo:,.2f} ({f})")
+    print(f"deduções do ISS aplicadas: {deducoes(ref, json.loads(DED.read_text(encoding='utf-8'))['por_ano'])}")
     erros = distorcoes(ref)
     if erros:
         raise SystemExit("Cota-parte municipal que distorce o total da UF; conferir no RREO antes de publicar:\n  " + "\n  ".join(erros))
