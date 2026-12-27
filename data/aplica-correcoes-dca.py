@@ -108,31 +108,50 @@ def implausivel(ref, por_ano, corrigidos, ano, cod, liquido, bruta):
     return liquido < med / 2 and abs(math.log(bruta / med)) < abs(math.log(liquido / med))
 
 
+def corrigidos_iss(ref, correcoes):
+    """(ano, cod) cujo ISS será de fato trocado por `aplica`. Se o município retificou a DCA, a correção não vale
+    mais, e o valor novo recebe a dedução como qualquer outro."""
+    out = set()
+    for c in correcoes:
+        info = c["campos"].get("valor")
+        reg = ref["dca_detalhes"][c["ano"]].get(c["cod"]) or {}
+        if info and (reg.get("valor") is None or (reg.get("origem") or {}).get("valor") == info["fonte"]
+                     or abs(reg["valor"] - info["declarado"]) < 0.005):
+            out.add((c["ano"], c["cod"]))
+    return out
+
+
 def deducoes(ref, por_ano, corrigidos):
     """Roda antes de `aplica`, para que a estimativa por anos vizinhos já use valores líquidos.
-    Pula os valores de ISS com correção registrada (`corrigidos`), que vêm de outra fonte."""
+    Parte sempre da receita bruta ("iss_bruto", se já houve desconto): dedução retificada ou retirada é refeita."""
     n = 0
     for ano, entes in por_ano.items():
-        for cod, (ded, bruta) in entes.items():
-            reg = ref["dca_detalhes"][ano].get(cod) or {}
+        for cod, reg in ref["dca_detalhes"][ano].items():
             atual, orig = reg.get("valor"), (reg.get("origem") or {}).get("valor")
-            if atual is None or not bruta or orig not in (None, "dca") or (ano, cod) in corrigidos:
+            ded, bruta = entes.get(cod, (0, None))
+            if atual is None or orig not in (None, "dca") or (ano, cod) in corrigidos or not (bruta or reg.get("iss_bruto")):
                 continue
-            liquido = round(bruta - ded, 2)
-            if abs(atual - liquido) < 0.01 and reg.get("iss_bruto"):
+            base = reg.get("iss_bruto") or atual
+            novo = base
+            if bruta:
+                liquido = round(bruta - ded, 2)
+                if abs(base - bruta) >= 0.01 or implausivel(ref, por_ano, corrigidos, ano, cod, liquido, bruta):
+                    print(f"AVISO: {reg['ente']}/{reg['uf']} {ano}: dedução do ISS não aplicada (base {base:,.2f}; bruta {bruta:,.2f}; dedução {ded:,.2f}).",
+                          file=sys.stderr)
+                else:
+                    novo = liquido
+            delta = novo - atual
+            if abs(delta) >= 0.005:
+                reg["valor"] = novo
+                ref["dca_iss_br"][ano] += delta
+                ref["dca_iss_por_uf"][ano][reg["uf"]] += delta
+                if reg["uf"] == "ES" and (ref.get("dca_iss_es") or {}).get(ano) is not None:
+                    ref["dca_iss_es"][ano] += delta
+            if novo != base:
+                reg["iss_bruto"] = base
                 n += 1
-                continue
-            if abs(atual - bruta) >= 0.01 or implausivel(ref, por_ano, corrigidos, ano, cod, liquido, bruta):
-                print(f"AVISO: {reg['ente']}/{reg['uf']} {ano}: dedução do ISS não aplicada (base {atual:,.2f}; bruta {bruta:,.2f}; dedução {ded:,.2f}).",
-                      file=sys.stderr)
+            else:
                 reg.pop("iss_bruto", None)
-                continue
-            reg["valor"], reg["iss_bruto"] = liquido, atual
-            ref["dca_iss_br"][ano] += liquido - atual
-            ref["dca_iss_por_uf"][ano][reg["uf"]] += liquido - atual
-            if reg["uf"] == "ES" and (ref.get("dca_iss_es") or {}).get(ano) is not None:
-                ref["dca_iss_es"][ano] += liquido - atual
-            n += 1
     return n
 
 
@@ -158,7 +177,7 @@ def main():
     texto = SRC.read_text(encoding="utf-8")
     ref = json.loads(texto)
     correcoes = json.loads(COR.read_text(encoding="utf-8"))["correcoes"]
-    corrigidos = {(c["ano"], c["cod"]) for c in correcoes if "valor" in c["campos"]}
+    corrigidos = corrigidos_iss(ref, correcoes)
     print(f"deduções do ISS aplicadas: {deducoes(ref, json.loads(DED.read_text(encoding='utf-8'))['por_ano'], corrigidos)}")
     for n, uf, ano, campo, d, novo, f in aplica(ref, correcoes):
         print(f"{n}/{uf} {ano} {campo}: {d:,.2f} -> {novo:,.2f} ({f})")
