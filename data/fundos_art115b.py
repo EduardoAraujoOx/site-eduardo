@@ -17,7 +17,8 @@ def _valida_transferencias(ref):
 
     A cota-parte de cada município é reescalada ao valor que o Estado declara ter repassado; se não houver declaração, usa-se 25% do ICMS
     bruto. A soma da cota-parte declarada pelos próprios municípios (dca_cota_icms_por_uf) é a checagem independente: a razão
-    declarado/soma municipal tem mediana de 1,00 e, nos casos legítimos, fica entre 0,8 e 1,1 (MG 2022-2023 e RR 2020, por exemplo).
+    declarado/soma municipal tem mediana de 1,00 e, nos casos legítimos, fica entre 0,8 e 1,1 (RR 2020, por exemplo).
+    Desvio dentro dessa faixa ainda pode vir do erro de um só município, como Varginha em MG 2022-2023: ver data/aplica-correcoes-dca.py.
     Valor fora de 0,5 a 1,5 vez a soma municipal é erro de lançamento do Estado (AM 2023: R$ 12 milhões contra R$ 3,6 bilhões) e é
     descartado em memória; o cálculo cai na regra dos 25%. O valor original permanece em data/reforma-tributaria.json."""
     if ref.get("_transf_validada"):

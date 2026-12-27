@@ -4,8 +4,92 @@
   "como_atualizar": "Acrescente a nova versão no topo de 'versoes' e atualize 'versao_atual'. Para 'municipios_alterados', rode python3 data/compara-versoes-painel.py <commit_anterior> e cole a saída.",
   "formato_da_versao": "AAAA.MM ou AAAA.MM.N, com N crescente no mês."
  },
- "versao_atual": "2026.12.3",
+ "versao_atual": "2026.12.4",
  "versoes": [
+  {
+   "versao": "2026.12.4",
+   "data": "2026-12-27",
+   "titulo": "Correção da declaração de Varginha (MG)",
+   "resumo": "Substitui os valores de ISS e de cota-parte do ICMS de Varginha em 2022 e 2023, declarados à DCA com erro comprovado pelo RREO. A correção eleva o coeficiente histórico dos demais municípios mineiros, que era reduzido pelo ajuste da cota-parte ao total informado pelo estado.",
+   "bases_substituidas": [
+    "Varginha, 2022: RREO Anexo 03 no lugar da DCA, que trazia 16 vezes o valor.",
+    "Varginha, 2023: estimativa pelos anos vizinhos no lugar da DCA, que repetia os valores de 2022."
+   ],
+   "premissas_alteradas": [],
+   "mudancas_metodologicas": [
+    "Registro de correções documentadas da DCA (correcoes-dca.json), com valor declarado, valor adotado, fonte e motivo.",
+    "Trava que interrompe a regeneração do modelo quando a cota-parte declarada por um único município distorce o total da sua UF."
+   ],
+   "municipios_alterados": {
+     "comparado_com": "resultado de 2033 em 81cb90b",
+     "indicador": "variação da receita em 2033 frente ao cenário sem a reforma, em pontos percentuais",
+     "total_municipios": 5569,
+     "mais_de_0_5_pp": 853,
+     "mais_de_2_pp": 733,
+     "mais_de_5_pp": 6,
+     "mais_de_10_pp": 1,
+     "mudaram_de_sinal": 66,
+     "mediana_da_mudanca_pp": 0.02,
+     "maiores_mudancas": [
+      {
+       "cod": "3170701",
+       "nome": "Varginha",
+       "uf": "MG",
+       "antes": 2.7078,
+       "depois": -0.1813
+      },
+      {
+       "cod": "3117876",
+       "nome": "Confins",
+       "uf": "MG",
+       "antes": 1.7971,
+       "depois": 1.8654
+      },
+      {
+       "cod": "3127008",
+       "nome": "Fronteira",
+       "uf": "MG",
+       "antes": 0.2005,
+       "depois": 0.2647
+      },
+      {
+       "cod": "3162203",
+       "nome": "São João Batista do Glória",
+       "uf": "MG",
+       "antes": 0.0266,
+       "depois": 0.0852
+      },
+      {
+       "cod": "3127909",
+       "nome": "Grupiara",
+       "uf": "MG",
+       "antes": 0.4797,
+       "depois": 0.5329
+      },
+      {
+       "cod": "3159803",
+       "nome": "Santa Vitória",
+       "uf": "MG",
+       "antes": 0.5011,
+       "depois": 0.5543
+      },
+      {
+       "cod": "3118205",
+       "nome": "Conquista",
+       "uf": "MG",
+       "antes": -0.0885,
+       "depois": -0.0392
+      },
+      {
+       "cod": "3103751",
+       "nome": "Araporã",
+       "uf": "MG",
+       "antes": 0.3896,
+       "depois": 0.4387
+      }
+     ]
+    }
+  },
   {
    "versao": "2026.12.3",
    "data": "2026-12-18",

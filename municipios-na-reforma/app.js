@@ -908,9 +908,9 @@ async function abrirMunicipio(cod, opt) {
 }
 
 /* Alertas de qualidade dos dados da DCA (data/build-alertas-dados.py): valor repetido em anos seguidos ou muito fora da série do município. */
-let CACHE_ALERTAS = null, ALERTAS_DADOS = {};
+let CACHE_ALERTAS = null, ALERTAS_DADOS = {}, CORRECOES_DADOS = {};
 function alertasDados() {
-    if (!CACHE_ALERTAS) CACHE_ALERTAS = getJSON('/data/alertas-dados.json').then(j => j.municipios || {}).catch(() => ({}));
+    if (!CACHE_ALERTAS) CACHE_ALERTAS = getJSON('/data/alertas-dados.json').then(j => { CORRECOES_DADOS = j.correcoes || {}; return j.municipios || {}; }).catch(() => ({}));
     return CACHE_ALERTAS;
 }
 
@@ -1270,6 +1270,7 @@ function renderFicha(cod, base, m) {
         </div>
         ${aviso ? `<div class="aviso" role="note">${aviso}</div>` : ''}
         ${avisoDadosHtml(ALERTAS_DADOS[cod]) ? `<div class="aviso" role="note">${avisoDadosHtml(ALERTAS_DADOS[cod])}</div>` : ''}
+        ${CORRECOES_DADOS[cod] ? `<div class="aviso" role="note" id="avisoCorrecao"><strong>Valores da DCA corrigidos no cálculo.</strong> ${esc(CORRECOES_DADOS[cod])}</div>` : ''}
         <nav class="cap-nav" aria-label="Seções desta página"><a href="#cap-resultado">Resultado</a><a href="#painelSeguro">Seguro-Receita</a><a href="#cap-porque">Por quê</a><a href="#cap-compara">Comparação</a><a href="#cap-detalhes">Cálculo</a></nav>
         <div class="panel accent panel-grafico" id="cap-resultado">
             <div class="efeito-linha" id="efeitoLinha" aria-live="polite" aria-atomic="true"></div>
