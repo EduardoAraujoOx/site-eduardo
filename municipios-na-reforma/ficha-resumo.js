@@ -1,5 +1,5 @@
-/* Abertura da ficha municipal: a conclusão em uma frase, 2033 e 2078 lado a lado, a trajetória
-   entre os dois anos, a qualidade da base, os municípios semelhantes e as providências.
+/* Textos e blocos da ficha municipal: a conclusão em uma frase, o efeito até 2097 (com 2033 e 2078
+   em destaque), a qualidade da base, os municípios semelhantes e as providências.
    Os números vêm de data/resumo-fichas/<UF>.json (data/build-resumo-fichas.py) e da própria ficha. */
 function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc, $}) {
     const ANO0 = 2029, FIM = 2097;
@@ -32,7 +32,7 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
 
     function doisTempos(m, r) {
         return `<div class="dois-tempos">${tempo(2033, m.variacao_por_ano['2033'], m.pos_por_ano['2033'] - m.contrafactual_por_ano['2033'])}${
-            r ? tempo(2078, em(r, 2078), r.r78[0] - r.r78[1]) : ''}</div>`;
+            tempo(2078, em(r, 2078), r.r78[0] - r.r78[1])}</div>`;
     }
 
     /* Depois de 2078 só muda o resultado de quem ainda recebe o Seguro-Receita. */
@@ -42,11 +42,12 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
         return ` O Seguro-Receita termina em 2097, e, sem ele, ${!s ? 'a diferença seria praticamente nula' : `haveria ${s > 0 ? 'ganho' : 'perda'} de ${pct(v97)}`}.`;
     }
 
-    /* O gráfico abre a ficha; o texto fica numa linha abaixo dele e nos detalhes. */
-    function aberturaHtml(m, r) {
+    /* Segunda seção da ficha: o percentual de ganho ou perda depois de 2033. */
+    function longoPrazoHtml(m, r) {
+        if (!r) return '';
         const nota = `<p class="nota">Diferença em relação ao mesmo ano sem a reforma, a preços de 2025.${depoisDe2078(m, r)}</p>`;
-        if (!r) return doisTempos(m, r) + nota;
-        return `<div class="abertura-corpo">${trajetoriaHtml(m)}${doisTempos(m, r)}</div>${nota}${detalhesHtml(m, r)}`;
+        return `<section class="panel abertura" id="cap-longo"><h3>O efeito da reforma até 2097</h3>
+            <div class="abertura-corpo">${trajetoriaHtml(m)}${doisTempos(m, r)}</div>${nota}${detalhesHtml(m, r)}</section>`;
     }
 
     const trajetoriaHtml = m => `<div class="canvas-box canvas-trajetoria"><canvas id="gTrajetoria" role="img" aria-label="Variação percentual da receita de ${esc(m.nome)} com a reforma, de 2029 a 2097. Os valores estão nos detalhes a seguir."></canvas></div>`;
@@ -155,5 +156,5 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
         </div><p class="nota">Orientações gerais, com base nos resultados desta ficha. O município também poderá fixar alíquota própria do IBS, decisão que a simulação não considera. <a href="#" data-tab="agenda">Ver todos os prazos</a></p>`;
     }
 
-    return {conclusao, aberturaHtml, desenharTrajetoria, seloHtml, semelhantesHtml, providenciasHtml};
+    return {conclusao, longoPrazoHtml, desenharTrajetoria, seloHtml, semelhantesHtml, providenciasHtml};
 }

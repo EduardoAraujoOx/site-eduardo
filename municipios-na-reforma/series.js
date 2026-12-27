@@ -49,15 +49,16 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
     }
 
     function painel() {
-        return `<h3 class="titulo-serie" id="tituloSerie">Histórico e projeções</h3>
+        return `<div class="serie-cabeca"><h4 id="tituloSerie">Histórico e projeções</h4>
+            <div class="legenda-serie" id="legendaSerie"></div></div>
+            <div class="canvas-box canvas-serie"><canvas id="gSerie" role="img" aria-labelledby="tituloSerie" aria-describedby="notaSerie"></canvas></div>
+            <dl class="cenarios" id="cenariosAno"></dl>
             <div class="controles-serie">
             ${opcoes('modoSerie', 'Período e receitas', [['tudo', '2019–2033'], ['historico', 'ISS e ICMS'], ['reforma', '2029–2033']])}
             <div id="faixaSerie"><label><input type="checkbox" checked id="incluirEst"> Incluir estimativas de 2026 a 2028</label></div>
             ${opcoes('precosSerie', 'Unidade monetária', [['real', 'Preços de 2025'], ['nominal', 'Valores nominais']])}
             </div>
             <p id="variacaoHistorica" aria-live="polite" hidden></p>
-            <div class="legenda-serie" id="legendaSerie"></div>
-            <div class="canvas-box canvas-serie"><canvas id="gSerie" role="img" aria-labelledby="tituloSerie" aria-describedby="notaSerie"></canvas></div>
             <p class="nota-serie" id="notaSerie"></p>
             <details class="conferir"><summary>Conferir valores por ano</summary><div id="dadosSerie"></div></details>`;
     }

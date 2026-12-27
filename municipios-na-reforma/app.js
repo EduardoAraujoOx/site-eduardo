@@ -308,8 +308,8 @@ function renderLegenda() {
     if (nivelAtual() === 'uf') {
         const m = limiteEscala();
         alvo.innerHTML = `<div class="escala"><div class="escala-barra" aria-hidden="true"></div>
-            <div class="escala-ticks" aria-hidden="true"><span>${fmtPct(-m)}</span><span>0</span><span>${fmtPct(m)}</span></div>
-            <p class="nota">O vermelho indica perda e o azul, ganho. Quanto mais intensa a cor, maior a variação percentual.</p></div>`;
+            <div class="escala-ticks" aria-hidden="true"><span>Perda de ${fmtPct(m).replace('+', '')}</span><span>0</span><span>Ganho de ${fmtPct(m).replace('+', '')}</span></div>
+            <p class="sr-only">O vermelho indica perda e o azul, ganho. Quanto mais intensa a cor, maior a variação percentual.</p></div>`;
         return;
     }
     const escopo = noEscopo(), cont = {};
@@ -1283,23 +1283,20 @@ function renderFicha(cod, base, m, resumo) {
         <div class="ficha-top">
             <div>
                 <h2 id="fichaTitulo" tabindex="-1">${nomeSeg}<small>${base.uf}</small></h2>
-                <p class="ficha-meta">${esc(NOMES_UF[base.uf])} · <span title="Média 2019–2026, IBGE">${fmtInt(m.pop_media)} habitantes em média (2019–2026)</span></p>
+                <p class="ficha-meta">${esc(NOMES_UF[base.uf])} · <span title="Média 2019–2026, IBGE">${fmtInt(m.pop_media)} habitantes<span class="so-largo"> em média (2019–2026)</span></span></p>
             </div>
             <div class="ficha-acoes">
                 <button class="btn btn-ghost btn-sm" type="button" id="btnCopiar">Copiar link</button>
-                <button class="btn btn-gold btn-sm" type="button" id="btnRelatorio">Relatório PDF</button><span role="status" class="pdf-status"></span>
+                <button class="btn btn-gold btn-sm" type="button" id="btnRelatorio"><span><span class="so-largo">Relatório </span>PDF</span></button><span role="status" class="pdf-status"></span>
             </div>
         </div>
         ${FichaResumo.seloHtml(m, resumo, avisos)}
-        <section class="panel accent abertura" id="cap-resultado" aria-labelledby="conclusao">
+        <section class="panel accent abertura" id="painelAnos" aria-labelledby="conclusao">
             <h3 class="conclusao" id="conclusao">${esc(FichaResumo.conclusao(m, resumo))}</h3>
-            ${FichaResumo.aberturaHtml(m, resumo)}
-        </section>
-        <nav class="cap-nav" aria-label="Seções desta página"><a href="#painelAnos">2029 a 2033</a><a href="#painelSeguro">Seguro-Receita</a><a href="#cap-porque">Por quê</a><a href="#cap-compara">Comparação</a><a href="#cap-fazer">O que fazer</a><a href="#cap-detalhes">Cálculo</a></nav>
-        <div class="panel panel-grafico" id="painelAnos">
-            <h3>A transição de 2029 a 2033</h3>
-            <div class="ano-sel" id="anoSel" role="group" aria-label="Ano da projeção">${ANOS.map(a => `<button type="button" data-ano="${a}" aria-pressed="${a === '2033'}">${a}</button>`).join('')}</div>
-            <div class="efeito-linha" id="efeitoLinha" aria-live="polite" aria-atomic="true"></div>
+            <div class="linha-ano">
+                <div id="efeitoLinha" aria-live="polite" aria-atomic="true"></div>
+                <div class="ano-sel" id="anoSel" role="group" aria-label="Ano da projeção">${ANOS.map(a => `<button type="button" data-ano="${a}" aria-pressed="${a === '2033'}">${a}</button>`).join('')}</div>
+            </div>
             ${SeriesMunicipais.painel()}
             <div class="diagnostico" aria-live="polite" aria-atomic="true">
                 <h3 id="leituraTitulo"></h3><p id="leituraAno"></p>
@@ -1308,7 +1305,9 @@ function renderFicha(cod, base, m, resumo) {
                 <p>Sem a reforma, o município manteria a participação de 2025 na arrecadação nacional de ISS e ICMS. Com a reforma, ele receberia IBS e, até 2032, a parcela remanescente de ISS e da cota-parte do ICMS.</p>
                 <p>Compare as linhas no mesmo ano para medir o impacto da reforma. A variação de uma linha ao longo do tempo mostra a evolução da receita nesse cenário. <a href="#" data-tab="metodologia" data-depois="met-5">Consultar o cálculo</a></p>
             </details>
-        </div>
+        </section>
+        <nav class="cap-nav" aria-label="Seções desta página">${resumo ? '<a href="#cap-longo">Até 2097</a>' : ''}<a href="#painelSeguro">Seguro-Receita</a><a href="#cap-porque">Por quê</a><a href="#cap-compara">Comparação</a><a href="#cap-fazer">O que fazer</a><a href="#cap-detalhes">Cálculo</a></nav>
+        ${FichaResumo.longoPrazoHtml(m, resumo)}
         ${pesoReformaHtml(cod, m, base)}
         ${SeriesMunicipais.seguro(m)}
         <h3 class="capitulo" id="cap-porque">Como a receita é repartida</h3>
@@ -1406,13 +1405,8 @@ function renderFicha(cod, base, m, resumo) {
     const efeitoAno = analise => {
         const {ano, taxa: v, diferenca: d, proximo: neu} = analise;
         const cls = clsSinal(v);
-        return `<div class="efeito ${cls}"><em class="selo">${neu ? 'Diferença próxima de zero' : v < 0 ? 'Perda estimada' : 'Ganho estimado'}</em><b>${fmtPct(v)}</b><span>em ${ano}</span>
-                <strong>${d > 0 ? '+' : ''}${fmtMoneyFino(d)} no ano</strong></div>
-            <dl class="cenarios">
-                <div><dt>Com reforma</dt><dd>${fmtMoneyFino(m.pos_por_ano[ano])}</dd></div>
-                <div><dt>Sem reforma</dt><dd>${fmtMoneyFino(m.contrafactual_por_ano[ano])}</dd></div>
-            </dl>
-            `;
+        return `<div class="efeito ${cls}"><b>${fmtPct(v)}</b><strong>${d > 0 ? '+' : ''}${fmtMoneyFino(d)}</strong>
+            <span>${neu ? 'diferença próxima de zero' : v < 0 ? 'perda estimada' : 'ganho estimado'} em ${ano}</span></div>`;
     };
     const selecionarAno = ano => {
         if (ano !== anoFicha) {
@@ -1422,6 +1416,8 @@ function renderFicha(cod, base, m, resumo) {
         }
         diagnostico = diagnosticoMunicipal(m, ano, ALERTAS_DADOS[cod]);
         $('efeitoLinha').innerHTML = efeitoAno(diagnostico);
+        $('cenariosAno').innerHTML = [['Com reforma', m.pos_por_ano[ano]], ['Sem reforma', m.contrafactual_por_ano[ano]]]
+            .map(([nome, v]) => `<div><dt>${nome} em ${ano}</dt><dd>${fmtMoneyFino(v)}</dd></div>`).join('');
         $('leituraTitulo').textContent = diagnostico.titulo;
         $('leituraAno').textContent = diagnostico.texto;
         $('btnPdf').textContent = 'Baixar relatório de ' + ano + ' em PDF';
