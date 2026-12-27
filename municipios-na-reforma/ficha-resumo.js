@@ -83,16 +83,16 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
         }};
         return new Chart(cv, {
             type: 'line', plugins: [rotulos],
-            data: {labels: anos, datasets: [{data: valores, borderColor: CORES_PORTAL.com, borderWidth: 2.4, tension: 0,
+            data: {labels: anos, datasets: [{data: valores, borderColor: CORES_PORTAL.marinho, borderWidth: 2.4, tension: 0,
                 fill: {target: 'origin', above: CORES_PORTAL.ganho + '59', below: CORES_PORTAL.perda + '59'},
                 pointRadius: x => marcos.includes(anos[x.dataIndex]) ? 4 : 0, pointHoverRadius: 5, pointHitRadius: 8,
-                pointBackgroundColor: x => anos[x.dataIndex] === r.vir ? '#fff' : CORES_PORTAL.com, pointBorderColor: CORES_PORTAL.com, pointBorderWidth: 2}]},
+                pointBackgroundColor: x => anos[x.dataIndex] === r.vir ? '#fff' : CORES_PORTAL.marinho, pointBorderColor: CORES_PORTAL.marinho, pointBorderWidth: 2}]},
             options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
                 layout: {padding: {top: 14, right: 6}},
-                plugins: {legend: {display: false}, tooltip: {displayColors: false, backgroundColor: CORES_PORTAL.com, padding: 10,
+                plugins: {legend: {display: false}, tooltip: {displayColors: false, backgroundColor: CORES_PORTAL.marinho, padding: 10,
                     callbacks: {label: c => fmtPct(c.parsed.y / 100) + ' em relação ao cenário sem reforma'}}},
                 scales: {
-                    x: {grid: {display: false}, border: {color: '#c8d0d6'}, ticks: {autoSkip: false, maxRotation: 0, color: CORES_PORTAL.com, font: {size: 11},
+                    x: {grid: {display: false}, border: {color: '#c8d0d6'}, ticks: {autoSkip: false, maxRotation: 0, color: CORES_PORTAL.marinho, font: {size: 11},
                         callback: i => {
                             const a = anos[i];
                             if ([2033, 2078, FIM].includes(a)) return a;

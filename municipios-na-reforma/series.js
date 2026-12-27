@@ -1,6 +1,6 @@
 /* Cores com significado fixo em todo o portal. Azul e vermelho só indicam ganho e perda; o
-   cenário com reforma é marinho, o cenário sem reforma é cinza tracejado, e o verde é do Seguro-Receita. */
-const CORES_PORTAL = {ganho: '#1c5cab', perda: '#a02525', com: '#062254', sem: '#7b8496', seguro: '#1f7f5a', seguroClaro: '#8cc7ac', estimativa: '#9aa3b5', cota: '#996400', tinta: '#151c33', apoio: '#4f566b'};
+   histórico é marinho, e os cenários com e sem reforma usam o verde e o ouro da marca. */
+const CORES_PORTAL = {ganho: '#1c5cab', perda: '#a02525', marinho: '#062254', com: '#147257', sem: '#996400', seguro: '#1f7f5a', seguroClaro: '#8cc7ac', estimativa: '#9aa3b5', cota: '#996400', tinta: '#151c33', apoio: '#4f566b'};
 /* Ficha municipal. A série temporal usa o IPCA. O ajuste do art. 115 só entra no
    coeficiente histórico e precisa ser desfeito antes de comparar anos. */
 function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtMoneyFino, rotularTabela}) {
@@ -88,7 +88,7 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
             <tbody>${linhas.map(l => `<tr>${l.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
     }
 
-    const azul = CORES_PORTAL.com;
+    const azul = CORES_PORTAL.marinho;
     function linha(label, cor, data, traco = []) {
         return {label, data, borderColor: cor, backgroundColor: cor, borderDash: traco, borderWidth: 2.6,
             pointRadius: 3, pointHoverRadius: 5, pointHitRadius: 8, tension: 0};
@@ -216,7 +216,7 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
                 nota = 'Valores a preços de 2025. ';
                 if (completa) {
                     const totais = historico.map(h => h.total);
-                    series.push(linha('ISS + cota do ICMS', CORES_PORTAL.apoio, totais));
+                    series.push(linha('ISS + cota do ICMS', azul, totais));
                     dados = tabela('ISS e cota-parte ajustada do ICMS em R$ de 2025', ['Ano', 'ISS', 'Cota ajustada', 'Total'],
                         historico.map(h => [h.ano + h.selo, valor(h.iss == null ? null : h.iss * h.ipca),
                             valor(h.ajustada == null ? null : h.ajustada * h.ipca), valor(h.total)]));
@@ -236,7 +236,7 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
                 const trajetoria = k => anos.map(a => projecoes.find(p => p.ano === a)?.[k] ?? null);
                 const com = trajetoria('com');
                 if (incluir) com[anos.indexOf('2028')] = estimativas.at(-1).total;
-                const reformada = linha('Com reforma', azul, com);
+                const reformada = linha('Com reforma', CORES_PORTAL.com, com);
                 if (incluir) reformada.segment = {borderDash: c => anos[c.p0DataIndex] === '2028' ? [2, 4] : undefined};
                 series.push(reformada, linha('Sem reforma', CORES_PORTAL.sem, trajetoria('sem'), [7, 4]));
                 dados += tabela('Projeções em R$ de 2025', ['Ano', 'Com reforma', 'Sem reforma', 'Ganho ou perda'],

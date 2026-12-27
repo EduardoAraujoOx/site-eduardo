@@ -1386,7 +1386,7 @@ function renderFicha(cod, base, m, resumo) {
         botoesPdf.forEach(b => { b.disabled = true; b.nextElementSibling.textContent = ''; });
         estado.textContent = 'Gerando relatório…';
         try {
-            const {baixarNota} = await import('./relatorio.js?v=3');
+            const {baixarNota} = await import('./relatorio.js?v=4');
             await baixarNota({cod, m, atual, dados: SeriesMunicipais.preparar(m, NAC, REF_NAC),
                 fmtMoneyFino, fmtPct, url: 'https://municipiosnareforma.com.br/' + rotaFicha(cod, atual.ano)});
             estado.textContent = '';
