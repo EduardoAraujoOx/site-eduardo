@@ -107,7 +107,7 @@ function renderPubs() {
         raiz.append(card);
     });
     if (!itens.length) raiz.append(el('p', { class: 'vazio', text: 'Nenhum ato encontrado com esse filtro.' }));
-    raiz.append(el('p', { class: 'agenda-aviso', text: 'Fonte: seções de legislação do site do CGIBS (' + pubs.fonte.replace('https://', '') + '), lidas em ' + dataCurta(pubs.coletado_em) + '. Uma rotina do portal repete essa leitura periodicamente; se um ato novo ainda não aparece aqui, consulte o site do Comitê.' }));
+    raiz.append(el('p', { class: 'agenda-aviso', text: 'Fonte: seções de legislação do site do CGIBS (' + pubs.fonte.replace('https://', '') + '), lidas em ' + dataCurta(pubs.coletado_em) + '. A leitura é periódica. Se um ato recente ainda não aparece aqui, consulte o site do Comitê.' }));
 }
 
 /* ── montagem ── */

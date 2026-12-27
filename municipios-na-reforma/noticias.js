@@ -73,7 +73,7 @@ function rodape() {
     r.replaceChildren();
     const quando = new Date(dados.atualizado_em);
     r.append('Lista atualizada em ' + quando.toLocaleDateString('pt-BR') + ' às ' + hora(dados.atualizado_em) +
-        '. A seleção é automática e não significa endosso: os títulos e as matérias pertencem aos veículos. Aparecem as notícias dos últimos ' + dados.janela_dias + ' dias que citam a reforma tributária ou seus tributos. Alguns links passam pelo Google Notícias antes de abrir o veículo.');
+        ', com notícias dos últimos ' + dados.janela_dias + ' dias que citam a reforma tributária ou seus tributos. A seleção é automática e não significa endosso. Alguns links passam pelo Google Notícias antes de abrir o veículo.');
     if (dados.fontes && dados.fontes.length) r.append(el('details', {class: 'noticias-fontes'}, el('summary', {text: 'Fontes monitoradas'}), el('p', {text: dados.fontes.join(' · ')})));
 }
 

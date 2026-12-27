@@ -77,7 +77,7 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
             : '<p class="panel-sub">A simulação não prevê repasse para o município em nenhum ano de 2029 a 2033.</p>'}
             <details class="conferir"><summary>Como se define quem recebe?</summary>
                 <p>Recebem primeiro os entes com a menor razão entre o IBS pelo critério de destino e a receita média de referência ajustada. Para os municípios, essa referência por habitante fica limitada a três vezes a média nacional dos municípios.</p>
-                <p>O fundo dispõe de 5% do IBS que resta após a retenção pelo critério histórico. Os repasses elevam as menores razões até que os recursos se esgotem. Por isso, uma perda em relação ao cenário sem reforma, por si só, não garante a compensação.</p>
+                <p>O fundo dispõe de 5% do IBS que resta após a retenção pelo critério histórico. Os repasses elevam as menores razões até que os recursos se esgotem. Por isso, a perda em relação ao cenário sem reforma não garante, por si só, a compensação.</p>
             </details>
             <button type="button" class="btn btn-ghost btn-sm" id="memoriaSeguro">Ver cálculo do Seguro-Receita</button>
         </section>`;
@@ -261,7 +261,7 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
                 : [porSinal(linha('Com repasse', CORES_PORTAL.apoio, projecoes.map(p => p.efeito)), ''), porSinal(linha('Sem repasse', '#b9bec9', projecoes.map(p => p.semRepasse)), '66')];
             $('notaSeguro').textContent = (repasse
                 ? 'A contribuição ao Comitê Gestor do IBS é deduzida do repasse bruto. O valor líquido integra a receita com reforma.'
-                : 'As barras azuis mostram ganho e as vermelhas, perda, em relação ao cenário sem reforma no mesmo ano. O tom cheio inclui o repasse, e o tom claro o exclui. Para isolar o efeito do repasse, subtrai-se apenas o valor líquido recebido pelo município. As demais regras de repartição permanecem iguais.') + ' Valores a preços de 2025.';
+                : 'As barras azuis mostram ganho e as vermelhas, perda, em relação ao cenário sem reforma no mesmo ano. O tom cheio inclui o repasse líquido, e o tom claro o exclui, mantidas as demais regras de repartição.') + ' Valores a preços de 2025.';
             compensacao?.destroy();
             compensacao = desenhar('Seguro', ANOS, series, ano, escolher, true);
         }

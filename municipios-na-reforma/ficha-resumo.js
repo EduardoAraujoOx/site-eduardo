@@ -56,10 +56,10 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
         const marcos = [2029, 2033, 2040, 2050, 2060, 2070, 2078, 2085, 2090, FIM];
         const parcela = (r.s78 / 10).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
         return `<details class="conferir"><summary>Entender o gráfico e conferir os valores</summary>
-                <p>Em 2033, o IBS já substitui o ISS e o ICMS, e 90% dele ainda é dividido pela receita passada. O município teria ${fmtMoneyFino(m.pos_por_ano['2033'])} com a reforma e ${fmtMoneyFino(m.contrafactual_por_ano['2033'])} sem ela. Em 2078, a divisão passa a seguir o destino do consumo, e os valores seriam ${fmtMoneyFino(r.r78[0])} e ${fmtMoneyFino(r.r78[1])}.${r.s78 >= 10 ? ` Nesse ano, o Seguro-Receita ainda responderia por ${parcela}% da receita projetada.` : ''}</p>
+                <p>Em 2033, o IBS já substituiu o ISS e o ICMS, mas 90% dele ainda é dividido conforme a receita de 2019 a 2026. O município teria ${fmtMoneyFino(m.pos_por_ano['2033'])} com a reforma e ${fmtMoneyFino(m.contrafactual_por_ano['2033'])} sem ela. Em 2078, a divisão passa a seguir o destino do consumo, e os valores seriam ${fmtMoneyFino(r.r78[0])} e ${fmtMoneyFino(r.r78[1])}.${r.s78 >= 10 ? ` Nesse ano, o Seguro-Receita ainda responderia por ${parcela}% da receita projetada.` : ''}</p>
                 <div class="table-wrap"><table class="dados tab-trajetoria"><thead><tr><th scope="col">Ano</th><th scope="col">Variação</th></tr></thead>
                 <tbody>${marcos.map(a => `<tr><td>${a}</td><td class="${clsSinal(em(r, a))}">${fmtPct(em(r, a))}</td></tr>`).join('')}</tbody></table></div>
-                <p>A projeção até 2097 é um cenário. Ela supõe crescimento real do PIB de 2,2% ao ano depois de 2033 e mantém fixas a receita de referência e a participação do município no consumo. Quanto mais distante o ano, maior a incerteza. <a href="#" data-tab="metodologia" data-depois="met-longo">Consultar a metodologia</a></p>
+                <p>A projeção depois de 2033 é um cenário, com crescimento real do PIB de 2,2% ao ano e participação fixa do município no consumo. Quanto mais distante o ano, maior a incerteza. <a href="#" data-tab="metodologia" data-depois="met-longo">Consultar a metodologia</a></p>
             </details>`;
     }
 
@@ -134,7 +134,7 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
         return `<div class="table-wrap"><table class="dados tab-semelhantes"><thead><tr><th class="nome">Município</th><th>População</th><th>2033</th><th>2078</th></tr></thead><tbody>
             ${linha(m.nome, m.uf, m.pop_media, m.variacao_por_ano['2033'], em(r, 2078))}
             ${lista.map(([c, pop, v78]) => linha(POR_COD[c].nome, POR_COD[c].uf, pop, POR_COD[c].v, v78 / 1000, c)).join('')}</tbody></table></div>
-            <p class="nota">${r.dist > 120 ? 'O perfil deste município é raro no país, e mesmo os mais próximos diferem bastante dele. ' : ''}A escolha considera a população, o ISS e a cota-parte por habitante, o peso do ISS e a renda. O resultado da reforma não entra no critério.</p>`;
+            <p class="nota">${r.dist > 120 ? 'O perfil deste município é raro no país, e mesmo os mais próximos diferem bastante dele. ' : ''}A escolha considera a população, a receita de ISS e cota-parte por habitante, o peso do ISS e a renda. O resultado da reforma fica fora do critério.</p>`;
     }
 
     /* Providências: texto geral, com o trecho do município escolhido pelos resultados da ficha. */
@@ -142,7 +142,7 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
         const v33 = m.variacao_por_ano['2033'], s33 = sinal(v33), d33 = m.pos_por_ano['2033'] - m.contrafactual_por_ano['2033'];
         const fragil = baseFragil(m), conferir = r && (r.q[0] !== 'robusta');
         let orcamento;
-        if (fragil) orcamento = 'Antes de usar o resultado no orçamento, convém confirmar o valor de 2025. Ele define a receita do cenário sem reforma.';
+        if (fragil) orcamento = 'Antes de usar o resultado no orçamento, convém confirmar o valor de 2025, que define a receita do cenário sem reforma.';
         else if (!s33) orcamento = 'Em 2033, a simulação indica receita próxima à do cenário sem reforma. Mesmo assim, a composição muda por inteiro, com o fim do ISS e da cota-parte do ICMS.';
         else if (s33 < 0) orcamento = `A simulação indica ${fmtMoney(Math.abs(d33))} a menos em 2033. Convém considerar essa diferença antes de assumir despesas permanentes.`;
         else if (seguro > d33) orcamento = `O ganho de 2033 depende do Seguro-Receita. Sem o repasse, haveria perda de ${fmtMoney(seguro - d33)}. Convém não vincular esse dinheiro a despesas permanentes.`;
@@ -150,10 +150,10 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
         if (!fragil && r && r.vir && s33 > 0) orcamento += ` No cenário de longo prazo, a vantagem termina em ${r.vir}.`;
         const bloco = (titulo, texto) => `<div><h4>${titulo}</h4>${texto}</div>`;
         return `<div class="providencias">
-            ${bloco('Conferir as contas de 2019 a 2026', `<p>O coeficiente histórico sai do ISS e da cota-parte informados ao Siconfi. ${conferir ? 'Neste município, o selo de qualidade no alto da ficha aponta por onde começar. ' : ''}O Comitê Gestor do IBS publica os coeficientes até 31 de agosto de 2027. A prefeitura tem 30 dias para contestar, em rodada única (LC nº 227/2026, art. 116).</p>`)}
+            ${bloco('Conferir as contas de 2019 a 2026', `<p>O coeficiente histórico depende do ISS e da cota-parte informados ao Siconfi. ${conferir ? 'Neste município, o selo de qualidade no alto da ficha aponta por onde começar. ' : ''}O Comitê Gestor do IBS publica os coeficientes até 31 de agosto de 2027. A prefeitura tem 30 dias para contestar, em rodada única (LC nº 227/2026, art. 116).</p>`)}
             ${bloco('Levar o resultado ao orçamento', `<p>${orcamento} O orçamento de 2029, primeiro ano da transição, será elaborado em 2028.</p>`)}
             ${bloco('Cuidar do que pesa no destino', '<p>A partir de 2034, a parcela distribuída pelo destino cresce todo ano. Contam a população, a renda das famílias e as compras da própria prefeitura. Indicadores de educação e meio ambiente definirão 15% da cota-parte do IBS estadual (LC nº 227/2026, art. 128).</p>')}
-        </div><p class="nota">Orientações gerais, com base nos resultados desta ficha. O município também poderá fixar alíquota própria do IBS, decisão que a simulação não considera. <a href="#" data-tab="agenda">Ver todos os prazos</a></p>`;
+        </div><p class="nota">O município também poderá fixar alíquota própria do IBS, decisão que a simulação não considera. <a href="#" data-tab="agenda">Ver todos os prazos</a></p>`;
     }
 
     return {conclusao, longoPrazoHtml, desenharTrajetoria, seloHtml, semelhantesHtml, providenciasHtml};
