@@ -1,12 +1,13 @@
 {
  "_meta": {
   "descricao": "Correções documentadas de valores declarados à DCA com erro material comprovado. Aplicadas por data/aplica-correcoes-dca.py no início de data/rodar-modelo.sh.",
-  "criterio": "Só entra valor com prova documental do erro no próprio Siconfi (ex.: RREO do mesmo ano). Valor apenas distante da série não basta: pode ser receita verdadeira. O valor declarado fica registrado aqui e em 'descartado' (data/reforma-tributaria.json).",
+  "criterio": "Entra o valor da DCA menor que a metade ou maior que o dobro do RREO do mesmo ano, quando o RREO traz os 12 meses preenchidos, com soma coerente, e fica entre metade e duas vezes a mediana da participação do próprio município nos demais anos, faixa em que a DCA não está. Varginha (2022 e 2023) segue a justificativa própria do registro. Valor apenas distante da série não basta: pode ser receita verdadeira. O declarado fica aqui e em 'descartado' (data/reforma-tributaria.json).",
   "retificacao": "Se o ente retificar a DCA, o valor coletado deixa de ser igual a 'declarado' e a correção não é aplicada; retire então a entrada.",
   "fontes_possiveis": {
    "rreo": "total dos 12 meses do RREO Anexo 03, 6º bimestre",
    "estimativa_serie": "média dos anos vizinhos, cada um levado ao ano pelo crescimento do componente nos demais municípios da UF (mesma regra de data/atualiza-dca-pendentes.py)"
-  }
+  },
+  "cobertura": "Conferência de 2026-12-27: 2023 a 2025, todos os municípios com RREO na base; 2019 a 2022, valores distantes da própria série em R$ 500 mil ou mais e municípios com alerta. Em 363 valores de 2019 a 2022 não havia RREO para comparar."
  },
  "notas_ficha": {
   "3170701": "A DCA de 2022 declara R$ 2,94 bilhões de cota-parte do ICMS e R$ 990,7 milhões de ISS, 16 vezes os valores do RREO do mesmo ano. A de 2023 repete esses valores. Por ser erro comprovado, o modelo usa o RREO em 2022 (R$ 183,6 milhões e R$ 61,9 milhões) e, em 2023, estima a receita pela média dos anos vizinhos, ajustada pelo crescimento dos demais municípios do estado. Se o município retificar a declaração, o portal passará a usar o valor retificado."
@@ -32,8 +33,709 @@
    "conferido_em": "2026-12-27",
    "motivo": "A DCA repete, com os mesmos centavos, os valores errados de 2022. O RREO de 2023 não serve de substituto: não traz os 12 meses no 6º bimestre e repete meses (set-out iguais a jul-ago; nov-dez iguais a jan-fev).",
    "campos": {
-    "valor": {"declarado": 990662363.36, "fonte": "estimativa_serie"},
-    "cota_parte_icms": {"declarado": 2936967709.76, "fonte": "estimativa_serie"}
+    "valor": {
+     "declarado": 990662363.36,
+     "fonte": "estimativa_serie"
+    },
+    "cota_parte_icms": {
+     "declarado": 2936967709.76,
+     "fonte": "estimativa_serie"
+    }
+   }
+  },
+  {
+   "cod": "1200351",
+   "nome": "Marechal Thaumaturgo",
+   "uf": "AC",
+   "ano": "2020",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 61,59; cota-parte 5,41. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 28677098.72, "fonte": "rreo", "adotado": 465601.1},
+    "cota_parte_icms": {"declarado": 29334604.35, "fonte": "rreo", "adotado": 5422312.36}
+   }
+  },
+  {
+   "cod": "2705002",
+   "nome": "Mata Grande",
+   "uf": "AL",
+   "ano": "2022",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,14; cota-parte 0,089. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 44082.92, "fonte": "rreo", "adotado": 315541.93},
+    "cota_parte_icms": {"declarado": 656994.81, "fonte": "rreo", "adotado": 7419180.18}
+   }
+  },
+  {
+   "cod": "2708204",
+   "nome": "São Brás",
+   "uf": "AL",
+   "ano": "2025",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,14. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 28519.22, "fonte": "rreo", "adotado": 201680.58}
+   }
+  },
+  {
+   "cod": "1302405",
+   "nome": "Lábrea",
+   "uf": "AM",
+   "ano": "2024",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,38; cota-parte 0,43. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 1203614.19, "fonte": "rreo", "adotado": 3187795.17},
+    "cota_parte_icms": {"declarado": 12857067.37, "fonte": "rreo", "adotado": 29569458.93}
+   }
+  },
+  {
+   "cod": "2900306",
+   "nome": "Acajutiba",
+   "uf": "BA",
+   "ano": "2021",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,041. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 32928.23, "fonte": "rreo", "adotado": 803524.85}
+   }
+  },
+  {
+   "cod": "2902302",
+   "nome": "Aratuípe",
+   "uf": "BA",
+   "ano": "2021",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,45. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 90673.2, "fonte": "rreo", "adotado": 202756.64}
+   }
+  },
+  {
+   "cod": "2907103",
+   "nome": "Carinhanha",
+   "uf": "BA",
+   "ano": "2024",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,096. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 1157394.96, "fonte": "rreo", "adotado": 12058212.33}
+   }
+  },
+  {
+   "cod": "2910404",
+   "nome": "Encruzilhada",
+   "uf": "BA",
+   "ano": "2024",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,48. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 746595.17, "fonte": "rreo", "adotado": 1571384.85}
+   }
+  },
+  {
+   "cod": "2910503",
+   "nome": "Entre Rios",
+   "uf": "BA",
+   "ano": "2024",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,083; cota-parte 0,10. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 1175967.67, "fonte": "rreo", "adotado": 14086752.56},
+    "cota_parte_icms": {"declarado": 2166616.96, "fonte": "rreo", "adotado": 21538003.06}
+   }
+  },
+  {
+   "cod": "2916906",
+   "nome": "Itiruçu",
+   "uf": "BA",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,12; cota-parte 0,13. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 106824.77, "fonte": "rreo", "adotado": 862318.38},
+    "cota_parte_icms": {"declarado": 508221.43, "fonte": "rreo", "adotado": 3952467.87}
+   }
+  },
+  {
+   "cod": "2927507",
+   "nome": "Santa Bárbara",
+   "uf": "BA",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,27. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 481601.33, "fonte": "rreo", "adotado": 1798824.63}
+   }
+  },
+  {
+   "cod": "5200050",
+   "nome": "Abadia de Goiás",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,20. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 1820824.43, "fonte": "rreo", "adotado": 8883744.36}
+   }
+  },
+  {
+   "cod": "5200159",
+   "nome": "Adelândia",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,089. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 326306.01, "fonte": "rreo", "adotado": 3660682.5}
+   }
+  },
+  {
+   "cod": "5200506",
+   "nome": "Aloândia",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,11. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 330443.08, "fonte": "rreo", "adotado": 3073113.68}
+   }
+  },
+  {
+   "cod": "5200902",
+   "nome": "Amorinópolis",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,061. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 364479.62, "fonte": "rreo", "adotado": 5979493.28}
+   }
+  },
+  {
+   "cod": "5203559",
+   "nome": "Bonfinópolis",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,19. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 1010773.37, "fonte": "rreo", "adotado": 5406309.03}
+   }
+  },
+  {
+   "cod": "5203807",
+   "nome": "Britânia",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,10. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 881157.63, "fonte": "rreo", "adotado": 8766725.05}
+   }
+  },
+  {
+   "cod": "5204706",
+   "nome": "Campinorte",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,36. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 2426717.72, "fonte": "rreo", "adotado": 6802403.24}
+   }
+  },
+  {
+   "cod": "5205109",
+   "nome": "Catalão",
+   "uf": "GO",
+   "ano": "2019",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,010. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 380769.97, "fonte": "rreo", "adotado": 37869075.52}
+   }
+  },
+  {
+   "cod": "5206503",
+   "nome": "Cromínia",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,13. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 691207.88, "fonte": "rreo", "adotado": 5259022.15}
+   }
+  },
+  {
+   "cod": "5207105",
+   "nome": "Diorama",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,043. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 240255.13, "fonte": "rreo", "adotado": 5605041.25}
+   }
+  },
+  {
+   "cod": "5208103",
+   "nome": "Formoso",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,15. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 841261.29, "fonte": "rreo", "adotado": 5701017.82}
+   }
+  },
+  {
+   "cod": "5209457",
+   "nome": "Guarinos",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,047. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 230718.5, "fonte": "rreo", "adotado": 4954444.76}
+   }
+  },
+  {
+   "cod": "5210901",
+   "nome": "Itapaci",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,23. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 3373848.51, "fonte": "rreo", "adotado": 14736903.27}
+   }
+  },
+  {
+   "cod": "5212204",
+   "nome": "Jussara",
+   "uf": "GO",
+   "ano": "2020",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,48. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 826435.43, "fonte": "rreo", "adotado": 1713376.94}
+   }
+  },
+  {
+   "cod": "5212808",
+   "nome": "Mara Rosa",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,17. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 1966439.2, "fonte": "rreo", "adotado": 11388324.79}
+   }
+  },
+  {
+   "cod": "5213004",
+   "nome": "Maurilândia",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,17. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 1569651.49, "fonte": "rreo", "adotado": 9047657.5}
+   }
+  },
+  {
+   "cod": "5213053",
+   "nome": "Mimoso de Goiás",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,008. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 50976.22, "fonte": "rreo", "adotado": 6789246.95}
+   }
+  },
+  {
+   "cod": "5214903",
+   "nome": "Nova Roma",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,034. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 200156.12, "fonte": "rreo", "adotado": 5965929}
+   }
+  },
+  {
+   "cod": "5216809",
+   "nome": "Petrolina de Goiás",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,19. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 1486743.21, "fonte": "rreo", "adotado": 7751755.05}
+   }
+  },
+  {
+   "cod": "5217203",
+   "nome": "Piranhas",
+   "uf": "GO",
+   "ano": "2020",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,30; cota-parte 0,30. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 245815.86, "fonte": "rreo", "adotado": 833227.62},
+    "cota_parte_icms": {"declarado": 2442686.27, "fonte": "rreo", "adotado": 8108496.1}
+   }
+  },
+  {
+   "cod": "5220058",
+   "nome": "São João da Paraúna",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,083. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 498973.16, "fonte": "rreo", "adotado": 5991460.9}
+   }
+  },
+  {
+   "cod": "5221809",
+   "nome": "Urutaí",
+   "uf": "GO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,078. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 555676.19, "fonte": "rreo", "adotado": 7101861.64}
+   }
+  },
+  {
+   "cod": "2104057",
+   "nome": "Estreito",
+   "uf": "MA",
+   "ano": "2019",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,000. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 860.15, "fonte": "rreo", "adotado": 3517975.8}
+   }
+  },
+  {
+   "cod": "2106904",
+   "nome": "Monção",
+   "uf": "MA",
+   "ano": "2022",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 4,81. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 4844671.2, "fonte": "rreo", "adotado": 1006412.95}
+   }
+  },
+  {
+   "cod": "2108405",
+   "nome": "Peri Mirim",
+   "uf": "MA",
+   "ano": "2019",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,043. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 75000, "fonte": "rreo", "adotado": 1742018.44}
+   }
+  },
+  {
+   "cod": "2108603",
+   "nome": "Pinheiro",
+   "uf": "MA",
+   "ano": "2022",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,37. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 2313577.4, "fonte": "rreo", "adotado": 6313577.4}
+   }
+  },
+  {
+   "cod": "3118304",
+   "nome": "Conselheiro Lafaiete",
+   "uf": "MG",
+   "ano": "2019",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,094; cota-parte 0,11. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 1604131.94, "fonte": "rreo", "adotado": 17113507.47},
+    "cota_parte_icms": {"declarado": 3561015.32, "fonte": "rreo", "adotado": 31420021.55}
+   }
+  },
+  {
+   "cod": "5106653",
+   "nome": "Pontal do Araguaia",
+   "uf": "MT",
+   "ano": "2020",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,45. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 257282.33, "fonte": "rreo", "adotado": 575590.3}
+   }
+  },
+  {
+   "cod": "2608107",
+   "nome": "João Alfredo",
+   "uf": "PE",
+   "ano": "2019",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,054. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 36063.19, "fonte": "rreo", "adotado": 672826.01}
+   }
+  },
+  {
+   "cod": "2612406",
+   "nome": "Sanharó",
+   "uf": "PE",
+   "ano": "2019",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,089. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 66685.36, "fonte": "rreo", "adotado": 748772.44}
+   }
+  },
+  {
+   "cod": "2616407",
+   "nome": "Vitória de Santo Antão",
+   "uf": "PE",
+   "ano": "2020",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,027. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 291513.28, "fonte": "rreo", "adotado": 10816333.36}
+   }
+  },
+  {
+   "cod": "2203453",
+   "nome": "Dom Inocêncio",
+   "uf": "PI",
+   "ano": "2024",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,074; cota-parte 0,15. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 489582.82, "fonte": "rreo", "adotado": 6651051.76},
+    "cota_parte_icms": {"declarado": 1783137.6, "fonte": "rreo", "adotado": 11554803.94}
+   }
+  },
+  {
+   "cod": "2205854",
+   "nome": "Madeiro",
+   "uf": "PI",
+   "ano": "2024",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,42. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 63637.14, "fonte": "rreo", "adotado": 150205.99}
+   }
+  },
+  {
+   "cod": "2206100",
+   "nome": "Matias Olímpio",
+   "uf": "PI",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,15. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 203800.91, "fonte": "rreo", "adotado": 1346880.54}
+   }
+  },
+  {
+   "cod": "4112108",
+   "nome": "Jandaia do Sul",
+   "uf": "PR",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,32. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 5628709.55, "fonte": "rreo", "adotado": 17663622.32}
+   }
+  },
+  {
+   "cod": "4121109",
+   "nome": "Quinta do Sol",
+   "uf": "PR",
+   "ano": "2024",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,13; cota-parte 0,10. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 95242.9, "fonte": "rreo", "adotado": 731809.78},
+    "cota_parte_icms": {"declarado": 1068739.53, "fonte": "rreo", "adotado": 10438469.35}
+   }
+  },
+  {
+   "cod": "3303203",
+   "nome": "Nilópolis",
+   "uf": "RJ",
+   "ano": "2019",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,001. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 18176.41, "fonte": "rreo", "adotado": 19281467.7}
+   }
+  },
+  {
+   "cod": "3305752",
+   "nome": "Tanguá",
+   "uf": "RJ",
+   "ano": "2021",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,14; cota-parte 0,11. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 410683.4, "fonte": "rreo", "adotado": 2897490.18},
+    "cota_parte_icms": {"declarado": 2805365.54, "fonte": "rreo", "adotado": 26617034.3}
+   }
+  },
+  {
+   "cod": "1100015",
+   "nome": "Alta Floresta D'Oeste",
+   "uf": "RO",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,15; cota-parte 0,32. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 483823.84, "fonte": "rreo", "adotado": 3172710.57},
+    "cota_parte_icms": {"declarado": 8712165.64, "fonte": "rreo", "adotado": 27295989.45}
+   }
+  },
+  {
+   "cod": "4201653",
+   "nome": "Arvoredo",
+   "uf": "SC",
+   "ano": "2024",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,011. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 7892.84, "fonte": "rreo", "adotado": 730146.85}
+   }
+  },
+  {
+   "cod": "4203501",
+   "nome": "Campo Erê",
+   "uf": "SC",
+   "ano": "2022",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,25. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 3412329.92, "fonte": "rreo", "adotado": 13649318.37}
+   }
+  },
+  {
+   "cod": "4203600",
+   "nome": "Campos Novos",
+   "uf": "SC",
+   "ano": "2022",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,43. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 5226915.63, "fonte": "rreo", "adotado": 12170071.29}
+   }
+  },
+  {
+   "cod": "4212007",
+   "nome": "Palma Sola",
+   "uf": "SC",
+   "ano": "2022",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,001. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 419.03, "fonte": "rreo", "adotado": 442931.2}
+   }
+  },
+  {
+   "cod": "4215752",
+   "nome": "São Bernardino",
+   "uf": "SC",
+   "ano": "2022",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,027. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 201546.37, "fonte": "rreo", "adotado": 7361266.07}
+   }
+  },
+  {
+   "cod": "3508306",
+   "nome": "Cabrália Paulista",
+   "uf": "SP",
+   "ano": "2019",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,002; cota-parte 0,28. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 1221.37, "fonte": "rreo", "adotado": 526725.98},
+    "cota_parte_icms": {"declarado": 1256209.48, "fonte": "rreo", "adotado": 4493902.97}
+   }
+  },
+  {
+   "cod": "3508306",
+   "nome": "Cabrália Paulista",
+   "uf": "SP",
+   "ano": "2020",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,007. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 4738.47, "fonte": "rreo", "adotado": 638784.18}
+   }
+  },
+  {
+   "cod": "3508306",
+   "nome": "Cabrália Paulista",
+   "uf": "SP",
+   "ano": "2021",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 0,013. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 15353.16, "fonte": "rreo", "adotado": 1210688.01}
+   }
+  },
+  {
+   "cod": "3513405",
+   "nome": "Cruzeiro",
+   "uf": "SP",
+   "ano": "2019",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 2,66. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 114265202.47, "fonte": "rreo", "adotado": 42976187.86}
+   }
+  },
+  {
+   "cod": "3533254",
+   "nome": "Novais",
+   "uf": "SP",
+   "ano": "2024",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: ISS 4,05; cota-parte 2,23. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "valor": {"declarado": 2019519.14, "fonte": "rreo", "adotado": 498266.24},
+    "cota_parte_icms": {"declarado": 12872953.95, "fonte": "rreo", "adotado": 5769060.24}
+   }
+  },
+  {
+   "cod": "1713809",
+   "nome": "Palmeiras do Tocantins",
+   "uf": "TO",
+   "ano": "2019",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 0,18. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 1060761.2, "fonte": "rreo", "adotado": 5738749.44}
+   }
+  },
+  {
+   "cod": "1717800",
+   "nome": "Ponte Alta do Bom Jesus",
+   "uf": "TO",
+   "ano": "2019",
+   "conferido_em": "2026-12-27",
+   "motivo": "DCA dividida pelo RREO do mesmo ano: cota-parte 3,42. O RREO tem os 12 meses e acompanha a série do município.",
+   "campos": {
+    "cota_parte_icms": {"declarado": 4178189.51, "fonte": "rreo", "adotado": 1222986.33}
    }
   }
  ]

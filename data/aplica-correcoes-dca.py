@@ -10,12 +10,18 @@ O valor corrigido entra em dca_detalhes com a fonte em "origem"; o declarado fic
 dca_cota_icms_por_uf) recebem a diferença. Idempotente: rodar de novo não altera nada. Se o ente retificar a DCA (valor coletado diferente do
 "declarado"), a correção é ignorada, com aviso.
 
+Deduções do ISS: dca-iss-deducoes.json (collect-dca-iss-deducoes.py) traz as "Outras Deduções da Receita" do ISS na DCA. O "valor" passa a
+ser a receita bruta menos a dedução, e a bruta fica em "iss_bruto". Só vale para valor vindo da DCA e igual à receita bruta consultada junto
+com a dedução; se a base mudou depois, avisa e não desconta. A dedução também é ignorada, com aviso, quando zera o ISS
+ou leva metade ou mais dele e afasta o valor do nível dos anos próximos (erro na própria dedução; ver `implausivel`).
+
 Trava: em cada UF e ano, nenhum município pode ter cota-parte declarada na DCA de pelo menos 3 vezes a mediana da sua própria participação na
 UF e, ao mesmo tempo, excesso superior a 10% do total da UF. Se houver, o script termina com erro, para conferência antes de publicar.
 
 Uso (da raiz do repositório):  python3 data/aplica-correcoes-dca.py       # primeira etapa de data/rodar-modelo.sh
 """
 import json
+import math
 import statistics as st
 import sys
 from pathlib import Path
@@ -23,6 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 SRC = HERE / "reforma-tributaria.json"
 COR = HERE / "correcoes-dca.json"
+DED = HERE / "dca-iss-deducoes.json"
 ANOS = [str(a) for a in range(2019, 2026)]
 LIM_RAZAO, LIM_EXCESSO = 3.0, 0.10
 
@@ -76,6 +83,59 @@ def aplica(ref, correcoes):
     return feitas
 
 
+def implausivel(ref, por_ano, corrigidos, ano, cod, liquido, bruta):
+    """A dedução leva metade ou mais do ISS e afasta o valor do nível dos anos próximos (até dois antes e dois
+    depois): o líquido fica abaixo da metade da mediana deles e mais longe dela do que a bruta. O erro está na
+    dedução, e vale a receita bruta."""
+    if liquido <= 0:
+        return True
+    if liquido > bruta / 2:
+        return False
+    outros = []
+    for a in por_ano:
+        reg = ref["dca_detalhes"][a].get(cod) or {}
+        v = reg.get("valor")
+        if a == ano or abs(int(a) - int(ano)) > 2 or v is None or (a, cod) in corrigidos:
+            continue
+        ded, br = por_ano[a].get(cod, (0, None))
+        if br and (reg.get("origem") or {}).get("valor") in (None, "dca"):
+            v = br - ded
+        if v > 0:
+            outros.append(v)
+    if len(outros) < 2:
+        return False
+    med = st.median(outros)
+    return liquido < med / 2 and abs(math.log(bruta / med)) < abs(math.log(liquido / med))
+
+
+def deducoes(ref, por_ano, corrigidos):
+    """Roda antes de `aplica`, para que a estimativa por anos vizinhos já use valores líquidos.
+    Pula os valores de ISS com correção registrada (`corrigidos`), que vêm de outra fonte."""
+    n = 0
+    for ano, entes in por_ano.items():
+        for cod, (ded, bruta) in entes.items():
+            reg = ref["dca_detalhes"][ano].get(cod) or {}
+            atual, orig = reg.get("valor"), (reg.get("origem") or {}).get("valor")
+            if atual is None or not bruta or orig not in (None, "dca") or (ano, cod) in corrigidos:
+                continue
+            liquido = round(bruta - ded, 2)
+            if abs(atual - liquido) < 0.01 and reg.get("iss_bruto"):
+                n += 1
+                continue
+            if abs(atual - bruta) >= 0.01 or implausivel(ref, por_ano, corrigidos, ano, cod, liquido, bruta):
+                print(f"AVISO: {reg['ente']}/{reg['uf']} {ano}: dedução do ISS não aplicada (base {atual:,.2f}; bruta {bruta:,.2f}; dedução {ded:,.2f}).",
+                      file=sys.stderr)
+                reg.pop("iss_bruto", None)
+                continue
+            reg["valor"], reg["iss_bruto"] = liquido, atual
+            ref["dca_iss_br"][ano] += liquido - atual
+            ref["dca_iss_por_uf"][ano][reg["uf"]] += liquido - atual
+            if reg["uf"] == "ES" and (ref.get("dca_iss_es") or {}).get(ano) is not None:
+                ref["dca_iss_es"][ano] += liquido - atual
+            n += 1
+    return n
+
+
 def distorcoes(ref):
     det, tot = ref["dca_detalhes"], {}
     for a in ANOS:
@@ -97,7 +157,10 @@ def distorcoes(ref):
 def main():
     texto = SRC.read_text(encoding="utf-8")
     ref = json.loads(texto)
-    for n, uf, ano, campo, d, novo, f in aplica(ref, json.loads(COR.read_text(encoding="utf-8"))["correcoes"]):
+    correcoes = json.loads(COR.read_text(encoding="utf-8"))["correcoes"]
+    corrigidos = {(c["ano"], c["cod"]) for c in correcoes if "valor" in c["campos"]}
+    print(f"deduções do ISS aplicadas: {deducoes(ref, json.loads(DED.read_text(encoding='utf-8'))['por_ano'], corrigidos)}")
+    for n, uf, ano, campo, d, novo, f in aplica(ref, correcoes):
         print(f"{n}/{uf} {ano} {campo}: {d:,.2f} -> {novo:,.2f} ({f})")
     erros = distorcoes(ref)
     if erros:

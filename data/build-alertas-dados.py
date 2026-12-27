@@ -37,6 +37,19 @@ def declarados(det, cod, campo):
     return out
 
 
+def reais(v):
+    if v < 1e6:
+        return "R$ " + f"{v / 1e3:.1f}".replace(".", ",") + " mil"
+    return "R$ " + f"{v / 1e6:.1f}".replace(".", ",") + " mi"
+
+
+def nota(itens):
+    """Texto padrão da ficha para valor da DCA trocado pelo RREO."""
+    partes = [f"{campo} de {ano}: {reais(i['declarado'])} na DCA e {reais(i['adotado'])} no RREO" for ano, campo, i in itens]
+    return ("O valor declarado na DCA destoa da série do município, e o RREO do mesmo ano, também declarado ao Siconfi, a acompanha. "
+            "O cálculo usa o RREO. " + "; ".join(partes) + ". Se o município retificar a declaração, o portal passará a usar o valor retificado.")
+
+
 def main():
     ref = json.loads((HERE / "reforma-tributaria.json").read_text(encoding="utf-8"))
     det = ref["dca_detalhes"]
@@ -68,11 +81,19 @@ def main():
                               "mediana": round(med, 2) if med is not None else None})
         if itens:
             saida[cod] = itens
-    # só exibe a nota se a correção foi de fato aplicada (o valor vigente não é o declarado com erro nem uma retificação)
+    # só exibe a nota da correção de fato aplicada; sem texto próprio em notas_ficha, usa o texto padrão
     cor = json.loads((HERE / "correcoes-dca.json").read_text(encoding="utf-8"))
-    aplicadas = {c["cod"] for c in cor["correcoes"]
-                 if all(((det[c["ano"]][c["cod"]].get("origem") or {}).get(k)) == i["fonte"] for k, i in c["campos"].items())}
-    notas = {cod: n for cod, n in cor["notas_ficha"].items() if cod in aplicadas}
+    feitos = {}
+    for c in cor["correcoes"]:
+        orig = det[c["ano"]][c["cod"]].get("origem") or {}
+        for k, i in c["campos"].items():
+            if orig.get(k) == i["fonte"]:
+                feitos.setdefault(c["cod"], []).append((c["ano"], dict(CAMPOS)[k], i))
+    lista = [{"nome": c["nome"], "uf": c["uf"], "ano": c["ano"], "receita": dict(CAMPOS)[k], "declarado": i["declarado"],
+              "adotado": det[c["ano"]][c["cod"]][k], "fonte": i["fonte"]}
+             for c in sorted(cor["correcoes"], key=lambda c: (c["uf"], c["nome"], c["ano"])) for k, i in c["campos"].items()
+             if (det[c["ano"]][c["cod"]].get("origem") or {}).get(k) == i["fonte"]]
+    notas = {cod: cor["notas_ficha"].get(cod) or nota(itens) for cod, itens in feitos.items()}
     out = {
         "criterios": {
             "repeticao": f"mesmo valor em dois anos seguidos, de pelo menos R$ {MIN_REPETICAO / 1e6:.0f} milhão",
@@ -82,6 +103,7 @@ def main():
         "n_municipios": len(saida),
         "municipios": saida,
         "correcoes": notas,
+        "lista_correcoes": lista,
     }
     (HERE / "alertas-dados.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(saida)} municípios com alerta")

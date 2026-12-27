@@ -12,30 +12,39 @@ couber, do disposto na alínea 'a' do inciso IV do caput do art. 158 da CF").
 """
 
 
+FAIXA_TRANSF = (0.9, 1.1)      # razão aceita entre a transferência declarada pelo Estado e a soma municipal
+
+
 def _valida_transferencias(ref):
     """Camada de verificação da transferência declarada pelo Estado (dca_transf_munis_por_uf).
 
-    A cota-parte de cada município é reescalada ao valor que o Estado declara ter repassado; se não houver declaração, usa-se 25% do ICMS
-    bruto. A soma da cota-parte declarada pelos próprios municípios (dca_cota_icms_por_uf) é a checagem independente: a razão
-    declarado/soma municipal tem mediana de 1,00 e, nos casos legítimos, fica entre 0,8 e 1,1 (RR 2020, por exemplo).
-    Desvio dentro dessa faixa ainda pode vir do erro de um só município, como Varginha em MG 2022-2023: ver data/aplica-correcoes-dca.py.
-    Valor fora de 0,5 a 1,5 vez a soma municipal é erro de lançamento do Estado (AM 2023: R$ 12 milhões contra R$ 3,6 bilhões) e é
-    descartado em memória; o cálculo cai na regra dos 25%. O valor original permanece em data/reforma-tributaria.json."""
+    A cota-parte de cada município é reescalada ao valor que o Estado declara ter repassado. A soma da cota-parte declarada pelos próprios
+    municípios (dca_cota_icms_por_uf) é a checagem independente: a razão declarado/soma municipal tem mediana de 1,00.
+    A soma municipal substitui a transferência do Estado, em memória, em dois casos:
+      - o Estado não declara o valor (41 pares UF x ano de 2019 a 2025). Antes se usavam 25% do ICMS bruto, que é teto teórico e não repasse;
+      - a razão fica fora de 0,9 a 1,1 (RR 2020: 0,80, com repasse de 19,9% do ICMS; AM 2023: R$ 12 milhões contra R$ 3,6 bilhões).
+    O valor original permanece em data/reforma-tributaria.json. Sem soma municipal, o cálculo ainda cai nos 25%.
+    A soma municipal precisa estar limpa: ver data/aplica-correcoes-dca.py (Varginha distorcia o total de MG em 2022-2023)."""
     if ref.get("_transf_validada"):
         return ref
-    transf = ref.get("dca_transf_munis_por_uf") or {}
+    transf = ref.setdefault("dca_transf_munis_por_uf", {})
     cota = ref.get("dca_cota_icms_por_uf") or {}
-    descartadas = {}
-    for ano, ufs in transf.items():
-        for uf in list(ufs):
-            decl, soma = ufs[uf], (cota.get(ano) or {}).get(uf)
-            if decl is None or not soma:
+    descartadas, ausentes = {}, {}
+    for ano, icms in (ref.get("dca_icms_por_uf") or {}).items():
+        ufs = transf.get(ano)
+        if ufs is None:
+            ufs = transf[ano] = {}
+        for uf in icms:
+            decl, soma = ufs.get(uf), (cota.get(ano) or {}).get(uf)
+            if uf == "DF" or not soma:
                 continue
-            razao = decl / soma
-            if razao < 0.5 or razao > 1.5:
-                descartadas.setdefault(ano, {})[uf] = {"declarado": decl, "soma_municipal": soma, "razao": round(razao, 4)}
-                del ufs[uf]
-    ref["_transf_descartadas"] = descartadas
+            if decl is None:
+                ausentes.setdefault(ano, []).append(uf)
+                ufs[uf] = soma
+            elif not FAIXA_TRANSF[0] <= decl / soma <= FAIXA_TRANSF[1]:
+                descartadas.setdefault(ano, {})[uf] = {"declarado": decl, "soma_municipal": soma, "razao": round(decl / soma, 4)}
+                ufs[uf] = soma
+    ref["_transf_descartadas"], ref["_transf_ausentes"] = descartadas, ausentes
     ref["_transf_validada"] = True
     return ref
 
