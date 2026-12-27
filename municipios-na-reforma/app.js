@@ -1293,19 +1293,17 @@ function renderFicha(cod, base, m, resumo) {
         ${FichaResumo.seloHtml(m, resumo, avisos)}
         <section class="panel accent abertura" id="cap-resultado" aria-labelledby="conclusao">
             <h3 class="conclusao" id="conclusao">${esc(FichaResumo.conclusao(m, resumo))}</h3>
-            ${FichaResumo.doisTempos(m, resumo)}
-            <p class="nota">Comparação com o ISS e a cota-parte do ICMS que o município teria no mesmo ano sem a reforma. Valores a preços de 2025.</p>
-            ${FichaResumo.trajetoriaHtml(m, resumo)}
+            ${FichaResumo.aberturaHtml(m, resumo)}
         </section>
         <nav class="cap-nav" aria-label="Seções desta página"><a href="#painelAnos">2029 a 2033</a><a href="#painelSeguro">Seguro-Receita</a><a href="#cap-porque">Por quê</a><a href="#cap-compara">Comparação</a><a href="#cap-fazer">O que fazer</a><a href="#cap-detalhes">Cálculo</a></nav>
         <div class="panel panel-grafico" id="painelAnos">
             <h3>A transição de 2029 a 2033</h3>
             <div class="ano-sel" id="anoSel" role="group" aria-label="Ano da projeção">${ANOS.map(a => `<button type="button" data-ano="${a}" aria-pressed="${a === '2033'}">${a}</button>`).join('')}</div>
             <div class="efeito-linha" id="efeitoLinha" aria-live="polite" aria-atomic="true"></div>
+            ${SeriesMunicipais.painel()}
             <div class="diagnostico" aria-live="polite" aria-atomic="true">
                 <h3 id="leituraTitulo"></h3><p id="leituraAno"></p>
             </div>
-            ${SeriesMunicipais.painel()}
             <details class="conferir leitura-dados"><summary>Como interpretar as duas projeções</summary>
                 <p>Sem a reforma, o município manteria a participação de 2025 na arrecadação nacional de ISS e ICMS. Com a reforma, ele receberia IBS e, até 2032, a parcela remanescente de ISS e da cota-parte do ICMS.</p>
                 <p>Compare as linhas no mesmo ano para medir o impacto da reforma. A variação de uma linha ao longo do tempo mostra a evolução da receita nesse cenário. <a href="#" data-tab="metodologia" data-depois="met-5">Consultar o cálculo</a></p>
