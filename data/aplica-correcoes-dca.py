@@ -64,8 +64,9 @@ def aplica(ref, correcoes):
         reg = det[c["ano"]][c["cod"]]
         atual = reg.get(campo)
         ja = (reg.get("origem") or {}).get(campo) == info["fonte"]
-        if atual is not None and not ja and abs(atual - info["declarado"]) >= 0.005:
-            print(f"AVISO: {c['nome']}/{c['uf']} {c['ano']} {campo}: valor coletado ({atual:,.2f}) difere do declarado na correção "
+        coletado = (campo == "valor" and reg.get("iss_bruto")) or atual   # o declarado na correção é a receita bruta
+        if coletado is not None and not ja and abs(coletado - info["declarado"]) >= 0.005:
+            print(f"AVISO: {c['nome']}/{c['uf']} {c['ano']} {campo}: valor coletado ({coletado:,.2f}) difere do declarado na correção "
                   f"({info['declarado']:,.2f}); possível retificação. Correção não aplicada.", file=sys.stderr)
             continue
         novo = info["adotado"] if info["fonte"] == "rreo" else estimativa(det, c["cod"], c["uf"], campo, c["ano"], excluir)
