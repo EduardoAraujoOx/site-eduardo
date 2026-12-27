@@ -4,8 +4,95 @@
   "como_atualizar": "Acrescente a nova versão no topo de 'versoes' e atualize 'versao_atual'. Para 'municipios_alterados', rode python3 data/compara-versoes-painel.py <commit_anterior> e cole a saída.",
   "formato_da_versao": "AAAA.MM ou AAAA.MM.N, com N crescente no mês."
  },
- "versao_atual": "2026.12.4",
+ "versao_atual": "2026.12.5",
  "versoes": [
+  {
+   "versao": "2026.12.5",
+   "data": "2026-12-27",
+   "titulo": "Correção de 75 valores da DCA e ISS líquido de deduções",
+   "resumo": "Substitui 75 valores de ISS ou de cota-parte do ICMS, de 60 municípios, declarados à DCA com erro comprovado pelo RREO do mesmo ano. Desconta do ISS as outras deduções da receita e passa a conferir os repasses de ICMS informados pelos estados com a soma declarada pelos municípios. A lista das correções está na metodologia.",
+   "bases_substituidas": [
+    "75 valores de ISS ou de cota-parte, em 60 municípios, de 2019 a 2025: RREO Anexo 03 no lugar da DCA.",
+    "Outras deduções da receita do ISS, de 2019 a 2025: nova coleta na DCA, Anexo I-C."
+   ],
+   "premissas_alteradas": [
+    "Quando o estado não informa o repasse da cota-parte do ICMS, vale a soma declarada pelos municípios, e não mais 25% do ICMS bruto. A regra alcança 41 dos 182 pares de estado e ano.",
+    "O repasse informado pelo estado também dá lugar à soma dos municípios quando difere dela em mais de 10% (Roraima em 2020 e Amazonas em 2023)."
+   ],
+   "mudancas_metodologicas": [
+    "ISS líquido das outras deduções da receita, exceto em 13 declarações em que a própria dedução parece errada.",
+    "Lista pública das correções na metodologia e nota na ficha de cada município corrigido."
+   ],
+   "municipios_alterados": {
+    "comparado_com": "resultado de 2033 em 3c751d0",
+    "indicador": "variação da receita em 2033 frente ao cenário sem a reforma, em pontos percentuais",
+    "total_municipios": 5569,
+    "mais_de_0_5_pp": 255,
+    "mais_de_2_pp": 80,
+    "mais_de_5_pp": 45,
+    "mais_de_10_pp": 12,
+    "mudaram_de_sinal": 58,
+    "mediana_da_mudanca_pp": -0.04,
+    "maiores_mudancas": [
+     {
+      "cod": "1200351",
+      "nome": "Marechal Thaumaturgo",
+      "uf": "AC",
+      "antes": 0.9515,
+      "depois": 0.1144
+     },
+     {
+      "cod": "4101200",
+      "nome": "Antonina",
+      "uf": "PR",
+      "antes": -0.0892,
+      "depois": 0.0908
+     },
+     {
+      "cod": "1717800",
+      "nome": "Ponte Alta do Bom Jesus",
+      "uf": "TO",
+      "antes": 0.1377,
+      "depois": -0.0328
+     },
+     {
+      "cod": "3533254",
+      "nome": "Novais",
+      "uf": "SP",
+      "antes": 0.1853,
+      "depois": 0.0487
+     },
+     {
+      "cod": "3513405",
+      "nome": "Cruzeiro",
+      "uf": "SP",
+      "antes": 0.1709,
+      "depois": 0.0343
+     },
+     {
+      "cod": "4313060",
+      "nome": "Nova Hartz",
+      "uf": "RS",
+      "antes": -0.0939,
+      "depois": 0.0327
+     },
+     {
+      "cod": "3305752",
+      "nome": "Tanguá",
+      "uf": "RJ",
+      "antes": 0.038,
+      "depois": 0.1544
+     },
+     {
+      "cod": "2916906",
+      "nome": "Itiruçu",
+      "uf": "BA",
+      "antes": 0.1334,
+      "depois": 0.2434
+     }
+    ]
+   }
+  },
   {
    "versao": "2026.12.4",
    "data": "2026-12-27",
