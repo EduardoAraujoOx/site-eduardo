@@ -902,6 +902,7 @@ async function abrirMunicipio(cod, opt) {
     if (ATUAL !== cod) return;                              // o usuário já escolheu outro município
     if (!m) { corpo.innerHTML = '<p class="aviso">Não foi possível carregar os dados deste município. Tente novamente em instantes.</p>'; return; }
     ALERTAS_DADOS = await alertasDados();
+    PESO_REFORMA = await pesoReforma();
     if (ATUAL !== cod) return;
     renderFicha(cod, base, m);
 }
@@ -911,6 +912,43 @@ let CACHE_ALERTAS = null, ALERTAS_DADOS = {};
 function alertasDados() {
     if (!CACHE_ALERTAS) CACHE_ALERTAS = getJSON('/data/alertas-dados.json').then(j => j.municipios || {}).catch(() => ({}));
     return CACHE_ALERTAS;
+}
+
+/* Peso do ISS + cota-parte do ICMS na receita corrente de 2025 (data/build-peso-reforma.py): dado observado da DCA, dá a dimensão do que a transição afeta. */
+let CACHE_PESO = null, PESO_REFORMA = {_meta: {}, municipios: {}};
+function pesoReforma() {
+    if (!CACHE_PESO) CACHE_PESO = getJSON('/data/peso-reforma.json').catch(() => ({_meta: {}, municipios: {}}));
+    return CACHE_PESO;
+}
+const PORTE_POP = pop => pop < 10000 ? 'ate10' : pop < 50000 ? '10a50' : pop < 200000 ? '50a200' : 'mais200';
+
+function pesoReformaHtml(cod, m, base) {
+    const p = PESO_REFORMA.municipios[cod]; if (!p) return '';
+    const meta = PESO_REFORMA._meta || {}, med = meta.medianas || {};
+    const pk = PORTE_POP(m.pop_media || 0);
+    const mBR = med.BR?.mediana, mUF = med[base.uf]?.mediana, mPorte = med['porte:' + pk]?.mediana;
+    const pct = v => (v * 100).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + '%';
+    const ressalva = p.q === 'ressalva';
+    const var33 = m.variacao_por_ano ? m.variacao_por_ano['2033'] : null;
+    // com ressalva nos dados de origem a variação do modelo é pouco confiável: o peso (dado de 2025) fica, o efeito não
+    const efeito = ressalva || var33 == null ? null : p.s * var33;
+    const refs = [];
+    if (mPorte != null) refs.push(pct(mPorte) + ' nos municípios ' + meta.portes[pk]);
+    if (mUF != null) refs.push(pct(mUF) + ' nos municípios ' + DE_UF[base.uf]);
+    if (mBR != null) refs.push(pct(mBR) + ' no Brasil');
+    const fonteRC = p.f === 'rreo' ? 'a receita corrente do RREO (12 meses até o 6º bimestre de 2025), porque a DCA não foi localizada' : 'a receita corrente bruta da DCA';
+    const tileEfeito = efeito == null
+        ? `<div class="pos-item"><b>—</b><span>Efeito em 2033 não calculado: os dados de origem têm ressalva (veja o aviso no topo da ficha). O peso, que é dado de 2025, continua válido.</span></div>`
+        : `<div class="pos-item"><b class="${clsSinal(efeito)}">${fmtPct(efeito)}</b><span>é o efeito projetado em 2033 sobre a receita corrente: variação de ${fmtPct(var33)} na base do ISS e da cota-parte, comparada ao cenário sem a reforma no mesmo ano</span></div>`;
+    return `<div class="panel" id="painelPeso"><h3>Quanto a reforma pesa na receita de ${esc(base.nome)}</h3>
+        <p class="panel-sub">A transição altera o ISS e a cota-parte do ICMS, não a receita corrente inteira. Em 2025, essa base somou ${fmtMoney(p.s * p.rc)}, ou ${pct(p.s)} da receita corrente do município.</p>
+        <div class="pos-grid">
+            <div class="pos-item"><b>${pct(p.s)}</b><span>da receita corrente de 2025 vêm do ISS (${pct(p.i)}) e da cota-parte do ICMS (${pct(p.c)})</span></div>
+            ${tileEfeito}
+        </div>
+        ${refs.length ? `<p class="leitura">Para comparar, a mediana desse peso é de ${esc(refs.join(', ').replace(/, ([^,]*)$/, ' e $1'))}.</p>` : ''}
+        <p class="nota nota-grafico">Peso: dado observado de 2025, sem hipótese do modelo. Efeito: estimativa que multiplica a variação projetada pelo peso e supõe estáveis as demais receitas; não é previsão. Denominador: ${fonteRC}. Numerador: ISS e cota-parte do ICMS brutos, a base da receita de referência do art. 115 da LC nº 227/2026. As medianas excluem os municípios com ressalva nos dados.</p>
+    </div>`;
 }
 
 function avisoDadosHtml(itens) {
@@ -1245,6 +1283,7 @@ function renderFicha(cod, base, m) {
                 <p>Compare as linhas no mesmo ano para medir o impacto da reforma. A variação de uma linha ao longo do tempo mostra a evolução da receita nesse cenário. <a href="#" data-tab="metodologia" data-depois="met-5">Consultar o cálculo</a></p>
             </details>
         </div>
+        ${pesoReformaHtml(cod, m, base)}
         ${SeriesMunicipais.seguro(m)}
         <h3 class="capitulo" id="cap-porque">Como a receita é repartida</h3>
         <div class="panel" id="painelDecomp" hidden><h3 id="decompTit">O que explica a diferença</h3><p class="panel-sub">Cada barra mostra o efeito de um componente sobre a receita em relação ao cenário sem reforma.</p><div id="decompCorpo"></div></div>
