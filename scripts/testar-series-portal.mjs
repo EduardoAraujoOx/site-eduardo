@@ -76,3 +76,28 @@ for (const nome of readdirSync(new URL('../municipios-na-reforma/data/painel-mun
 }
 assert.equal(vistos.size, Object.keys(indice.municipios).length);
 console.log({municipios: vistos.size, casos, reversoes, semBase, recebemEm2033: ultimo, recebemSomenteAntes: antes});
+
+// Abertura da ficha: a frase de conclusão, os dois anos e a lista de semelhantes em todos os municípios.
+const formatos = runInNewContext(trecho('const fmtPct =', 'const fmtInt =') + '\n({fmtPct})');
+const {conclusao} = runInNewContext(ler('ficha-resumo.js') + '\ncriarFichaResumo')({fmtPct: formatos.fmtPct});
+const sinal = v => Math.abs(v) <= 0.0005 ? 0 : Math.sign(v);
+let viradas = 0, comSemelhantes = 0;
+for (const uf of new Set(Object.values(indice.municipios).map(x => x.uf))) {
+    const ficha = dados('painel-municipios/' + uf).municipios, resumo = dados('resumo-fichas/' + uf).municipios;
+    assert.deepEqual(Object.keys(resumo).sort(), Object.keys(ficha).sort());
+    for (const [cod, r] of Object.entries(resumo)) {
+        const m = ficha[cod], frase = conclusao(m, r), v33 = m.variacao_por_ano['2033'], v78 = r.r78[0] / r.r78[1] - 1;
+        assert.ok(frase.endsWith('.') && !/NaN|undefined|null/.test(frase), cod + ' | ' + frase);
+        assert.equal(r.t.length, 69);
+        assert.ok(Math.abs(r.t[4] / 1000 - v33) <= 0.00061 && Math.abs(r.t[49] / 1000 - v78) <= 0.00061, cod);
+        if (r.vir) {
+            viradas++;
+            assert.equal(sinal(v78), -sinal(v33), cod);
+            if (!m.neutro_aproximado && !m.neutro_suspeito) assert.ok(frase.includes(String(r.vir)), cod);
+        }
+        assert.ok(r.sem.length === 0 || r.sem.length === 5, cod);
+        assert.ok(r.sem.every(([c]) => c !== cod && indice.municipios[c]), cod);
+        if (r.sem.length) comSemelhantes++;
+    }
+}
+console.log({viradas, comSemelhantes});
