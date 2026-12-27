@@ -5,7 +5,7 @@ import './vendor/pdf-lib-1.17.1.min.js';
 const {PDFDocument, StandardFonts, rgb, PDFName, PDFString} = window.PDFLib;
 const cor = h => rgb(...h.match(/../g).map(x => parseInt(x, 16) / 255));
 const azul = cor('082958'), tinta = cor('1e314b'), cinza = cor('465c72'), positivo = cor('18599d');
-const semReforma = cor('7b8496'), ouro = cor('f4b51f'), perda = cor('a3262a');
+const comReforma = cor('147257'), semReforma = cor('996400'), ouro = cor('f4b51f'), perda = cor('a3262a');
 const papel = cor('f1f5fa'), grade = cor('d2dde8'), branco = cor('ffffff');
 const tom = x => x < 0 ? perda : x > 0 ? positivo : azul;
 const numero = (v, casas) => v.toLocaleString('pt-BR', {minimumFractionDigits: casas, maximumFractionDigits: casas});
@@ -116,17 +116,17 @@ async function gerarNota({m, cod, atual: a, dados, fmtMoneyFino, fmtPct, url}) {
         texto((v / divisor).toLocaleString('pt-BR', {maximumFractionDigits: 3}), 92, Y(v) + 3, 8.5, cinza, normal, 'right', 52);
     }
     proj.forEach((p, i) => texto(p.ano, X(i), 516, 9, i === selecionado ? azul : cinza, i === selecionado ? forte : normal, 'center'));
-    for (const [k, color] of [['com', azul], ['sem', semReforma]]) {
+    for (const [k, color] of [['com', comReforma], ['sem', semReforma]]) {
         proj.forEach((p, i) => {
             if (i) linha(X(i - 1), Y(proj[i - 1][k]), X(i), Y(p[k]), color, 2, k === 'sem');
             if (k === 'com') pg.drawCircle({x: X(i), y: H - Y(p[k]), size: 3.3, color});
             else caixa(X(i) - 2.4, Y(p[k]) - 2.4, 4.8, 4.8, color);
         });
     }
-    linha(169, 535, 191, 535, azul, 2);
-    texto('Com reforma', 197, 538, 9.5, azul, forte);
+    linha(169, 535, 191, 535, comReforma, 2);
+    texto('Com reforma', 197, 538, 9.5, comReforma, forte);
     linha(307, 535, 329, 535, semReforma, 2, true);
-    texto('Sem reforma', 335, 538, 9.5, cinza, forte);
+    texto('Sem reforma', 335, 538, 9.5, semReforma, forte);
     const colunas = [51, 181, 281, 375, 447, 544];
     function linhaTabela(y, itens, font, color) {
         itens.forEach((v, i) => texto(v, colunas[i], y, 9.4, color, font, i ? 'right' : 'left', i ? colunas[i] - colunas[i - 1] - 9 : 40));

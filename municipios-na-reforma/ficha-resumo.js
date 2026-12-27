@@ -1,5 +1,5 @@
-/* Abertura da ficha municipal: a conclusão em uma frase, 2033 e 2078 lado a lado, a trajetória
-   entre os dois anos, a qualidade da base, os municípios semelhantes e as providências.
+/* Textos e blocos da ficha municipal: a conclusão em uma frase, o efeito até 2097 (com 2033 e 2078
+   em destaque), a qualidade da base, os municípios semelhantes e as providências.
    Os números vêm de data/resumo-fichas/<UF>.json (data/build-resumo-fichas.py) e da própria ficha. */
 function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc, $}) {
     const ANO0 = 2029, FIM = 2097;
@@ -27,39 +27,39 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
         return `${inicio}, e ${que} ${p78 > p33 ? 'chegaria a' : 'recuaria para'} ${pct(v78)} em 2078.`;
     }
 
-    const tempo = (ano, marco, v, com, sem) => `<div class="tempo ${clsSinal(v)}">
-        <h4>${ano}</h4><p class="tempo-marco">${marco}</p>
-        <p class="tempo-pct">${fmtPct(v)}</p>
-        <p class="tempo-rs">${com - sem > 0 ? '+' : ''}${fmtMoneyFino(com - sem)} no ano</p>
-        <p class="tempo-base">${fmtMoneyFino(com)} com a reforma e ${fmtMoneyFino(sem)} sem ela</p></div>`;
+    const tempo = (ano, v, dif) => `<div class="tempo ${clsSinal(v)}"><h4>${ano}</h4>
+        <p class="tempo-pct">${fmtPct(v)}</p><p class="tempo-rs">${dif > 0 ? '+' : ''}${fmtMoneyFino(dif)}</p></div>`;
 
     function doisTempos(m, r) {
-        const curto = tempo(2033, 'O IBS já substitui o ISS e o ICMS, e 90% dele ainda é dividido pela receita passada.',
-            m.variacao_por_ano['2033'], m.pos_por_ano['2033'], m.contrafactual_por_ano['2033']);
-        if (!r) return `<div class="dois-tempos">${curto}</div>`;
-        const longo = tempo(2078, 'A receita passada deixa de contar, e o IBS é dividido pelo destino do consumo.', em(r, 2078), ...r.r78);
-        return `<div class="dois-tempos">${curto}${longo}</div>`;
+        return `<div class="dois-tempos">${tempo(2033, m.variacao_por_ano['2033'], m.pos_por_ano['2033'] - m.contrafactual_por_ano['2033'])}${
+            tempo(2078, em(r, 2078), r.r78[0] - r.r78[1])}</div>`;
     }
 
     /* Depois de 2078 só muda o resultado de quem ainda recebe o Seguro-Receita. */
     function depoisDe2078(m, r) {
         if (!r || r.s78 < 10 || baseFragil(m)) return '';
         const v97 = em(r, FIM), s = sinal(v97);
-        const parcela = (r.s78 / 10).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
-        const fim = !s ? 'a diferença seria praticamente nula' : `haveria ${s > 0 ? 'ganho' : 'perda'} de ${pct(v97)}`;
-        return `<p class="depois-2078"><strong>O resultado de 2078 ainda conta com o Seguro-Receita</strong>, que responderia por ${parcela}% da receita projetada para o município. O fundo encolhe a cada ano a partir de 2078 e termina em 2097. Nesse ano, sem ele, ${fim}.</p>`;
+        return ` O Seguro-Receita termina em 2097, e, sem ele, ${!s ? 'a diferença seria praticamente nula' : `haveria ${s > 0 ? 'ganho' : 'perda'} de ${pct(v97)}`}.`;
     }
 
-    function trajetoriaHtml(m, r) {
+    /* Segunda seção da ficha: o percentual de ganho ou perda depois de 2033. */
+    function longoPrazoHtml(m, r) {
         if (!r) return '';
+        const nota = `<p class="nota">Diferença em relação ao mesmo ano sem a reforma, a preços de 2025.${depoisDe2078(m, r)}</p>`;
+        return `<section class="panel abertura" id="cap-longo"><h3>O efeito da reforma até 2097</h3>
+            <div class="abertura-corpo">${trajetoriaHtml(m)}${doisTempos(m, r)}</div>${nota}${detalhesHtml(m, r)}</section>`;
+    }
+
+    const trajetoriaHtml = m => `<div class="canvas-box canvas-trajetoria"><canvas id="gTrajetoria" role="img" aria-label="Variação percentual da receita de ${esc(m.nome)} com a reforma, de 2029 a 2097. Os valores estão nos detalhes a seguir."></canvas></div>`;
+
+    function detalhesHtml(m, r) {
         const marcos = [2029, 2033, 2040, 2050, 2060, 2070, 2078, 2085, 2090, FIM];
-        return `<figure class="trajetoria"><figcaption>Receita com a reforma em relação ao cenário sem reforma no mesmo ano, de 2029 a 2097</figcaption>
-            <div class="canvas-box canvas-trajetoria"><canvas id="gTrajetoria" role="img" aria-label="Linha da variação percentual da receita de ${esc(m.nome)} de 2029 a 2097. Os valores estão na tabela a seguir."></canvas></div></figure>
-            ${depoisDe2078(m, r)}
-            <details class="conferir"><summary>Conferir a trajetória e as premissas de longo prazo</summary>
+        const parcela = (r.s78 / 10).toLocaleString('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+        return `<details class="conferir"><summary>Entender o gráfico e conferir os valores</summary>
+                <p>Em 2033, o IBS já substitui o ISS e o ICMS, e 90% dele ainda é dividido pela receita passada. O município teria ${fmtMoneyFino(m.pos_por_ano['2033'])} com a reforma e ${fmtMoneyFino(m.contrafactual_por_ano['2033'])} sem ela. Em 2078, a divisão passa a seguir o destino do consumo, e os valores seriam ${fmtMoneyFino(r.r78[0])} e ${fmtMoneyFino(r.r78[1])}.${r.s78 >= 10 ? ` Nesse ano, o Seguro-Receita ainda responderia por ${parcela}% da receita projetada.` : ''}</p>
                 <div class="table-wrap"><table class="dados tab-trajetoria"><thead><tr><th scope="col">Ano</th><th scope="col">Variação</th></tr></thead>
                 <tbody>${marcos.map(a => `<tr><td>${a}</td><td class="${clsSinal(em(r, a))}">${fmtPct(em(r, a))}</td></tr>`).join('')}</tbody></table></div>
-                <p>A projeção até 2097 é um cenário. Ela supõe crescimento real do PIB de 2,2% ao ano depois de 2033 e mantém fixas a receita de referência e a participação do município no consumo. Quanto mais distante o ano, maior a incerteza. Valores a preços de 2025. <a href="#" data-tab="metodologia" data-depois="met-longo">Consultar a metodologia</a></p>
+                <p>A projeção até 2097 é um cenário. Ela supõe crescimento real do PIB de 2,2% ao ano depois de 2033 e mantém fixas a receita de referência e a participação do município no consumo. Quanto mais distante o ano, maior a incerteza. <a href="#" data-tab="metodologia" data-depois="met-longo">Consultar a metodologia</a></p>
             </details>`;
     }
 
@@ -68,32 +68,32 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
         if (!r || !cv || typeof Chart === 'undefined') return null;
         const anos = r.t.map((_, i) => ANO0 + i), valores = r.t.map(v => v / 10);
         const marcos = [2033, r.vir, 2078, FIM].filter(Boolean);
-        const estreito = cv.parentElement.clientWidth < 520;
+        const estreito = cv.parentElement.clientWidth < 520, corpo = estreito ? 12 : 15;
         const rotulos = {id: 'marcosTrajetoria', afterDatasetsDraw(g) {
             const c = g.ctx, a = g.chartArea, pts = g.getDatasetMeta(0).data;
-            c.save(); c.font = `700 ${estreito ? 11 : 12}px 'Inter', system-ui, sans-serif`; c.textBaseline = 'middle';
+            c.save(); c.font = `700 ${corpo}px 'Inter', system-ui, sans-serif`; c.textBaseline = 'middle';
             [2033, 2078, FIM].forEach(ano => {
                 const p = pts[ano - ANO0], v = em(r, ano), t = fmtPct(v), w = c.measureText(t).width;
                 const x = Math.max(a.left + w / 2 + 2, Math.min(a.right - w / 2, p.x));
-                const acima = p.y - 14 > a.top + 6 && (v >= 0 || p.y + 14 > a.bottom - 6);
-                const y = p.y + (acima ? -14 : 14);
+                const acima = p.y - 18 > a.top + 6 && (v >= 0 || p.y + 18 > a.bottom - 6);
+                const y = p.y + (acima ? -18 : 18);
                 c.lineWidth = 4; c.strokeStyle = '#fff'; c.textAlign = 'center'; c.strokeText(t, x, y);
-                c.fillStyle = CORES_PORTAL.tinta; c.fillText(t, x, y);
+                c.fillStyle = v < 0 ? CORES_PORTAL.perda : v > 0 ? CORES_PORTAL.ganho : CORES_PORTAL.tinta; c.fillText(t, x, y);
             });
             c.restore();
         }};
         return new Chart(cv, {
             type: 'line', plugins: [rotulos],
-            data: {labels: anos, datasets: [{data: valores, borderColor: CORES_PORTAL.com, borderWidth: 2.4, tension: 0,
-                fill: {target: 'origin', above: CORES_PORTAL.ganho + '2e', below: CORES_PORTAL.perda + '2e'},
+            data: {labels: anos, datasets: [{data: valores, borderColor: CORES_PORTAL.marinho, borderWidth: 2.4, tension: 0,
+                fill: {target: 'origin', above: CORES_PORTAL.ganho + '59', below: CORES_PORTAL.perda + '59'},
                 pointRadius: x => marcos.includes(anos[x.dataIndex]) ? 4 : 0, pointHoverRadius: 5, pointHitRadius: 8,
-                pointBackgroundColor: x => anos[x.dataIndex] === r.vir ? '#fff' : CORES_PORTAL.com, pointBorderColor: CORES_PORTAL.com, pointBorderWidth: 2}]},
+                pointBackgroundColor: x => anos[x.dataIndex] === r.vir ? '#fff' : CORES_PORTAL.marinho, pointBorderColor: CORES_PORTAL.marinho, pointBorderWidth: 2}]},
             options: {responsive: true, maintainAspectRatio: false, animation: false, interaction: {mode: 'index', intersect: false},
                 layout: {padding: {top: 14, right: 6}},
-                plugins: {legend: {display: false}, tooltip: {displayColors: false, backgroundColor: CORES_PORTAL.com, padding: 10,
+                plugins: {legend: {display: false}, tooltip: {displayColors: false, backgroundColor: CORES_PORTAL.marinho, padding: 10,
                     callbacks: {label: c => fmtPct(c.parsed.y / 100) + ' em relação ao cenário sem reforma'}}},
                 scales: {
-                    x: {grid: {display: false}, border: {color: '#c8d0d6'}, ticks: {autoSkip: false, maxRotation: 0, color: CORES_PORTAL.com, font: {size: 11},
+                    x: {grid: {display: false}, border: {color: '#c8d0d6'}, ticks: {autoSkip: false, maxRotation: 0, color: CORES_PORTAL.marinho, font: {size: 11},
                         callback: i => {
                             const a = anos[i];
                             if ([2033, 2078, FIM].includes(a)) return a;
@@ -117,9 +117,9 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
         const origem = fontes.length
             ? [...parte(dca, 'vem da Declaração das Contas Anuais (DCA)', 'vêm da Declaração das Contas Anuais (DCA)'), ...fontes].join(', ').replace(/, ([^,]*)$/, ' e $1') + '.'
             : 'Todos vêm da Declaração das Contas Anuais (DCA).';
-        const atencao = classe === 'com_ressalvas' || classe === 'insuficiente';
-        return `<details class="selo-dados ${classe}"${atencao || lista.length ? ' open' : ''}>
-            <summary><i aria-hidden="true"></i>${SELOS[classe]}</summary>
+        const rotulo = SELOS[classe] + (classe === 'com_ressalvas' || classe === 'insuficiente' ? ': ver o motivo' : lista.length ? ', com observação' : '');
+        return `<details class="selo-dados ${classe}"${baseFragil(m) ? ' open' : ''}>
+            <summary><i aria-hidden="true"></i>${rotulo}</summary>
             <div class="selo-corpo"><p>O cálculo parte de 14 valores: o ISS e a cota-parte do ICMS de cada ano, de 2019 a 2025. ${origem}</p>
             ${lista.map(a => `<p>${a}</p>`).join('')}
             <p><a href="#" data-tab="metodologia" data-depois="met-qualidade">Como os dados são classificados</a></p></div></details>`;
@@ -156,5 +156,5 @@ function criarFichaResumo({fmtPct, fmtMoney, fmtMoneyFino, fmtInt, clsSinal, esc
         </div><p class="nota">Orientações gerais, com base nos resultados desta ficha. O município também poderá fixar alíquota própria do IBS, decisão que a simulação não considera. <a href="#" data-tab="agenda">Ver todos os prazos</a></p>`;
     }
 
-    return {conclusao, doisTempos, trajetoriaHtml, desenharTrajetoria, seloHtml, semelhantesHtml, providenciasHtml};
+    return {conclusao, longoPrazoHtml, desenharTrajetoria, seloHtml, semelhantesHtml, providenciasHtml};
 }

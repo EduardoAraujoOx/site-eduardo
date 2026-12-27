@@ -63,14 +63,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=55">
+<link rel="stylesheet" href="style.css?v=56">
 <link rel="stylesheet" href="medicao.css?v=2">
 <script src="vendor/d3-7.9.0.min.js" defer></script>
 <script src="memoria.js?v=40" defer></script>
 <script src="medicao.js?v=4" defer></script>
-<script src="series.js?v=3" defer></script>
-<script src="ficha-resumo.js?v=1" defer></script>
-<script src="app.js?v=61" defer></script>
+<script src="series.js?v=4" defer></script>
+<script src="ficha-resumo.js?v=2" defer></script>
+<script src="app.js?v=62" defer></script>
 <script src="agenda.js?v=36" defer></script>
 <script src="noticias.js?v=1" defer></script>
 </head>
@@ -116,17 +116,16 @@
 <!-- ============ VISÃO GERAL ============ -->
 <section class="view active" id="view-visao-geral">
     <div class="portal-intro">
-        <h1>Municípios na Reforma</h1>
-        <p class="pergunta">Quanto o seu município ganha ou perde com a reforma tributária?</p>
-        <label class="busca-chamada" for="busca">Digite o nome do município para ver o resultado em 2033 e em 2078.</label>
+        <div class="portal-chamada"><h1>Municípios na Reforma</h1>
+        <p class="pergunta">Quanto o seu município ganha ou perde?</p></div>
         <div class="busca-linha">
             <form class="search search-barra busca-grande" id="formBusca" role="search" autocomplete="off">
                 <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
-                <input id="busca" type="text" inputmode="search" placeholder="Nome do município" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list" disabled>
+                <input id="busca" type="text" inputmode="search" aria-label="Buscar município" placeholder="Seu município" role="combobox" aria-expanded="false" aria-controls="sugestoes" aria-autocomplete="list" disabled>
                 <ul class="suggest" id="sugestoes" role="listbox" aria-label="Municípios encontrados" hidden></ul>
                 <button type="submit" class="btn btn-gold busca-ir" id="btnVerFicha">Consultar</button>
             </form>
-            <button type="button" class="ctl-btn" id="btnLocal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Usar a minha localização</button>
+            <button type="button" class="ctl-btn" id="btnLocal"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Minha localização</span></button>
         </div>
         <p class="search-hint" id="dicaBusca" role="status"></p>
         <p class="search-hint" id="localMsg" role="status"></p>
@@ -134,6 +133,7 @@
     <h2 class="sr-only">Efeito estimado da reforma tributária em 2033</h2>
     <div class="panel accent painel-mapa">
         <div class="mapa-barra">
+            <h3 id="tituloMapa">Ganhos e perdas dos municípios por estado em 2033</h3>
             <div class="controles">
                 <label class="sr-only" for="mapaUF">Estado</label>
                 <select id="mapaUF" aria-label="Estado"><option value="BR">Brasil</option></select>
@@ -147,14 +147,6 @@
                 </div>
             </div>
         </div>
-        <div class="panel-head titulo-mapa">
-            <div>
-                <h3 id="tituloMapa">Ganhos e perdas dos municípios por estado em 2033</h3>
-                <p class="panel-sub" id="subMapa"></p>
-            </div>
-            <div class="balanco" id="contexto" aria-live="polite"></div>
-        </div>
-
         <div class="mapa-layout">
             <div>
                 <div class="map-wrapper" id="mapaWrap">
@@ -163,9 +155,11 @@
                     <div class="map-tip" id="mapaTip" role="tooltip"></div>
                 </div>
                 <div id="mapaLegenda"></div>
+                <p class="nota" id="subMapa"></p>
                 <div class="table-wrap" id="mapaTabela" hidden></div>
             </div>
             <aside class="trilho" aria-label="Lista ordenada por variação">
+                <div class="balanco" id="contexto" aria-live="polite"></div>
                 <div class="trilho-tools">
                     <div class="trilho-head" id="trilhoHead"></div>
                     <div class="toggle" id="ordemMapa" role="group" aria-label="Ordenar lista por variação percentual">
