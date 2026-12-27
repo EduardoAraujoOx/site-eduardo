@@ -225,6 +225,9 @@ jobs:
               print(f"{a_s:<6} {fmt(ib):>16} {fmt(ie):>16} {nm:>8}")
           PYEOF
 
+      - name: Aplicar correções documentadas e conferir distorções
+        run: python3 data/aplica-correcoes-dca.py
+
       - name: Commit dados DCA
         run: |
           git config user.name "github-actions[bot]"

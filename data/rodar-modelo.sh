@@ -21,6 +21,7 @@ etapa="${1:-modelo}"
 #   data/sensibilidade-nowcast-2026.py    -> data/sensibilidade-nowcast-2026.json (nowcast de 2026 do histórico; precisa de data/rreo-icms-mensal.json)
 # O tratamento de 2026 no coeficiente histórico está em data/parametros-cpt-2026.json (variável CPT_2026 sobrepõe).
 modelo() {
+  run aplica-correcoes-dca.py          # correções documentadas (correcoes-dca.json) e trava contra município que distorce a UF
   run build-fundos-art115-b.py
   run build-coeficientes-uf.py
   run build-coeficientes-municipios.py
@@ -36,8 +37,8 @@ modelo() {
   run build-painel-estados.py
   run build-faixa-phi-dest.py          # confere contra painel-estados e resultados-consolidados
   run build-painel-municipios.py
+  run build-alertas-dados.py            # alertas de dados da DCA exibidos na ficha (não altera o cálculo); antes do longo prazo, que os lê na classe de qualidade
   run build-painel-municipios-longo-prazo.py   # trajetória 2029-2097 por município; confere contra painel-municipios e contra o agregado por UF
-  run build-alertas-dados.py            # alertas de dados da DCA exibidos na ficha (não altera o cálculo)
   run build-peso-reforma.py             # peso do ISS + cota-parte na receita corrente (dado observado de 2025; depende de rcl-municipios.json e alertas-dados.json)
   run build-painel-seguro-receita.py   # aba Seguro-Receita do painel
   run build-sensibilidade-painel.py     # aba Sensibilidade do painel

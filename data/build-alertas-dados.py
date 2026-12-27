@@ -6,11 +6,12 @@ O portal mantém o valor oficial declarado ao Siconfi; o alerta só informa o en
 apenas valores declarados na DCA (os anos preenchidos por RREO ou estimativa não entram), e dois critérios, por componente (ISS e cota-parte):
 
   repeticao  o mesmo valor, com centavos iguais, em dois anos seguidos, de pelo menos R$ 1 milhão (padrão de duplicidade de lançamento,
-             como em Varginha-MG: ISS de R$ 990,7 milhões e cota-parte de R$ 2,94 bilhões em 2022 e em 2023);
+             como ocorreu em Varginha-MG em 2022 e 2023, hoje corrigido em data/correcoes-dca.json);
   desvio     valor de um ano pelo menos 5 vezes acima, ou 5 vezes abaixo, da mediana dos demais anos declarados (mínimo de 4 anos de
              comparação), com diferença de pelo menos R$ 5 milhões (evita marcar municípios pequenos, onde a oscilação é só ruído).
 
-Saída: data/alertas-dados.json  {criterios, municipios: {cod: [{campo, anos, valor, repetido, mediana}]}}
+Saída: data/alertas-dados.json  {criterios, municipios: {cod: [{campo, anos, valor, repetido, mediana}]}, correcoes: {cod: nota}}
+"correcoes" traz a nota exibida na ficha dos municípios com valor da DCA corrigido (data/correcoes-dca.json, campo notas_ficha).
 Nada aqui altera o cálculo do modelo. Executar a partir da raiz do repositório (depois de qualquer coleta da DCA).
 """
 import json
@@ -67,6 +68,11 @@ def main():
                               "mediana": round(med, 2) if med is not None else None})
         if itens:
             saida[cod] = itens
+    # só exibe a nota se a correção foi de fato aplicada (o valor vigente não é o declarado com erro nem uma retificação)
+    cor = json.loads((HERE / "correcoes-dca.json").read_text(encoding="utf-8"))
+    aplicadas = {c["cod"] for c in cor["correcoes"]
+                 if all(((det[c["ano"]][c["cod"]].get("origem") or {}).get(k)) == i["fonte"] for k, i in c["campos"].items())}
+    notas = {cod: n for cod, n in cor["notas_ficha"].items() if cod in aplicadas}
     out = {
         "criterios": {
             "repeticao": f"mesmo valor em dois anos seguidos, de pelo menos R$ {MIN_REPETICAO / 1e6:.0f} milhão",
@@ -75,6 +81,7 @@ def main():
         },
         "n_municipios": len(saida),
         "municipios": saida,
+        "correcoes": notas,
     }
     (HERE / "alertas-dados.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(saida)} municípios com alerta")

@@ -1,0 +1,40 @@
+{
+ "_meta": {
+  "descricao": "Correções documentadas de valores declarados à DCA com erro material comprovado. Aplicadas por data/aplica-correcoes-dca.py no início de data/rodar-modelo.sh.",
+  "criterio": "Só entra valor com prova documental do erro no próprio Siconfi (ex.: RREO do mesmo ano). Valor apenas distante da série não basta: pode ser receita verdadeira. O valor declarado fica registrado aqui e em 'descartado' (data/reforma-tributaria.json).",
+  "retificacao": "Se o ente retificar a DCA, o valor coletado deixa de ser igual a 'declarado' e a correção não é aplicada; retire então a entrada.",
+  "fontes_possiveis": {
+   "rreo": "total dos 12 meses do RREO Anexo 03, 6º bimestre",
+   "estimativa_serie": "média dos anos vizinhos, cada um levado ao ano pelo crescimento do componente nos demais municípios da UF (mesma regra de data/atualiza-dca-pendentes.py)"
+  }
+ },
+ "notas_ficha": {
+  "3170701": "A DCA de 2022 declara R$ 2,94 bilhões de cota-parte do ICMS e R$ 990,7 milhões de ISS, 16 vezes os valores do RREO do mesmo ano. A de 2023 repete esses valores. Por ser erro comprovado, o modelo usa o RREO em 2022 (R$ 183,6 milhões e R$ 61,9 milhões) e, em 2023, estima a receita pela média dos anos vizinhos, ajustada pelo crescimento dos demais municípios do estado. Se o município retificar a declaração, o portal passará a usar o valor retificado."
+ },
+ "correcoes": [
+  {
+   "cod": "3170701",
+   "nome": "Varginha",
+   "uf": "MG",
+   "ano": "2022",
+   "conferido_em": "2026-12-27",
+   "motivo": "A DCA traz 16 vezes o valor do RREO do mesmo ano (exatamente 16 na cota-parte; 16,000003 no ISS).",
+   "campos": {
+    "valor": {"declarado": 990662363.36, "fonte": "rreo", "adotado": 61916384.44},
+    "cota_parte_icms": {"declarado": 2936967709.76, "fonte": "rreo", "adotado": 183560481.86}
+   }
+  },
+  {
+   "cod": "3170701",
+   "nome": "Varginha",
+   "uf": "MG",
+   "ano": "2023",
+   "conferido_em": "2026-12-27",
+   "motivo": "A DCA repete, com os mesmos centavos, os valores errados de 2022. O RREO de 2023 não serve de substituto: não traz os 12 meses no 6º bimestre e repete meses (set-out iguais a jul-ago; nov-dez iguais a jan-fev).",
+   "campos": {
+    "valor": {"declarado": 990662363.36, "fonte": "estimativa_serie"},
+    "cota_parte_icms": {"declarado": 2936967709.76, "fonte": "estimativa_serie"}
+   }
+  }
+ ]
+}
