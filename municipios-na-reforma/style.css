@@ -359,10 +359,6 @@ table.dados td.nome { text-align: left; } table.dados td.nome small { color: #6b
 .faixa-main .frase b { display: inline; font: 800 1em var(--font-body); color: var(--navy); margin: 0; letter-spacing: 0; }
 .faixa .kpi.destaque { border-top: 3px solid var(--gold); }
 .leitura { margin: 1rem 0 0; padding: .7rem 1rem; border-left: 3px solid var(--gold); background: #fbf7ea; border-radius: 0 var(--radius) var(--radius) 0; font-size: .95rem; color: var(--ink); }
-.pos-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; margin-bottom: .6rem; }
-.pos-item { background: #f7f6f2; border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem .9rem; }
-.pos-item b { display: block; font: 800 1.8rem/1.05 var(--font-head); color: var(--navy); font-variant-numeric: tabular-nums; }
-.pos-item span { display: block; margin-top: .3rem; font-size: .86rem; color: var(--ink-soft); line-height: 1.35; }
 .detalhes { margin: 1.4rem 0 1.2rem; }
 .detalhes-tit { font: 800 .72rem var(--font-head); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); margin: 0 0 .6rem; }
 .detalhes details { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: .5rem; }
@@ -535,13 +531,8 @@ html, body { overflow-x: clip; }
 .faixa-main .fm-num > span { display: block; }
 .ficha-contexto { align-items: stretch; }
 .ficha-contexto > .panel { margin-bottom: 0; }
-.ficha-contexto .pos-grid { grid-template-columns: minmax(0, 1fr); gap: .8rem; margin: 1rem 0 .8rem; }
-.ficha-contexto .pos-item { display: flex; align-items: baseline; gap: 1rem; padding: 1.25rem 1.3rem; }
-.ficha-contexto .pos-item b { font-size: 2.5rem; flex: none; min-width: 6.4rem; }
-.ficha-contexto .pos-item span { margin: 0; font-size: .98rem; }
 .ficha-contexto .map-wrapper { min-height: 0; }
 .ficha-contexto .map-wrapper svg { max-height: 320px; margin: 0 auto; }
-@media (max-width: 900px) { .ficha-contexto .pos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ficha-contexto .pos-item { display: block; padding: .8rem .9rem; } .ficha-contexto .pos-item b { font-size: 1.8rem; min-width: 0; } .ficha-contexto .pos-item span { margin-top: .3rem; } }
 
 
 /* ── botão de consulta da memória de cálculo ── */
@@ -683,7 +674,6 @@ table.dados.tab-hist tr.media td[colspan] { white-space: normal; }
 .ano-sel button:hover { border-color: var(--brand-blue); }
 .ano-sel button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .ano-sel button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.leitura-dados { border-top: 0; margin-top: .9rem; padding-top: 0; }
 .como-ler-inline { margin-left: .6rem; font-size: .85rem; color: var(--navy); font-weight: 600; white-space: nowrap; }
 
 /* ── Ficha do município: capítulos, cores e blocos novos ── */
@@ -719,10 +709,6 @@ html { scroll-behavior: smooth; }
 .portal-intro { margin: 0 0 1.4rem; max-width: 58rem; }
 .portal-intro h1 { font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 800; margin-bottom: .45rem; }
 .portal-intro p { margin: 0 0 .45rem; font-size: 1rem; color: var(--ink-soft); }
-.portal-sobre { margin: 1.8rem 0 0; padding-top: 1.5rem; border-top: 1px solid var(--line); max-width: 58rem; }
-.portal-sobre h2 { font-size: 1.2rem; }
-.portal-sobre p { color: var(--ink-soft); font-size: .92rem; }
-.portal-sobre a { color: var(--brand-blue); text-underline-offset: .2em; }
 @media (max-width: 560px) {
     .portal-intro { margin-bottom: .9rem; }
     .portal-intro h1 { font-size: 1.3rem; margin-bottom: .25rem; }
@@ -771,8 +757,6 @@ html { scroll-behavior: smooth; }
 @media print { #view-noticias { display: none; } }
 
 /* Metodologia: autoria e origem do método */
-.metodo-autoria { border-top-color: var(--navy); }
-.metodo-autoria em { font-style: italic; color: var(--ink); }
 
 /* Ficha municipal. O resumo acompanha a seleção de ano acima da série. */
 .cenarios { display: grid; grid-template-columns: 1fr 1fr; margin: 0; background: #f3f6fa; padding: .85rem 0; border-radius: var(--radius); }
@@ -835,7 +819,7 @@ html { scroll-behavior: smooth; }
 /* Série histórica e Seguro-Receita */
 #painelSeguro { scroll-margin-top: 6rem; }
 .modos-serie { margin: .8rem 0; width: fit-content; max-width: 100%; }
-.modos-serie[hidden], #painelAnos .leitura-dados[hidden] { display: none; }
+.modos-serie[hidden] { display: none; }
 .modos-serie button { min-height: 42px; line-height: 1.25; }
 .modos-serie button + button { border-left: 0; }
 #faixaSerie label { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; cursor: pointer; font-size: .87rem; }
@@ -915,15 +899,12 @@ html { scroll-behavior: smooth; }
 .referencia-pais summary { cursor: pointer; padding: .65rem 0; font: 600 .9rem var(--font-body); color: var(--navy); }
 .referencia-pais dl { gap: 1rem; color: var(--ink-soft); font-size: .85rem; padding: .6rem 0 1rem; }
 .referencia-pais dd { margin-top: .25rem; }
-.portal-sobre { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; max-width: none; }
-.portal-sobre p { line-height: 1.65; }
 @media (max-width: 960px) {
     .titulo-mapa { grid-template-columns: 1fr; gap: .8rem; }
     .balanco dl > div:nth-child(2) { text-align: center; }
     .balanco dl > div:last-child { text-align: right; }
     .trilho-paginas button, #ordemMapa button { min-height: 44px; }
     .trilho-head button, #faixaAtiva button { min-height: 36px; }
-    .portal-sobre { grid-template-columns: 1fr; gap: .8rem; }
 }
 @media (max-width: 620px) {
     .balanco { font-size: .77rem; }
@@ -949,8 +930,6 @@ html { scroll-behavior: smooth; }
 #btnRelatorio:disabled, #btnPdf:disabled { opacity: .7; cursor: wait; }
 #anoSel { margin: .6rem 0 .9rem; }
 #painelDecomp .nota { margin-top: .85rem; }
-#painelAnos .leitura-dados { border-top: 1px solid var(--line); margin-bottom: 0; }
-#painelAnos .leitura-dados p { max-width: 88ch; }
 #painelAnos .conferir, #painelSeguro .conferir, .abertura .conferir { margin-block: .4rem 0; }
 #painelAnos .conferir summary, .abertura .conferir summary { padding-block: .7rem; }
 @media (min-width: 900px) {
@@ -1075,7 +1054,6 @@ html { scroll-behavior: smooth; }
     .linha-ano #anoSel { width: 100%; flex-wrap: nowrap; }
     .linha-ano #anoSel button { flex: 1; min-width: 0; min-height: 40px; padding-inline: .2rem; }
     .serie-cabeca { margin: .6rem 0 .3rem; }
-    .serie-cabeca h4 { display: none; }
     .serie-cabeca .legenda-serie { width: 100%; }
 }
 
@@ -1089,4 +1067,83 @@ html { scroll-behavior: smooth; }
     .painel-mapa:has(#mapaTabela[hidden]) .controles { order: 2; margin: .8rem 0 .3rem; }
     .painel-mapa:has(#mapaTabela[hidden]) #subMapa { order: 3; margin-bottom: .8rem; }
     .painel-mapa:has(#mapaTabela[hidden]) .trilho { order: 4; }
+}
+
+/* ── observações atrás do botão "i" ── */
+.tit-obs { display: flex; align-items: center; gap: .5rem; margin-bottom: .7rem; }
+.tit-obs > :is(h3, h4) { margin: 0; }
+.panel-head .tit-obs { margin-bottom: 0; }
+.serie-cabeca .tit-obs, .mapa-barra .tit-obs { margin: 0; }
+.obs-btn { position: relative; flex: none; width: 1.3rem; height: 1.3rem; padding: 0; border: 1.5px solid var(--brand-blue); border-radius: 50%; background: #fff; color: var(--brand-blue); font: 700 .8rem/1 var(--font-body); cursor: pointer; }
+.obs-btn::after { content: ''; position: absolute; inset: -.7rem; }      /* área de toque de 44 px */
+.obs-btn:hover, .obs-btn:focus-visible { background: var(--brand-blue); color: #fff; }
+.obs { color: var(--ink); font: 400 .92rem/1.55 var(--font-body); text-align: left; }
+.obs p { margin: 0 0 .65rem; color: inherit; }
+.obs a { color: var(--brand-blue); }
+.obs-fechar { padding: .3rem 0; border: 0; background: none; color: var(--navy); font: 650 .88rem var(--font-body); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+@supports selector(:popover-open) {
+    .obs { position: absolute; inset: auto; margin: 0; max-height: calc(100vh - 24px); overflow-y: auto; width: min(27rem, calc(100vw - 24px)); padding: 1rem 1.15rem .7rem; border: 1px solid #b9c3d6; border-radius: var(--radius); background: #fff; box-shadow: 0 10px 34px rgba(6, 34, 84, .2); }
+    @media (max-width: 700px) {
+        .obs { position: fixed; inset: auto 0 0 0 !important; width: 100%; max-width: none; max-height: 75vh; overflow-y: auto; border-width: 1px 0 0; border-radius: 10px 10px 0 0; padding-bottom: 1.2rem; }
+        .obs::backdrop { background: rgba(6, 34, 84, .35); }
+    }
+}
+@media print {
+    .obs-btn, .obs-fechar { display: none; }
+    .obs { display: block !important; position: static !important; width: auto; padding: 0; border: 0; box-shadow: none; font-size: .8rem; }
+    .tit-obs { flex-wrap: wrap; }
+    .peso i, .pb-trilho { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .canvas-box { height: auto; }
+    .canvas-box canvas { max-width: 100% !important; height: auto !important; }
+}
+
+/* ── peso do ISS e do ICMS na receita corrente ── */
+.peso { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: center; }
+.peso-num { display: flex; flex-direction: column; gap: 1.1rem; margin: 0; }
+.peso-num dd { margin: 0; font: 800 2.6rem/1.05 var(--font-head); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--navy); }
+.peso-num dd.pos { color: var(--pos); } .peso-num dd.neg { color: var(--neg); }
+.peso-num dt { font-size: .9rem; line-height: 1.4; color: var(--ink-soft); }
+.peso-num div { display: flex; flex-direction: column; gap: .25rem; }
+.peso-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.peso-barras li { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr) 3.6rem; gap: .9rem; align-items: center; font-size: .9rem; color: var(--ink-soft); }
+.peso-barras li.atual { color: var(--navy); font-weight: 700; }
+.peso-barras b { text-align: right; font: 700 1rem var(--font-head); font-variant-numeric: tabular-nums; color: var(--navy); }
+.pb-trilho { display: flex; gap: 2px; height: 1rem; background: #edf0f5; border-radius: 2px; overflow: hidden; }
+.atual .pb-trilho { height: 1.7rem; }
+.peso i.iss { background: var(--navy); } .peso i.cota { background: #996400; } .peso i.ref { background: #9aa3b5; }
+.peso-legenda { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-bottom: .8rem; font-size: .85rem; font-weight: 600; color: var(--navy); }
+.peso-legenda span { display: inline-flex; align-items: center; gap: .4rem; }
+.peso-legenda i { width: .8rem; height: .8rem; border-radius: 2px; }
+#painelPeso .nota-serie { margin-top: .9rem; }
+.cenarios.tres { grid-template-columns: repeat(3, 1fr); }
+.cenarios .cen-sub { margin: 0; font: 400 .82rem var(--font-body); color: var(--ink-soft); }
+#painelPart .cenarios { margin-top: .9rem; }
+
+/* ── página inicial: números do país e crédito ── */
+.referencia-pais { padding: 1rem 1.4rem; }
+.referencia-pais dl { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); padding: 0; }
+.referencia-pais dl div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .15rem; }
+.referencia-pais dd { margin: 0; font-size: 1.5rem; }
+.portal-credito { margin: 1.2rem 0 0; font-size: .92rem; color: var(--ink-soft); }
+.portal-credito a { color: var(--brand-blue); text-underline-offset: .2em; }
+
+/* ── metodologia: tabelas à vista, detalhe técnico recolhido ── */
+.metodo-sec .conferir { margin: 0; }
+.metodo-sec .conferir + .conferir { border-top: 1px solid var(--line); }
+.metodo-sec .conferir[id] { scroll-margin-top: 5.5rem; }
+.metodo-sec :is(.tab-transicao, .tab-selo) caption { text-align: left; padding: .3rem 0 .6rem; font-size: .9rem; font-weight: 600; color: var(--navy); }
+.metodo-sec .table-wrap { margin-bottom: .9rem; }
+.metodo-sec .tab-selo td, .metodo-sec .tab-transicao th { white-space: normal; }
+.tab-selo :is(th, td):last-child { text-align: left; }
+.metodo-sec :is(.tab-transicao, .tab-selo) th { text-transform: none; letter-spacing: 0; font-size: .82rem; }
+@media (max-width: 900px) { .peso { grid-template-columns: minmax(0, 1fr); } .peso-num { flex-direction: row; } .peso-num div { flex: 1; } .peso-num dd { font-size: 2rem; } }
+@media (max-width: 700px) {
+    .cenarios.tres { grid-template-columns: 1fr 1fr; row-gap: .6rem; }
+    .cenarios.tres div:first-child { grid-column: 1 / -1; }
+    .cenarios.tres div:nth-child(2) { border-left: 0; }
+    .peso-barras li { grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .8rem; }
+    .pb-trilho { grid-column: 1 / -1; order: 3; }
+    .referencia-pais { padding: .9rem; }
+    .referencia-pais dl { grid-template-columns: 1fr 1fr; }
+    .referencia-pais dd { font-size: 1.2rem; }
 }
