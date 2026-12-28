@@ -3,6 +3,10 @@
 const CORES_PORTAL = {ganho: '#1c5cab', perda: '#a02525', marinho: '#062254', com: '#147257', sem: '#996400', seguro: '#1f7f5a', seguroClaro: '#8cc7ac', estimativa: '#9aa3b5', cota: '#996400', tinta: '#151c33', apoio: '#4f566b'};
 /* Ficha municipal. A série temporal usa o IPCA. O ajuste do art. 115 só entra no
    coeficiente histórico e precisa ser desfeito antes de comparar anos. */
+/* Observação de um gráfico ou número: fica atrás de um botão ao lado do título, para o dado abrir a leitura. */
+const observacao = (id, sobre, corpo) => `<button type="button" class="obs-btn" popovertarget="${id}" aria-label="Observações sobre ${sobre}">i</button>
+    <div class="obs" popover id="${id}">${corpo}<button type="button" class="obs-fechar" popovertarget="${id}" popovertargetaction="hide">Fechar</button></div>`;
+
 function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtMoneyFino, rotularTabela}) {
     const intervalo = ['2026', '2027', '2028'];
     const numero = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -49,7 +53,11 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
     }
 
     function painel() {
-        return `<div class="serie-cabeca"><h4 id="tituloSerie">Histórico e projeções</h4>
+        return `<div class="serie-cabeca"><div class="tit-obs"><h4 id="tituloSerie">Histórico e projeções</h4>${observacao('obsSerie', 'o gráfico', `
+                <p id="notaSerie"></p>
+                <div id="notaCenarios"><p>Sem a reforma, o município manteria a participação de 2025 na arrecadação nacional de ISS e ICMS. Com ela, receberia IBS e, até 2032, o que restar do ISS e da cota-parte do ICMS.</p>
+                <p>A distância entre as linhas em um mesmo ano mede o impacto da reforma. O percurso de cada linha mostra a evolução da receita naquele cenário.</p></div>
+                <p><a href="#" data-tab="metodologia" data-depois="met-5">Ver a metodologia</a></p>`)}</div>
             <div class="legenda-serie" id="legendaSerie"></div></div>
             <div class="canvas-box canvas-serie"><canvas id="gSerie" role="img" aria-labelledby="tituloSerie" aria-describedby="notaSerie"></canvas></div>
             <dl class="cenarios" id="cenariosAno"></dl>
@@ -59,26 +67,24 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
             ${opcoes('precosSerie', 'Unidade monetária', [['real', 'Preços de 2025'], ['nominal', 'Valores nominais']])}
             </div>
             <p id="variacaoHistorica" aria-live="polite" hidden></p>
-            <p class="nota-serie" id="notaSerie"></p>
+            <p class="nota-serie" id="fonteSerie"></p>
             <details class="conferir"><summary>Conferir valores por ano</summary><div id="dadosSerie"></div></details>`;
     }
 
     function seguro(m) {
         const recebe = ANOS.some(a => m.repasse_seguro_receita_por_ano[a] > 0);
         return `<section class="panel" id="painelSeguro">
-            <h3>Seguro-Receita</h3>
+            <div class="tit-obs"><h3>Seguro-Receita</h3>${observacao('obsSeguro', 'o Seguro-Receita', `
+                ${recebe ? '<p id="notaSeguro"></p>' : ''}
+                <p>Recebem primeiro os entes com a menor razão entre o IBS pelo critério de destino e a receita média de referência ajustada. Para os municípios, essa referência por habitante fica limitada a três vezes a média nacional dos municípios.</p>
+                <p>O fundo dispõe de 5% do IBS que resta após a retenção pelo critério histórico. Os repasses elevam as menores razões até que os recursos se esgotem. Por isso, a perda em relação ao cenário sem reforma não garante, por si só, a compensação.</p>`)}</div>
             ${recebe ? `<div class="ano-sel" role="group" aria-label="Ano do Seguro-Receita" id="anoSeguro">${ANOS.map(a => `<button type="button" value="${a}">${a}</button>`).join('')}</div>
             <div id="resultadoSeguro" aria-live="polite"></div>
             ${opcoes('modoSeguro', 'Comparação do Seguro-Receita', [['efeito', 'Ganho ou perda'], ['repasse', 'Bruto e líquido']])}
             <div class="legenda-serie" id="legendaSeguro"></div>
             <div class="canvas-box"><canvas id="gSeguro" role="img" aria-label="Seguro-Receita de 2029 a 2033" aria-describedby="notaSeguro"></canvas></div>
-            <p class="nota-serie" id="notaSeguro"></p>
-            <details class="conferir"><summary>Conferir repasses e resultados por ano</summary><div id="dadosSeguro"></div></details>`
+            <details class="conferir"><summary>Conferir valores por ano</summary><div id="dadosSeguro"></div></details>`
             : '<p class="panel-sub">A simulação não prevê repasse para o município em nenhum ano de 2029 a 2033.</p>'}
-            <details class="conferir"><summary>Como se define quem recebe?</summary>
-                <p>Recebem primeiro os entes com a menor razão entre o IBS pelo critério de destino e a receita média de referência ajustada. Para os municípios, essa referência por habitante fica limitada a três vezes a média nacional dos municípios.</p>
-                <p>O fundo dispõe de 5% do IBS que resta após a retenção pelo critério histórico. Os repasses elevam as menores razões até que os recursos se esgotem. Por isso, a perda em relação ao cenário sem reforma não garante, por si só, a compensação.</p>
-            </details>
             <button type="button" class="btn btn-ghost btn-sm" id="memoriaSeguro">Ver cálculo do Seguro-Receita</button>
         </section>`;
     }
@@ -182,7 +188,7 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
             $('faixaSerie').hidden = !completa || !temEst;
             $('precosSerie').hidden = !individual;
             $('variacaoHistorica').hidden = true;
-            document.querySelector('#painelAnos .leitura-dados').hidden = individual;
+            $('notaCenarios').hidden = individual;
             let anos, series, nota, dados;
             const unidade = individual && nominal ? 'R$ correntes' : 'R$ de 2025';
             if (individual) {
@@ -248,6 +254,7 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
                 nota += ' Fonte histórica: Siconfi/STN.' + fontes;
             }
             $('notaSerie').textContent = nota;
+            $('fonteSerie').textContent = (individual && nominal ? 'Valores nominais.' : 'Preços de 2025.') + (modo === 'reforma' ? ' Projeções do modelo.' : ' Fonte: Siconfi/STN' + (completa ? ` até 2025; ${incluir ? 'estimativas e ' : ''}projeções do modelo.` : '.'));
             $('dadosSerie').innerHTML = dados;
             $('dadosSerie').querySelectorAll('table').forEach(rotularTabela);
             principal?.destroy();
@@ -275,10 +282,9 @@ function criarSeriesMunicipais({ANOS, ANOS_HIST, $, seloAno, origemAnosTxt, fmtM
             const resultado = v => Math.abs(v) < .005 ? 'R$ 0' : (v > 0 ? '+' : '') + fmtMoneyFino(v);
             const receitas = ano === '2033' ? 'de IBS' : 'de ISS, cota-parte do ICMS e IBS';
             $('resultadoSeguro').innerHTML = p.liquido > 0
-                ? `<p>Em ${ano}, o repasse líquido de <strong>${fmtMoneyFino(p.liquido)}</strong> representa ${percentual(p.parcela)} da receita ${receitas} projetada com a reforma.</p>
-                    <dl class="cenarios"><div><dt>Com repasse</dt><dd>${resultado(p.efeito)}</dd></div>
-                    <div><dt>Sem repasse</dt><dd>${resultado(p.semRepasse)}</dd></div></dl>
-                    <small>Ganho ou perda em relação ao cenário sem reforma em ${ano}.</small>`
+                ? `<dl class="cenarios tres"><div><dt>Repasse líquido em ${ano}</dt><dd>${fmtMoneyFino(p.liquido)}</dd><dd class="cen-sub">${percentual(p.parcela)} da receita ${receitas}</dd></div>
+                    <div><dt>Ganho ou perda com o repasse</dt><dd>${resultado(p.efeito)}</dd></div>
+                    <div><dt>Ganho ou perda sem o repasse</dt><dd>${resultado(p.semRepasse)}</dd></div></dl>`
                 : `Em ${ano}, a simulação não prevê repasse para o município. Os dois resultados coincidem.`;
         }
 
