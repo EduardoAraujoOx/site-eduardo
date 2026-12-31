@@ -63,14 +63,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=58">
+<link rel="stylesheet" href="style.css?v=59">
 <link rel="stylesheet" href="medicao.css?v=2">
 <script src="vendor/d3-7.9.0.min.js" defer></script>
 <script src="memoria.js?v=41" defer></script>
 <script src="medicao.js?v=4" defer></script>
 <script src="series.js?v=6" defer></script>
 <script src="ficha-resumo.js?v=4" defer></script>
-<script src="app.js?v=64" defer></script>
+<script src="app.js?v=65" defer></script>
 <script src="agenda.js?v=37" defer></script>
 <script src="noticias.js?v=2" defer></script>
 </head>
@@ -116,8 +116,16 @@
 <!-- ============ VISÃO GERAL ============ -->
 <section class="view active" id="view-visao-geral">
     <div class="portal-intro">
-        <div class="portal-chamada"><h1>Municípios na Reforma</h1>
-        <p class="pergunta">Quanto o seu município ganha ou perde?</p></div>
+        <div class="portal-chamada">
+            <div class="portal-titulo">
+                <h1>Municípios na Reforma</h1>
+                <a id="verVideo" href="videos/municipios-na-reforma.mp4" aria-label="Ver vídeo sobre a mudança para o IBS, 44 segundos">
+                    <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M8 5.8v8.4l6.4-4.2Z" fill="white"/></svg>
+                    Ver vídeo · 44 s
+                </a>
+            </div>
+            <p class="pergunta">Quanto o seu município ganha ou perde?</p>
+        </div>
         <div class="busca-linha">
             <form class="search search-barra busca-grande" id="formBusca" role="search" autocomplete="off">
                 <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -503,6 +511,26 @@
 </section>
 
 </main>
+
+<dialog id="janelaVideo" aria-labelledby="tituloVideo">
+    <div class="video-topo">
+        <h2 id="tituloVideo">O que muda com o IBS?</h2>
+        <button type="button" aria-label="Fechar vídeo" autofocus>
+            <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4l12 12M4 16L16 4"/></svg>
+        </button>
+    </div>
+    <video controls playsinline preload="none" aria-labelledby="tituloVideo"></video>
+    <p id="erroVideo" role="alert" hidden>Não foi possível reproduzir o vídeo. A narração está disponível em texto abaixo.</p>
+    <div class="video-rodape">
+        <details>
+            <summary>Ler narração</summary>
+            <p>A reforma tributária vai mudar a lógica da arrecadação municipal. Hoje, a atividade econômica local gera ISS e cota-parte do ICMS, inclusive nas vendas para outras regiões.</p>
+            <p>Com o IBS, a arrecadação passa a seguir o destino do consumo. Cidades produtoras com menor mercado consumidor podem perder participação.</p>
+            <p>Mas quanto cada município poderá ganhar ou perder? O Painel Municípios na Reforma compara cenários com e sem a reforma e oferece a cada município brasileiro um diagnóstico para planejar a transição.</p>
+        </details>
+        <small>Voz gerada com <a href="https://www.aidocmaker.com/" target="_blank" rel="noopener noreferrer">AIDOCMAKER.COM</a></small>
+    </div>
+</dialog>
 
 <footer class="site-foot">
     <div class="wrap foot-in">

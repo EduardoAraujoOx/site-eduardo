@@ -224,6 +224,33 @@ document.addEventListener('click', e => {   // link de texto que age como a aba 
     if (a.dataset.depois) setTimeout(() => rolarAte(a.dataset.depois), 80);
 });
 
+/* O link também abre o MP4 diretamente em navegadores sem diálogo nativo. */
+const verVideo = $('verVideo'), janelaVideo = $('janelaVideo');
+if (verVideo && janelaVideo?.showModal) {
+    const video = janelaVideo.querySelector('video');
+    verVideo.setAttribute('aria-haspopup', 'dialog');
+    verVideo.addEventListener('click', e => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        $('erroVideo').hidden = true;
+        janelaVideo.showModal();
+        video.src = verVideo.href;
+        video.play().catch(() => { /* Os controles permitem iniciar a reprodução manualmente. */ });
+    });
+    video.addEventListener('error', () => { $('erroVideo').hidden = false; });
+    janelaVideo.querySelector('button').addEventListener('click', () => janelaVideo.close());
+    janelaVideo.addEventListener('click', e => {
+        if (e.target === janelaVideo) janelaVideo.close();
+    });
+    janelaVideo.addEventListener('close', () => {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        janelaVideo.querySelector('details').open = false;
+        verVideo.focus({preventScroll: true});
+    });
+}
+
 /* ── carga ── */
 Promise.all([
     getJSON('/data/painel-municipios/index.json'),

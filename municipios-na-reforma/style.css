@@ -976,6 +976,28 @@ html { scroll-behavior: smooth; }
     .mapa-barra h3 { font-size: 1rem; }
 }
 
+/* ── vídeo de apresentação ── */
+.portal-titulo { display: flex; align-items: center; flex-wrap: wrap; gap: 0 .9rem; }
+#verVideo { display: inline-flex; align-items: center; gap: .35rem; min-height: 28px; font: 600 .82rem var(--font-body); color: var(--brand-blue); text-decoration: none; }
+#verVideo:hover { text-decoration: underline; text-underline-offset: .2em; }
+html:has(#janelaVideo[open]) { overflow: hidden; }
+#janelaVideo { width: min(960px, 96vw); max-width: none; max-height: 96dvh; padding: 0; border: 0; border-radius: 10px; color: var(--ink); }
+#janelaVideo::backdrop { background: rgb(4 19 44 / 80%); }
+.video-topo, .video-rodape { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .5rem 1rem; }
+.video-topo { background: var(--navy); padding-right: .5rem; }
+.video-topo h2 { font-size: clamp(1rem, 3vw, 1.25rem); color: white; margin: 0; }
+.video-topo button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; background: transparent; border: 0; color: white; cursor: pointer; border-radius: 50%; outline-color: var(--gold); }
+.video-topo button:hover { background: var(--navy-soft); }
+#janelaVideo video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: calc(96dvh - 8rem); background: black; }
+#erroVideo { margin: 0; padding: 1rem; background: var(--gold-pale); }
+.video-rodape { flex-wrap: wrap; color: var(--ink-soft); }
+.video-rodape summary { cursor: pointer; color: var(--brand-blue); font-size: .9rem; font-weight: 600; padding: .4rem 0; }
+.video-rodape p { max-width: 70ch; }
+.video-rodape small { font-size: .75rem; }
+@media (pointer: coarse) { #verVideo { min-height: 40px; } }
+@media (max-width: 360px) { .portal-titulo { column-gap: .5rem; } #verVideo { font-size: .75rem; } }
+@media print { #verVideo, #janelaVideo { display: none; } }
+
 /* ── ficha: conclusão, dois tempos e trajetória ── */
 .abertura { padding: 1.1rem 1.4rem .6rem; }
 .abertura .conclusao { margin: 0 0 .7rem; font: 700 clamp(1.05rem, 1.7vw, 1.3rem)/1.3 var(--font-head); letter-spacing: -.01em; color: var(--navy); text-wrap: pretty; }
